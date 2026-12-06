@@ -55,6 +55,12 @@ Requires: Thunar
 Requires: picom
 Requires: procps-ng
 Requires: fontconfig
+Requires: wmctrl
+Requires: exo
+Requires: mousepad
+Requires: xfce4-appfinder
+Requires: xfce4-terminal
+Requires: xfce4-screenshooter
 Requires: python3-cairo
 
 %description

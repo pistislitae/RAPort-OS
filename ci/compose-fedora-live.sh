@@ -60,6 +60,9 @@ Thunar
 xfce4-appfinder
 xfce4-terminal
 xfce4-screenshooter
+wmctrl
+exo
+mousepad
 xfce4-weather-plugin
 xfce4-docklike-plugin
 lightdm
