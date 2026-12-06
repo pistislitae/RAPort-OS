@@ -32,7 +32,7 @@ jobs:
           python3 scripts/fetch_sources.py
           python3 scripts/import_assets.py work/raw/desert-os.tar.gz payload
           rm -rf work/raw
-      - name: Prepare original tooling and compose with official Fedora XFCE kickstart
+      - name: Prepare original tooling and compose official Fedora45 KIWI Xfce-Live profile
         id: compose
         run: |
           mkdir -p work
@@ -47,7 +47,7 @@ jobs:
       - name: Observe a fresh Fedora guest display without attaching private audit inputs
         if: steps.compose.outputs.success == 'true'
         run: |
-          dnf -y install qemu-system-x86-core python3-pillow
+          dnf -y install qemu-system-x86-core python3-pillow edk2-ovmf
           python3 ci/boot_live_vm.py
       - name: Encrypt candidate ISO and private diagnostic logs
         id: seal
@@ -88,4 +88,4 @@ jobs:
           if-no-files-found: error
       - name: Remove private staging material
         if: always()
-        run: rm -rf work payload artifacts
+        run: rm -rf work payload artifacts /var/tmp/raport-fedora45-build

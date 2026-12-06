@@ -30,6 +30,23 @@ def main():
                '-m', '3072', '-smp', '2', '-vga', 'virtio', '-display', 'none',
                '-qmp', 'unix:' + str(qmp) + ',server=on,wait=off', '-nic', 'none',
                '-cdrom', str(candidates[0].resolve()), '-boot', 'd', '-no-reboot']
+    firmware_pairs = [
+        ('/usr/share/edk2/ovmf/OVMF_CODE.fd', '/usr/share/edk2/ovmf/OVMF_VARS.fd'),
+        ('/usr/share/edk2/ovmf/OVMF_CODE_4M.fd', '/usr/share/edk2/ovmf/OVMF_VARS_4M.fd'),
+        ('/usr/share/OVMF/OVMF_CODE_4M.fd', '/usr/share/OVMF/OVMF_VARS_4M.fd'),
+    ]
+    chosen = next(((Path(code), Path(variables)) for code, variables in firmware_pairs if Path(code).is_file() and Path(variables).is_file()), None)
+    if chosen is None:
+        report['status'] = 'uefi_firmware_unavailable'
+        (out / 'vm-status.json').write_text(json.dumps(report, indent=2))
+        log.close()
+        return
+    code, variables = chosen
+    runtime_vars = Path('work/live-compose/OVMF_VARS.fd')
+    shutil.copyfile(variables, runtime_vars)
+    command += ['-drive', 'if=pflash,format=raw,readonly=on,file=' + str(code),
+                '-drive', 'if=pflash,format=raw,file=' + str(runtime_vars.resolve())]
+    report['firmware'] = 'OVMF UEFI; Secure Boot not asserted'
     process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
     conn = None
     try:
