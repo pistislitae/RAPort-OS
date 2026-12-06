@@ -44,7 +44,13 @@ jobs:
             echo 'Compose did not complete. See encrypted build evidence; no raw log is printed.'
             exit 1
           fi
+      - name: Observe a fresh Fedora guest display without attaching private audit inputs
+        if: steps.compose.outputs.success == 'true'
+        run: |
+          dnf -y install qemu-system-x86-core python3-pillow
+          python3 ci/boot_live_vm.py
       - name: Encrypt candidate ISO and private diagnostic logs
+        id: seal
         if: always()
         env:
           COMPOSE_SUCCESS: ${{ steps.compose.outputs.success }}
@@ -61,8 +67,18 @@ jobs:
             artifacts/live-build/private-build-logs.tar.gz.sealed
           retention-days: 3
           if-no-files-found: warn
+      - name: Publish clean-guest display evidence (not source-user screenshots)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedora45-live-guest-display
+          path: |
+            artifacts/live-vm/*.png
+            artifacts/live-vm/vm-status.json
+          retention-days: 3
+          if-no-files-found: ignore
       - name: Publish encrypted private-evaluation ISO only
-        if: success()
+        if: always() && steps.compose.outputs.success == 'true' && steps.seal.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: private-fedora-live-iso

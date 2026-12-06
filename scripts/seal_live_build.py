@@ -16,7 +16,7 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     logbundle = io.BytesIO()
     with tarfile.open(fileobj=logbundle, mode='w:gz') as archive:
-        for path in [Path('work/rpm-build.log'), Path('work/compose.log')]:
+        for path in [Path('work/rpm-build.log'), Path('work/compose.log'), Path('work/live-compose/vm-console.log')]:
             if not path.is_file():
                 continue
             # Bound log transfer. Paths/diagnostic contents remain encrypted.
@@ -37,6 +37,10 @@ def main():
               'boot_test_performed': False, 'physical_gpu_test_performed': False,
               'complete_desertos_parity': False, 'contains_private_evaluation_visual_assets': success,
               'unverified_third_party_asset_licenses': True}
+    vm_status = Path('artifacts/live-vm/vm-status.json')
+    if vm_status.is_file():
+        report['vm_display_observation'] = json.loads(vm_status.read_text())
+        report['boot_test_performed'] = report['vm_display_observation'].get('qemu_started', False)
     if success:
         iso = candidates[0]
         digest = hashlib.sha256()
