@@ -1,0 +1,30 @@
+name: Build native Fedora45 RPM
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  source-checks:
+    uses: ./.github/workflows/checks.yml
+  rpm:
+    needs: source-checks
+    runs-on: ubuntu-24.04
+    container:
+      image: fedora:45
+    timeout-minutes: 30
+    steps:
+      - run: dnf -y install git-core python3
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build RPM and SRPM, install and verify on Fedora45
+        run: bash ci/build-rpm.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fedora45-native-rpm
+          path: artifacts/fedora-rpm/
+          retention-days: 7
+          if-no-files-found: error
