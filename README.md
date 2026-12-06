@@ -102,8 +102,11 @@ DNF packages remain installed on rollback.
 
 ## Current status
 
-See [docs/STATUS.md](docs/STATUS.md). Until successful run artifacts exist, the code is
-an unverified implementation candidate. Failed/skipped jobs are never reported as passes.
+**Verified:** source checks, three Fedora45/XFCE/Xvfb desktop profiles, and official ISO
+audit completed successfully. Twelve runtime screenshots and three result.json files
+were retrieved. See [docs/STATUS.md](docs/STATUS.md) for run links, tested commit,
+known visual differences, and validation limits. This remains a baseline appearance
+port, not a production-ready or pixel-identical DesertOS replica.
 Standard public runners may avoid private-runner usage charges, but an account-wide
 payment restriction can still require action by the account owner.
 
