@@ -14,41 +14,45 @@ jobs:
     uses: ./.github/workflows/checks.yml
   compose:
     needs: source-checks
-    runs-on: ubuntu-24.04
-    container:
-      image: fedora:45
-      options: --privileged --shm-size=1g
+    runs-on: ubuntu-24.04 # Host orchestration only; every build/guest command runs in Fedora45 below.
     timeout-minutes: 90
     steps:
-      - run: dnf -y install git-core python3 python3-pynacl tar gzip gnupg2
+      - name: Reclaim disposable runner toolchain space (no billing or runner size changes)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          df -h /
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Start isolated Fedora45 build environment
+        run: |
+          docker run -d --name raport-live-builder --privileged --shm-size=1g \
+            -v "$GITHUB_WORKSPACE:/repo" -w /repo fedora:45 sleep infinity
+          docker exec raport-live-builder dnf -y install git-core python3 python3-pynacl tar gzip gnupg2
+          docker exec raport-live-builder cat /etc/os-release
       - name: Import only reviewed visual assets, never the personal live audit
         env:
           RAPORT_SOURCE_FILE_ID: ${{ secrets.RAPORT_SOURCE_FILE_ID }}
           RAPORT_PREVIOUS_FILE_ID: ${{ secrets.RAPORT_PREVIOUS_FILE_ID }}
         run: |
-          python3 scripts/fetch_sources.py
-          python3 scripts/import_assets.py work/raw/desert-os.tar.gz payload
-          rm -rf work/raw
-      - name: Prepare original tooling and compose official Fedora45 KIWI Xfce-Live profile
+          docker exec -e RAPORT_SOURCE_FILE_ID -e RAPORT_PREVIOUS_FILE_ID raport-live-builder \
+            bash -c 'python3 scripts/fetch_sources.py && python3 scripts/import_assets.py work/raw/desert-os.tar.gz payload && rm -rf work/raw'
+      - name: Compose maintained official Fedora45 KIWI Xfce-Live profile with clean overlay
         id: compose
         run: |
-          mkdir -p work
           echo 'Building inside Fedora45. Detailed logs remain private and will be encrypted.'
-          if bash ci/build-rpm.sh >work/rpm-build.log 2>&1 && bash ci/compose-fedora-live.sh >work/compose.log 2>&1; then
+          if docker exec raport-live-builder bash -c 'mkdir -p work; bash ci/build-rpm.sh >work/rpm-build.log 2>&1 && bash ci/compose-fedora-live.sh >work/compose.log 2>&1'; then
             echo 'success=true' >> "$GITHUB_OUTPUT"
           else
             echo 'success=false' >> "$GITHUB_OUTPUT"
             echo 'Compose did not complete. See encrypted build evidence; no raw log is printed.'
             exit 1
           fi
-      - name: Observe a fresh Fedora guest display without attaching private audit inputs
+      - name: Observe fresh Fedora UEFI guest display without attaching personal audit inputs
         if: steps.compose.outputs.success == 'true'
         run: |
-          dnf -y install qemu-system-x86-core python3-pillow edk2-ovmf
-          python3 ci/boot_live_vm.py
+          docker exec raport-live-builder dnf -y install qemu-system-x86-core python3-pillow edk2-ovmf
+          docker exec raport-live-builder python3 ci/boot_live_vm.py
       - name: Encrypt candidate ISO and private diagnostic logs
         id: seal
         if: always()
@@ -56,7 +60,10 @@ jobs:
           COMPOSE_SUCCESS: ${{ steps.compose.outputs.success }}
           RAPORT_REVIEW_PUBLIC_KEY: ${{ secrets.RAPORT_REVIEW_PUBLIC_KEY }}
           RAPORT_ISO_PASSPHRASE: ${{ secrets.RAPORT_ISO_PASSPHRASE }}
-        run: python3 scripts/seal_live_build.py
+        run: |
+          docker exec -e COMPOSE_SUCCESS -e RAPORT_REVIEW_PUBLIC_KEY -e RAPORT_ISO_PASSPHRASE \
+            raport-live-builder python3 scripts/seal_live_build.py
+          docker exec raport-live-builder bash -c 'find artifacts -type d -exec chmod 0755 {} +; find artifacts -type f -exec chmod 0644 {} +'
       - name: Publish aggregate status and encrypted logs only
         if: always()
         uses: actions/upload-artifact@v4
@@ -86,6 +93,8 @@ jobs:
           compression-level: 0
           retention-days: 3
           if-no-files-found: error
-      - name: Remove private staging material
+      - name: Remove private staging and destroy disposable Fedora builder
         if: always()
-        run: rm -rf work payload artifacts /var/tmp/raport-fedora45-build
+        run: |
+          docker exec raport-live-builder rm -rf work payload artifacts /var/tmp/raport-fedora45-build || true
+          docker rm -f raport-live-builder || true
