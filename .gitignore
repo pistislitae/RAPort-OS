@@ -1,0 +1,10 @@
+work/
+artifacts/
+payload/
+*.tar.gz
+*.zip
+*.iso
+*.squashfs
+__pycache__/
+.env*
+*.pem

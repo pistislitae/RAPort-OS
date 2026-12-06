@@ -1,0 +1,10 @@
+/* RAPort layout overrides; upstream assets remain upstream-owned. */
+.xfce4-panel { border: 0; box-shadow: none; }
+#XfcePanelWindow-1 { background-color: rgba(35, 23, 47, .89); }
+#XfcePanelWindow-2, #XfcePanelWindow-3, #XfcePanelWindow-4 {
+  background-color: rgba(51, 34, 57, .82);
+  border: 1px solid rgba(255, 232, 219, .12);
+  border-radius: 22px;
+}
+.xfce4-panel button { border-radius: 14px; margin: 3px; padding: 4px; }
+.xfce4-panel button:hover { background-color: rgba(240, 190, 170, .22); }

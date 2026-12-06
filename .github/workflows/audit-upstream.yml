@@ -1,0 +1,35 @@
+name: Audit official DesertOS ISO (Fedora tools)
+on:
+  workflow_dispatch:
+    inputs:
+      approve_download:
+        description: 'Approve ~3.3 GB official ISO download and checksum verification on GitHub runner'
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  inventory:
+    if: ${{ inputs.approve_download }}
+    runs-on: ubuntu-24.04 # GitHub host VM; inspection tools run in Fedora.
+    container:
+      image: fedora:45
+    timeout-minutes: 45
+    steps:
+      - name: Install inspection tools in Fedora
+        run: dnf -y install python3 git-core 7zip squashfs-tools
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify official ISO and inspect SquashFS listings only
+        run: python3 scripts/audit_iso.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: upstream-iso-audit
+          path: artifacts/upstream-audit/
+          retention-days: 7
+          if-no-files-found: error

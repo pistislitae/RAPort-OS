@@ -1,0 +1,71 @@
+name: Fedora 45 XFCE visual validation
+run-name: Fedora 45 XFCE + Xvfb · native, XRender, GLX
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+concurrency:
+  group: fedora-visual-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  source-checks:
+    uses: ./.github/workflows/checks.yml
+  desktop:
+    needs: source-checks
+    runs-on: ubuntu-24.04 # GitHub host VM ONLY; every job command runs in Fedora 45.
+    container:
+      image: fedora:45
+      options: --shm-size=1g
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - resolution: 1920x1080
+            profile: xrender
+          - resolution: 1366x768
+            profile: native
+          - resolution: 1920x1080
+            profile: glass
+    steps:
+      - name: Install checkout and source inspection tools inside Fedora
+        run: dnf -y install git-core python3 tar gzip
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Import only allowlisted visual assets into this disposable job
+        env:
+          RAPORT_SOURCE_FILE_ID: ${{ secrets.RAPORT_SOURCE_FILE_ID }}
+          RAPORT_PREVIOUS_FILE_ID: ${{ secrets.RAPORT_PREVIOUS_FILE_ID }}
+        run: |
+          python3 scripts/fetch_sources.py
+          python3 scripts/import_assets.py work/raw/desert-os.tar.gz payload
+          rm -rf work/raw
+      - name: Install desktop packages using Fedora DNF only
+        run: bash ci/install-fedora.sh
+      - name: Run offline install, rollback, XFCE and Xvfb as an unprivileged user
+        env:
+          RESOLUTION: ${{ matrix.resolution }}
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          runuser -u tester -- env HOME=/home/tester LANG=C.UTF-8 \
+            XDG_CURRENT_DESKTOP=XFCE XDG_SESSION_TYPE=x11 \
+            RESOLUTION="$RESOLUTION" PROFILE="$PROFILE" bash ci/run-desktop.sh
+      - name: Publish demo screenshots and clean-room diagnostic logs only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedora45-${{ matrix.resolution }}-${{ matrix.profile }}
+          path: artifacts/
+          retention-days: 3
+          if-no-files-found: warn
+      - name: Record runtime identity and validation limits
+        if: always()
+        run: |
+          echo '## Fedora 45 XFCE / Xvfb' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Every desktop process runs in Fedora 45. Inspect os-release.txt, result.json and PNG artifacts.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'No raw backups or imported theme bundles are published. Source identifiers are encrypted repository secrets.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Shared host kernel; not a booted Fedora Spin VM or physical GPU test.' >> "$GITHUB_STEP_SUMMARY"
