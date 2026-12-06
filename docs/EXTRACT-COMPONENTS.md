@@ -34,3 +34,13 @@ python3 scripts/extract_desert_components.py --local
 Upload only `artifacts/deep-iso-review/desert-components-review.tar.gz` privately to
 the agent, not as a public issue/commit. Inspect before redistributing upstream assets.
 Do not execute the extracted Ubuntu .so/programs or replace Fedora system libraries.
+
+## Results and remaining video helper
+
+See [COMPONENT-CROSS-CHECK.md](COMPONENT-CROSS-CHECK.md) for verified findings.
+The initial extraction and Fedora SONAME probe succeeded. A supplemental ISO download
+was rejected for SHA256 mismatch before extraction; the expected hash was NOT changed.
+The video-wallpapers executable is not present in the verified initial review bundle.
+For an optional fixed-path collection on an installed/live DesertOS system, run
+`python3 scripts/collect_video_wallpaper_helpers.py` and share its small output privately.
+This script is not a port/installer and never runs the collected helpers.
