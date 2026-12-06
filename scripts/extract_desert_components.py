@@ -28,6 +28,7 @@ FEATURES = {
     'datetime': ['libdesertdatetime.so', 'desert-datetime.desktop'],
     'app_launcher': ['libdesertapp.so', 'desert-app.desktop'],
     'compositor': ['desert-picom', 'picom'],
+    'video_wallpaper': ['video-wallpapers', 'desert-video-wallpapers.desktop'],
     'workspaces_hot_corners': ['desert-corners', 'desert-dynamic-workspaces'],
     'dock_window_controls': ['libdocklike.so', 'libwckbuttons.so', 'libwindowck.so'],
 }
@@ -62,7 +63,7 @@ def wanted(name):
         return source_candidate(name) and not any(x in name for x in ['/.config/', '/.cache/', '/.local/share/keyrings/'])
     if source_candidate(name) or license_candidate(name):
         return True
-    if name.startswith('usr/local/bin/') and (p.name.startswith('desert') or p.name in {'picom', 'cortile', 'widget', 'xwinwrap'}):
+    if name.startswith(('usr/local/bin/', 'usr/bin/')) and (p.name.startswith('desert') or p.name in {'picom', 'cortile', 'widget', 'xwinwrap', 'video-wallpapers'}):
         return True
     if '/xfce4/panel/plugins/' in name:
         return (p.suffix == '.desktop' or p.name.startswith(('libdesert', 'libdocklike', 'libwck', 'libwindowck', 'libappmenu')))
