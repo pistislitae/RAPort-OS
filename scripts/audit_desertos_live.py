@@ -445,8 +445,8 @@ def main():
         staging = Path(temporary) / name
         staging.mkdir(mode=0o700)
         audit = Audit(staging, assets=args.include_assets, budget_mib=args.max_mib)
-        audit.system_files()
         audit.user_files(not args.no_user_config)
+        audit.system_files()
         runtime = audit.runtime()
         screenshot = audit.screenshot(args.screenshot)
         print('5/6 Menulis manifest, dependensi statis dan ringkasan...', flush=True)

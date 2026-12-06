@@ -4,8 +4,20 @@ set -Eeuo pipefail
 [[ "$ID" == fedora && "$VERSION_ID" == 45 ]] || exit 1
 # Only Fedora tooling is used. This builds a private experimental remix, not an official Fedora Spin.
 dnf -y install livecd-tools pykickstart python3-cairosvg python3-pynacl gnupg2
-if ! dnf -y install fedora-kickstarts; then dnf -y install spin-kickstarts; fi
-OFFICIAL=$(find /usr/share -name fedora-live-xfce.ks -type f -print -quit)
+if ! dnf -y install fedora-kickstarts && ! dnf -y install spin-kickstarts; then
+  # The kickstart RPM is absent in the enabled Fedora45 repos. Fetch a PINNED
+  # official upstream template, never silently substitute another target distro.
+  TEMPLATE_COMMIT=f3ffde6a446f7ff89d8ca3fb2417d9e4115ddd1f
+  mkdir -p work/upstream-kickstarts
+  git -C work/upstream-kickstarts init -q
+  git -C work/upstream-kickstarts remote add origin https://pagure.io/fedora-kickstarts.git
+  git -C work/upstream-kickstarts fetch --depth=1 origin "$TEMPLATE_COMMIT"
+  git -C work/upstream-kickstarts checkout --detach -q FETCH_HEAD
+  [[ "$(git -C work/upstream-kickstarts rev-parse HEAD)" == "$TEMPLATE_COMMIT" ]]
+  OFFICIAL="$PWD/work/upstream-kickstarts/fedora-live-xfce.ks"
+else
+  OFFICIAL=$(find /usr/share -name fedora-live-xfce.ks -type f -print -quit)
+fi
 [[ -n "$OFFICIAL" ]] || { echo 'Official XFCE kickstart package was not found; refusing an invented substitute.'; exit 1; }
 mkdir -p work/live-compose artifacts/live-build
 cp -a "$(dirname "$OFFICIAL")" work/live-compose/kickstarts
@@ -17,8 +29,8 @@ cp scripts/install.py scripts/generate_config.py "$STAGE/usr/share/raport-os/scr
 cp src/* "$STAGE/usr/share/raport-os/src/"
 cp -a payload/. "$STAGE/usr/share/raport-evaluation-assets/"
 # Reuse session wrappers produced by the separate native source RPM preparation.
-cp work/raport-desktop-tools-0.2.0/bin/* "$STAGE/usr/bin/"
-cp work/raport-desktop-tools-0.2.0/xsessions/* "$STAGE/usr/share/xsessions/"
+cp work/raport-desktop-tools-0.2.1/bin/* "$STAGE/usr/bin/"
+cp work/raport-desktop-tools-0.2.1/xsessions/* "$STAGE/usr/share/xsessions/"
 chmod 0755 "$STAGE/usr/bin/"*
 cat > "$STAGE/etc/lightdm/lightdm.conf.d/90-raport-session.conf" <<'EOF'
 [Seat:*]

@@ -5,7 +5,7 @@ set -Eeuo pipefail
 dnf -y install rpm-build python3 git-core
 TOP="$PWD/work/rpmbuild"
 mkdir -p "$TOP"/{BUILD,BUILDROOT,RPMS,SOURCES,SPECS,SRPMS}
-TREE="$PWD/work/raport-desktop-tools-0.2.0"
+TREE="$PWD/work/raport-desktop-tools-0.2.1"
 mkdir -p "$TREE"/{scripts,src,bin,xsessions}
 cp scripts/install.py scripts/generate_config.py "$TREE/scripts/"
 cp src/* "$TREE/src/"
@@ -33,10 +33,10 @@ Type=Application
 DesktopNames=XFCE
 EOF
 cp LICENSE README.md "$TREE/"
-tar -C work -czf "$TOP/SOURCES/raport-desktop-tools-0.2.0.tar.gz" raport-desktop-tools-0.2.0
+tar -C work -czf "$TOP/SOURCES/raport-desktop-tools-0.2.1.tar.gz" raport-desktop-tools-0.2.1
 cat > "$TOP/SPECS/raport-desktop-tools.spec" <<'EOF'
 Name: raport-desktop-tools
-Version: 0.2.0
+Version: 0.2.1
 Release: 1%{?dist}
 Summary: Experimental per-user XFCE appearance tooling for Fedora 45
 License: MIT
@@ -86,7 +86,7 @@ install -m 0644 xsessions/* %{buildroot}%{_datadir}/xsessions/
 %{_datadir}/xsessions/raport-xfce.desktop
 
 %changelog
-* Sun Dec 06 2026 RAPort OS project - 0.2.0-1
+* Sun Dec 06 2026 RAPort OS project - 0.2.1-1
 - Package original tooling without private or unverified third-party payloads.
 EOF
 rpmbuild --define "_topdir $TOP" -ba "$TOP/SPECS/raport-desktop-tools.spec"

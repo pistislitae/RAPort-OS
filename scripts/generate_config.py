@@ -47,10 +47,10 @@ def generate(home, width, height, profile):
     panels = array(root, 'panels', 'int', [1, 2, 3, 4])
     # Built-in launchers provide stable fallbacks; no unbuilt DESERT plugins are named.
     layouts = [
-        (1, 'p=6;x=0;y=0', 30, 100, [1, 2, 3, 4, 5]),
-        (2, f'p=8;x=80;y={height-38}', 64, 1, [6, 7]),
-        (3, f'p=10;x={width//2};y={height-38}', 64, 1, [8, 9, 10, 11, 12, 13]),
-        (4, f'p=4;x={width-100};y={height-38}', 64, 1, [14, 15]),
+        (1, 'p=6;x=0;y=0', 28, 100, [1, 2, 3, 4, 5]),
+        (2, f'p=8;x=14;y={height-33}', 64, 1, [6, 7]),
+        (3, f'p=10;x={width//2-2};y={height-28}', 64, 1, [8, 9, 10, 11, 12, 13]),
+        (4, f'p=4;x={width-101};y={height-29}', 64, 1, [14, 15]),
     ]
     for ident, position, size, length, plugins in layouts:
         panel = prop(panels, f'panel-{ident}', 'empty')
@@ -58,7 +58,7 @@ def generate(home, width, height, profile):
             ('position', 'string', position), ('size', 'uint', size),
             ('length', 'uint', length), ('length-adjust', 'bool', True),
             ('position-locked', 'bool', True), ('autohide-behavior', 'uint', 0),
-            ('icon-size', 'uint', 20 if ident == 1 else 46),
+            ('icon-size', 'uint', 20 if ident == 1 else 0),
             ('background-style', 'uint', 0),
         ]:
             prop(panel, name, typ, val)
@@ -99,16 +99,16 @@ def generate(home, width, height, profile):
     prop(net, 'ThemeName', 'string', 'DESERT-Dark')
     prop(net, 'IconThemeName', 'string', 'DESERT-Dark')
     gtk = prop(root, 'Gtk', 'empty')
-    for key, value in [('FontName', 'DESERT 11'), ('MonospaceFontName', 'DejaVu Sans Mono 11'),
+    for key, value in [('FontName', 'DESERT 12'), ('MonospaceFontName', 'DejaVu Sans Mono 11'),
                        ('CursorThemeName', 'DESERT'), ('DecorationLayout', 'close,minimize,maximize:')]:
         prop(gtk, key, 'string', value)
-    prop(gtk, 'CursorThemeSize', 'int', 24)
+    prop(gtk, 'CursorThemeSize', 'int', 16)
     save(root, xml / 'xsettings.xml')
 
     root = channel('xfwm4'); general = prop(root, 'general', 'empty')
     for key, kind, val in [('theme', 'string', 'DESERT-Dark'), ('button_layout', 'string', 'CHM|'),
                            ('use_compositing', 'bool', profile == 'native'),
-                           ('title_font', 'string', 'DESERT Medium 10'),
+                           ('title_font', 'string', 'DESERT Medium 12'),
                            ('workspace_count', 'int', 4)]:
         prop(general, key, kind, val)
     save(root, xml / 'xfwm4.xml')
