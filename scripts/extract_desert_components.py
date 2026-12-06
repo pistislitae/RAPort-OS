@@ -45,8 +45,9 @@ def source_candidate(name):
             and not name.startswith(('usr/include/', 'var/cache/', 'home/desert/.cache/')))
 
 def license_candidate(name):
-    return ('desert' in name.lower() and PurePosixPath(name).name.lower().split('.')[0]
-            in {'copyright', 'license', 'licence', 'copying', 'authors'})
+    p = PurePosixPath(name)
+    return ('desert' in name.lower() and p.suffix.lower() not in {'.svg', '.png', '.jpg', '.gif', '.xpm'}
+            and p.name.lower().split('.')[0] in {'copyright', 'license', 'licence', 'copying', 'authors'})
 
 def wanted(name):
     p = PurePosixPath(name)
@@ -211,7 +212,7 @@ def main():
         features[feature] = {'found': [original_names[n]['original_path'] for n in expected if n in original_names],
                              'not_found': [n for n in expected if n not in original_names]}
     # Package discovery only; no installation or execution of Ubuntu component code.
-    packages, code = run(['dnf', '-q', 'repoquery', '--available', '--qf', '%{name}-%{version}-%{release}.%{arch}',
+    packages, code = run(['dnf', '-q', 'repoquery', '--available', '--qf', '%{name}-%{version}-%{release}.%{arch}' + chr(10),
                           '*appmenu*', '*dbusmenu*', '*weather*', '*picom*', '*docklike*', '*xfdashboard*', '*cortile*'])
     report = {
         'iso': NAME, 'sha256': digest, 'checksum_match': True,

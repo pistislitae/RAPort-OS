@@ -1,0 +1,42 @@
+name: Fedora45 providers for extracted DesertOS components
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: 'Completed extraction run containing safe-report.json (not a secret)'
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  dependency-probe:
+    runs-on: ubuntu-24.04
+    container:
+      image: fedora:45
+    timeout-minutes: 20
+    steps:
+      - name: Install Fedora metadata inspection tools
+        run: dnf -y install python3 git-core
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: desert-components-encrypted-review
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
+          path: work/iso-review-metadata
+      - name: Probe providers without loading any upstream ELF
+        run: |
+          python3 scripts/check_component_dependencies.py \
+            work/iso-review-metadata/safe-report.json artifacts/component-dependencies
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fedora45-component-dependency-probe
+          path: artifacts/component-dependencies/
+          retention-days: 7
+          if-no-files-found: error
