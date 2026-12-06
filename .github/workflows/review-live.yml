@@ -1,0 +1,39 @@
+name: Private live reference cross-check on Fedora45
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    container:
+      image: fedora:45
+    timeout-minutes: 30
+    steps:
+      - name: Install Fedora static analysis tools
+        run: dnf -y install git-core python3 python3-pynacl binutils tar gzip
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download protected input, check hash, inspect without execution, encrypt private results
+        env:
+          RAPORT_LIVE_FILE_ID: ${{ secrets.RAPORT_LIVE_FILE_ID }}
+          RAPORT_LIVE_SHA256: ${{ secrets.RAPORT_LIVE_SHA256 }}
+          RAPORT_REVIEW_PUBLIC_KEY: ${{ secrets.RAPORT_REVIEW_PUBLIC_KEY }}
+        run: python3 scripts/review_live_reference.py
+      - name: Publish only encrypted review and allowlisted aggregate counts
+        uses: actions/upload-artifact@v4
+        with:
+          name: protected-live-reference-review
+          path: |
+            artifacts/live-review/private-live-review.tar.gz.sealed
+            artifacts/live-review/public-result.json
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+      - name: Remove temporary private material
+        if: always()
+        run: rm -rf work/private-live-review artifacts/live-review
