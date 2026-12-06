@@ -11,8 +11,8 @@ if ! dnf -y install fedora-kickstarts && ! dnf -y install spin-kickstarts; then
   mkdir -p work/upstream-kickstarts
   git -C work/upstream-kickstarts init -q
   git -C work/upstream-kickstarts remote add origin https://pagure.io/fedora-kickstarts.git
-  git -C work/upstream-kickstarts fetch --depth=1 origin "$TEMPLATE_COMMIT"
-  git -C work/upstream-kickstarts checkout --detach -q FETCH_HEAD
+  git -C work/upstream-kickstarts fetch --no-tags origin main
+  git -C work/upstream-kickstarts checkout --detach -q "$TEMPLATE_COMMIT"
   [[ "$(git -C work/upstream-kickstarts rev-parse HEAD)" == "$TEMPLATE_COMMIT" ]]
   OFFICIAL="$PWD/work/upstream-kickstarts/fedora-live-xfce.ks"
 else
