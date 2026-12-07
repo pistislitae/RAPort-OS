@@ -6,3 +6,4 @@
 !scripts/audit_iso.py
 !scripts/extract_desert_components.py
 !scripts/extract_desert_desktop_full.py
+!ci/desert_desktop_detail.py

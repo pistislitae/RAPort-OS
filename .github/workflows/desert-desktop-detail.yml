@@ -1,0 +1,84 @@
+name: Original Desert integrated desktop on Fedora45 - detailed evidence
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: desert-original-desktop-port
+  cancel-in-progress: false
+jobs:
+  original-desktop-detail:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build native Fedora dependency environment before any original-code execution
+        run: docker build -t raport-desert-native-probe -f ci/Dockerfile.desert-compat .
+      - name: Verify original ISO and statically stage original integrated desktop (never execute here)
+        env:
+          RAPORT_REVIEW_PUBLIC_KEY: ${{ secrets.RAPORT_REVIEW_PUBLIC_KEY }}
+        run: |
+          docker create --name raport-original-static \
+            -e GITHUB_ACTIONS=true -e RAPORT_REVIEW_PUBLIC_KEY \
+            raport-desert-native-probe bash -c \
+            'PYTHONPATH=/project/scripts python3 -c "from extract_desert_desktop_full import main; main()" && python3 /opt/desert-compat/desktop.py stage'
+          docker start -a raport-original-static
+          test "$(docker inspect -f '{{.State.ExitCode}}' raport-original-static)" = 0
+          mkdir -p "$RUNNER_TEMP/desert-runtime-context"
+          docker cp raport-original-static:/project/work/compat-overlay "$RUNNER_TEMP/desert-runtime-context/compat-overlay"
+          docker rm -f raport-original-static
+      - name: Add original modules and support data to a disposable Fedora image (no Ubuntu runtime libraries)
+        run: |
+          cat > "$RUNNER_TEMP/desert-runtime-context/Dockerfile" <<'EOF'
+          FROM raport-desert-native-probe
+          COPY compat-overlay/ /
+          RUN xargs -r dnf -y install < /opt/desert-compat/runtime-provides.txt && dnf clean all && glib-compile-schemas /usr/share/glib-2.0/schemas
+          EOF
+          docker build -t raport-original-plugin-test "$RUNNER_TEMP/desert-runtime-context"
+      - name: Capture original desktop and real interactions without network or host privileges
+        run: |
+          mkdir -p "$RUNNER_TEMP/desert-probe-evidence"
+          chmod 0777 "$RUNNER_TEMP/desert-probe-evidence"
+          timeout 180s docker run --rm --name raport-original-desktop --network none --user 1000:1000 --read-only \
+            --cap-drop ALL --security-opt no-new-privileges --pids-limit 256 --memory 2g --cpus 2 --shm-size 256m \
+            --tmpfs /tmp:rw,nosuid,nodev,size=256m \
+            --tmpfs /home/compat:rw,nosuid,nodev,uid=1000,gid=1000,size=128m \
+            -e HOME=/home/compat -e XDG_RUNTIME_DIR=/home/compat/.runtime \
+            --mount "type=bind,src=$RUNNER_TEMP/desert-probe-evidence,dst=/evidence" \
+            raport-original-plugin-test sh -c 'mkdir -m 0700 -p "$XDG_RUNTIME_DIR"; exec dbus-run-session -- python3 /opt/desert-compat/desktop.py runtime' \
+            > "$RUNNER_TEMP/desert-probe-evidence/container.log" 2>&1 || true
+          docker rm -f raport-original-desktop >/dev/null 2>&1 || true
+      - name: Seal private original-component evidence; publish only scoped matrix
+        env:
+          RAPORT_REVIEW_PUBLIC_KEY: ${{ secrets.RAPORT_REVIEW_PUBLIC_KEY }}
+        run: |
+          mkdir -p artifacts/desert-desktop-detail
+          docker run --rm --network none -e RAPORT_REVIEW_PUBLIC_KEY \
+            -e PROBE_EVIDENCE=/probe \
+            --mount "type=bind,src=$RUNNER_TEMP/desert-probe-evidence,dst=/probe,readonly" \
+            --mount "type=bind,src=$PWD/ci,dst=/code,readonly" \
+            --mount "type=bind,src=$PWD/artifacts/desert-desktop-detail,dst=/project/artifacts/desert-desktop-detail" \
+            --tmpfs /pack:rw,size=96m -w /project \
+            raport-desert-native-probe bash -c \
+            'cp -a /probe /pack/probe && PROBE_EVIDENCE=/pack/probe PYTHONPATH=/code python3 /code/seal_desktop_detail.py'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: original-desert-fedora45-integrated-desktop
+          path: artifacts/desert-desktop-detail/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+      - name: Remove original payloads and private scratch
+        if: always()
+        run: |
+          docker rm -f raport-original-static raport-original-desktop 2>/dev/null || true
+          for plugin in desert-app desert-control-center desert-datetime desert-global-menu desert-menu desert-weather; do
+            docker rm -f "raport-original-$plugin" >/dev/null 2>&1 || true
+          done
+          sudo rm -rf "$RUNNER_TEMP/desert-runtime-context" "$RUNNER_TEMP/desert-probe-evidence"
+          rm -rf artifacts/desert-desktop-detail

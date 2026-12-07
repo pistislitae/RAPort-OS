@@ -50,6 +50,7 @@ def selected(name):
         if rel.startswith(('.cache/','.config/chromium/','.mozilla/','.ssh/','.gnupg/','.local/share/keyrings/')): return False
         return rel.startswith(HOME_PREFIXES) or rel.startswith('.config/desert') or source_candidate(name)
     if name.startswith(PREFIXES): return True
+    if name.startswith(('usr/lib/','usr/libexec/')) and (p.name.startswith('libappmenu') or p.name=='appmenu-registrar'): return True
     if name.startswith(('usr/bin/','usr/libexec/')) and p.name.startswith(('desert','video-wallpapers','xwinwrap','picom','cortile','widget')): return True
     if name.startswith(('usr/src/','usr/local/src/','opt/')) and ('desert' in name.lower() or 'picom' in name.lower() or 'cortile' in name.lower()): return True
     if name.startswith('usr/share/doc/') and p.name.lower().split('.')[0] in {'copyright','license','licence','copying','authors'}: return True
