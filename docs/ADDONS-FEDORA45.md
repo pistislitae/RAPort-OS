@@ -38,7 +38,7 @@ Right-click XFCE panel → Panel → Add New Items → **RAPort Date and Calenda
 raport-addons enable-globalmenu-session
 ```
 
-Add **AppMenu Plugin** using panel preferences and log out/in. The session fragment exports the GTK3 module for newly launched applications. GTK4/libadwaita, Electron, client-side header bars, Java, Qt and sandboxed apps are not universally supported. Do not hide application-local menus until compatibility is checked. To revert, remove the panel plugin and run:
+Add **AppMenu Plugin** using panel preferences and log out/in. The owned per-user `~/.config/xfce4/xinitrc` wrapper exports the GTK3 module and delegates to Fedora's normal startup script. It refuses to overwrite an existing custom startup script. After confirming the panel receives menus, you may set `/Gtk/ShellShowsMenubar` and `/Gtk/ShellShowsAppmenu` to true in the xsettings channel to avoid double menus; record and restore their previous values when reverting. GTK4/libadwaita, Electron, client-side header bars, Java, Qt and sandboxed apps are not universally supported. Do not hide application-local menus until compatibility is checked. To revert, remove the panel plugin and run:
 
 ```sh
 raport-addons disable-globalmenu-session

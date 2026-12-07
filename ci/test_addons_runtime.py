@@ -118,6 +118,8 @@ def main():
     app.write_text('''import gi
 gi.require_version('Gtk','3.0')
 from gi.repository import Gtk
+Gtk.Settings.get_default().set_property('gtk-shell-shows-menubar', True)
+Gtk.Settings.get_default().set_property('gtk-shell-shows-app-menu', True)
 w=Gtk.Window(title='RAPort GTK3 Menu Test');w.set_default_size(480,300)
 b=Gtk.Box(orientation=Gtk.Orientation.VERTICAL);m=Gtk.MenuBar();f=Gtk.MenuItem(label='File');sub=Gtk.Menu();sub.append(Gtk.MenuItem(label='Native Fedora menu'));f.set_submenu(sub);m.append(f);b.pack_start(m,False,False,0);b.pack_start(Gtk.Label(label='GTK3 menu export smoke test'),True,True,0);w.add(b);w.connect('destroy',Gtk.main_quit);w.show_all();Gtk.main()
 ''')
@@ -128,8 +130,22 @@ b=Gtk.Box(orientation=Gtk.Orientation.VERTICAL);m=Gtk.MenuBar();f=Gtk.MenuItem(l
     menus=subprocess.check_output(['gdbus','call','--session','--dest','com.canonical.AppMenu.Registrar',
           '--object-path','/com/canonical/AppMenu/Registrar','--method','com.canonical.AppMenu.Registrar.GetMenus'],text=True)
     (OUT/'registered-menus.txt').write_text(menus)
-    result['gtk3_menu_registered']='uint32' in menus or 'objectpath' in menus
-    assert result['gtk3_menu_registered'], 'No GTK3 menu registered with registrar'
+    # GTK3 uses org.gtk.Menus with X11 _GTK_* properties, not necessarily the
+    # canonical registrar used by DBusMenu/GTK2. Verify the real exported model.
+    import re
+    assert windows, 'GTK3 demo has no X window'
+    props=subprocess.check_output(['xprop','-id',windows[-1],
+        '_GTK_UNIQUE_BUS_NAME','_GTK_MENUBAR_OBJECT_PATH'],text=True)
+    (OUT/'gtk3-window-properties.txt').write_text(props)
+    bus=re.search(r'_GTK_UNIQUE_BUS_NAME.*?= "([^"]+)"',props)
+    model=re.search(r'_GTK_MENUBAR_OBJECT_PATH.*?= "([^"]+)"',props)
+    assert bus and model, 'GTK3 exporter did not publish its X11 menu properties'
+    exported=subprocess.check_output(['gdbus','call','--session','--dest',bus.group(1),
+        '--object-path',model.group(1),'--method','org.gtk.Menus.Start','[0]'],text=True)
+    (OUT/'gtk3-exported-menu.txt').write_text(exported)
+    result['gtk3_menu_protocol']='org.gtk.Menus via X11 _GTK_* properties'
+    result['gtk3_menu_registered']='File' in exported and 'label' in exported
+    assert result['gtk3_menu_registered'], 'No File menu in exported GTK3 D-Bus model'
     screenshot('01-globalmenu-clock.png')
     os.killpg(demo.pid,signal.SIGTERM)
     # The generated synthetic clip is not copyrighted user media.
