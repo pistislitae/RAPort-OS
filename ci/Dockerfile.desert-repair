@@ -37,6 +37,7 @@ RUN GITHUB_ACTIONS=true python3 /opt/desert-compat/build_native_jpeg8.py
 COPY scripts /project/scripts
 COPY ci/desert_binary_probe.py /opt/desert-compat/desert_binary_probe.py
 COPY ci/desert_desktop_detail.py /opt/desert-compat/desert_desktop_detail.py
+COPY ci/feature_acceptance.py /opt/desert-compat/feature_acceptance.py
 COPY ci/desert_feature_repair.py /opt/desert-compat/feature_repair.py
 COPY ci/build_original_eval_rpm.py /opt/desert-compat/build_original_eval_rpm.py
 COPY ci/verify_original_rpm.py /opt/desert-compat/verify_original_rpm.py

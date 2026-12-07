@@ -5,6 +5,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 from desert_desktop_detail import stage as stage_desktop,sha
 from desert_binary_probe import PLUGINS
+from feature_acceptance import assess
 
 HELPERS=('desert-settings','desert-software','desert-theme-daemon','desert-corners',
  'desert-dynamic-workspaces','desert-calendar-notifications','desert-context-menu',
@@ -375,9 +376,11 @@ class Probe:
         except OSError:maps=''
         self.result['settings_python_library_maps']=[line for line in maps.splitlines() if 'libpython' in line]
         self.check('original_settings_uses_fedora_built_python',settings.poll() is None and '/opt/desert-native-python-abi-probe/lib/libpython3.14.so.1.0' in maps)
-        config=self.run(['python3.14','-c','import json,sysconfig;print(json.dumps({k:sysconfig.get_config_var(k) for k in ["CONFIG_ARGS","Py_DEBUG","Py_GIL_DISABLED","WITH_PYMALLOC","WITH_MIMALLOC"]}))'])
+        prefix='/opt/desert-native-python-abi-probe'
+        probe_env={**os.environ,'PYTHONHOME':prefix,'LD_LIBRARY_PATH':prefix+'/lib','PYTHONPATH':prefix+'/lib/python3.14/site-packages:'+prefix+'/lib64/python3.14/site-packages'}
+        config=self.run([prefix+'/bin/python3.14','-c','import json,sysconfig;print(json.dumps({k:sysconfig.get_config_var(k) for k in ["CONFIG_ARGS","Py_DEBUG","Py_GIL_DISABLED","WITH_PYMALLOC","WITH_MIMALLOC"]}))'],env=probe_env)
         self.result['native_python_config']=config.stdout
-        self.result['native_python_314_version']=self.run(['python3.14','-VV']).stdout
+        self.result['native_python_314_version']=self.run([prefix+'/bin/python3.14','-VV'],env=probe_env).stdout
         for f in ['helper-manifest.json','python-abi-reference.json','native-desktop-aliases.json','native-python-abi-report.json']:
             path=Path('/opt/desert-compat')/f
             if path.exists():(self.out/f).write_bytes(path.read_bytes())
@@ -553,7 +556,7 @@ class Probe:
         self.run(['wmctrl','-k','off'])
     def finish(self):
         self.result['passed_checks']=sum(v['passed'] for v in self.test.values());self.result['checks']=len(self.test)
-        self.result['all_scoped_checks_passed']=bool(self.test) and all(v['passed'] for v in self.test.values())
+        self.result.update(assess(self.result))
         self.result['full_parity']=False
         for channel in ['xfce4-panel','xsettings','xfwm4']:
             p=self.run(['xfconf-query','-c',channel,'-lv']);(self.out/(channel+'.txt')).write_text(p.stdout+p.stderr)

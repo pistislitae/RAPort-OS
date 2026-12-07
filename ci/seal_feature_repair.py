@@ -4,6 +4,7 @@ from pathlib import Path
 import hashlib,json,os,tarfile
 from nacl.public import PublicKey,SealedBox
 from PIL import Image
+from feature_acceptance import assess
 root=Path(os.environ['PROBE_EVIDENCE']);out=Path('artifacts/original-feature-repair');out.mkdir(parents=True,exist_ok=True)
 box=SealedBox(PublicKey(bytes.fromhex(os.environ['RAPORT_REVIEW_PUBLIC_KEY'])))
 modes={}
@@ -13,13 +14,13 @@ for mode in ['picom-glx','picom-xrender','xfwm']:
 render_checks=['control_center_foreground_rendered','app_launcher_foreground_rendered','thunar_foreground_rendered','compositor_selection_owned']
 def rank(r):
     checks=r.get('tests',{});renders=sum(checks.get(n,{}).get('passed') is True for n in render_checks)
-    return renders, sum(c.get('passed') is True for c in checks.values()),-['picom-glx','picom-xrender','xfwm'].index(r['mode'])
+    return r.get('status')=='scoped-functional-tests-recorded', renders, sum(c.get('passed') is True for c in checks.values()),-['picom-glx','picom-xrender','xfwm'].index(r['mode'])
 chosen=max(modes.values(),key=rank);mode=chosen['mode']
 public={}
 for name,r in modes.items():
     public[name]={'status':r['status'],'tests':{n:{'passed':c.get('passed') is True} for n,c in r.get('tests',{}).items()},
       'passed_scoped_checks':sum(c.get('passed') is True for c in r.get('tests',{}).values()),'total_scoped_checks':len(r.get('tests',{})),
-      'all_scoped_checks_passed':r.get('all_scoped_checks_passed',False),'full_parity':False}
+      **assess(r),'full_parity':False}
 # Only chosen full-size scene set is transferred; diagnostics keep logs and genuine crops, not 3x duplicated wallpapers.
 private=root.parent/'selected-private';private.mkdir(exist_ok=True)
 for p in root.glob('container-*.log'):
