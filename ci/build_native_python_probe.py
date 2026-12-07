@@ -9,8 +9,9 @@ URL='https://www.python.org/ftp/python/3.14.4/Python-3.14.4.tar.xz'
 SHA256='d923c51303e38e249136fc1bdf3568d56ecb03214efdef48516176d3d7faaef8'
 EXPECTED_RUNTIME_BYTES=int('4d4b0',16)
 PREFIX=Path('/opt/desert-native-python-abi-probe')
-# Fedora OpenSSL removes obsolete TLS1.0/1.1 method symbols; never re-enable them.
-NATIVE_CPPFLAGS='-DOPENSSL_NO_TLS1_METHOD -DOPENSSL_NO_TLS1_1_METHOD'
+# Fedora OpenSSL removes fixed-version TLS method APIs; use generic TLS_method.
+# This does NOT disable the TLS1.2 protocol or restore removed OpenSSL APIs.
+NATIVE_CPPFLAGS='-DOPENSSL_NO_TLS1_METHOD -DOPENSSL_NO_TLS1_1_METHOD -DOPENSSL_NO_TLS1_2_METHOD'
 
 def command(args,**kw):
     print('RUN',' '.join(map(str,args)),flush=True)

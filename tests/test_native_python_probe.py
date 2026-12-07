@@ -14,6 +14,7 @@ class NativePythonProbe(unittest.TestCase):
     def test_native_tls_compatibility_disables_removed_legacy_methods(self):
         self.assertIn('-DOPENSSL_NO_TLS1_METHOD',probe.NATIVE_CPPFLAGS)
         self.assertIn('-DOPENSSL_NO_TLS1_1_METHOD',probe.NATIVE_CPPFLAGS)
+        self.assertIn('-DOPENSSL_NO_TLS1_2_METHOD',probe.NATIVE_CPPFLAGS)
     def test_symbol_size_diagnostic_parses_hex_without_executing_library(self):
         class Result:stdout='1302: 00000000007906c0 0x4d4b0 OBJECT GLOBAL DEFAULT 30 _PyRuntime\n'
         with patch.object(probe,'command',return_value=Result()) as command:
