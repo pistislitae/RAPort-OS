@@ -13,7 +13,7 @@ An **in-progress port of the original DesertOS desktop layer onto an existing Fe
 
 ## Latest verified functional milestone
 
-[Run47834807091](https://github.com/pistislitae/RAPort-OS/actions/runs/47834807091), source commit `9a67d30cbc4397b8fe07542dcbe1a04d7b1d8da8`:
+[Run47847293989](https://github.com/pistislitae/RAPort-OS/actions/runs/47847293989), source commit `6d03ab40a17857c891fa06c619d66a31b70b050a`:
 
 | Original feature / behavior | Recorded result |
 |---|---|
@@ -23,15 +23,19 @@ An **in-progress port of the original DesertOS desktop layer onto an existing Fe
 | Calendar next year, event dialog and original event-store save | Pass |
 | Calculator2+3=5 | Pass: actual display, not its5key |
 | Control Center volume | Pass on a virtual audio sink, not physical hardware |
-| Settings window and native library mapping | Pass after native Pillow build; not all Settings actions |
-| Original video sample in xwinwrap/mpv | Playback pass in XRender; XFWM first-sample check failed |
+| Settings window/native library mapping, Home and Wallpapers | Scoped passes; Video Wallpapers exits1 and blocks later page tests |
+| Original video sample in xwinwrap/mpv | Numeric playback progress passes in both XRender and XFWM |
 | Dynamic workspaces | Add/remove still failing |
 | Picom GLX original effects | Black capture rejected; no parity claim |
-| RPM transaction and original profile | Install/rpm-V/hash/erase/rollback/reinstall and22-file profile apply/rollback pass in disposable Fedora |
+| RPM transaction and original profile | Install/rpm-V/hash/erase/rollback/reinstall and23-file profile apply/rollback pass in disposable Fedora |
 
-XRender29/31 scoped checks passed; XFWM28/31. These counts describe test coverage/outcomes, **not a percentage of DesertOS parity**. A failed final incomplete-scope assertion is deliberate; build/install success alone is not acceptance. The original Settings Home may display its built-in DESERT/5.5 fallback without `/etc/lsb-release`; that label is not the OS identity of the Fedora container.
+Both XRender and XFWM completed31/44 scoped checks successfully,13failed and none missing. These failures include later Settings tests blocked by the Video page exit, and an overview test with an incorrect corner-mapping assumption; they are not proof of13independent broken components. These counts describe test coverage/outcomes, **not a percentage of DesertOS parity**. A failed final incomplete-scope assertion is deliberate; build/install success alone is not acceptance. The original Settings Home may display its built-in DESERT/5.5 fallback without `/etc/lsb-release`; that label is not the OS identity of the Fedora container.
 
-Follow-up run47837511068 selected the previously omitted original `/usr/bin/skippy-xd`, then correctly failed dependency resolution: its JPEG8 SONAME is unavailable from the default Fedora JPEG6 ABI. The next source changes build libjpeg-turbo with JPEG8 ABI natively in Fedora in the isolated dependency prefix, preserve the original overview ELF behind a process-scoped library launcher, and test Settings pages/panel actions, overview hotcorner and workspace behavior. Never fix this by symlinking JPEG6 to JPEG8 or bundling an Ubuntu library. These additional tests are not passes until verified on Actions.
+Source-only native JPEG8 build passed211upstream CTests. The unchanged original skippy ELF uses an isolated Fedora-built JPEG8 dependency and per-process launcher; no JPEG6→8 symlink or Ubuntu library. RPM rollback preserves23original profile files and2byte-identical preexisting native/shared paths while erasing every newly introduced payload file. Package hashes, including native dependencies, remain verified.
+
+Run47841276276 was incorrectly green after a diagnostic crash; **not accepted as a runtime pass**. Fixed in6d826ff: use absolute isolated native interpreter; an independent fail-closed contract, sealer recomputation and final workflow assertion require completed status and every mandatory test. Crashed/missing/partial checks must never count as passes.
+
+[Active follow-up47852738688](https://github.com/pistislitae/RAPort-OS/actions/runs/47852738688), code268eec025ca001cd4e722b44538cd0929814cfeb, is NOT yet runtime-verified. It uses the actual original corner configuration (system menu top-left, skippy top-right, xfdashboard bottom-left, launcher bottom-right); tests native workspace growth with two normal windows so the first workspace stays occupied; isolates Settings Video last so independent pages/actions can be tested; adds native Mesa/GStreamer dependencies and GL diagnostics. The corrected contract contains45required checks.64local unit tests passed, not a substitute for runtime evidence.
 
 ## Still incomplete
 
