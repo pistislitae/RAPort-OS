@@ -62,7 +62,7 @@ not full behavioral parity. Source and attribution are included in the SRPM.
 %install
 {install}
 # Own installed files only, never Fedora's /usr/bin or /usr/lib* directories.
-find %{{buildroot}} \\( -type f -o -type l \\) -printf '\"/%P\"\\n' > %{{name}}.files
+find %{{buildroot}} \\( -type f -o -type l \\) -printf '\"/%%P\"\\n' > %{{name}}.files
 %files -f %{{name}}.files
 %license LICENSE
 '''
