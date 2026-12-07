@@ -73,6 +73,16 @@ jobs:
           retention-days: 1
           compression-level: 0
           if-no-files-found: error
+      - name: Require real integrated captures, not only a successful artifact upload
+        run: |
+          python3 - <<'PYTEST'
+          import json
+          from pathlib import Path
+          r=json.loads(Path('artifacts/desert-desktop-detail/desktop-status.json').read_text())
+          assert r.get('status') == 'integrated-captures-recorded-not-full-parity', 'Runtime capture failed; encrypted diagnostics retained'
+          assert len(r.get('screenshots',[])) >= 4, 'Detailed capture set incomplete'
+          assert all(r.get('original_plugins_mapped',{}).values()) and len(r.get('original_plugins_mapped',{})) == 6
+          PYTEST
       - name: Remove original payloads and private scratch
         if: always()
         run: |
