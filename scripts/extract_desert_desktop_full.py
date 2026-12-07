@@ -91,9 +91,14 @@ def main():
     if re.findall(r'\b[0-9a-fA-F]{64}\b',checksum.read_text())!=[EXPECTED_SHA256]:
         raise RuntimeError('Official checksum changed; refusing to silently change the source lock')
     iso=WORK/NAME
-    download(BASE+NAME,iso,5*1024**3)
-    with iso.open('rb') as stream: digest=hashlib.file_digest(stream,'sha256').hexdigest()
-    if digest!=EXPECTED_SHA256: raise RuntimeError('ISO checksum mismatch; no extraction allowed')
+    # Mirror/network failures must never weaken the pinned original-source check.
+    for attempt in range(3):
+        download(BASE+NAME+('' if attempt==0 else '?download=1&retry='+str(attempt)),iso,5*1024**3)
+        with iso.open('rb') as stream: digest=hashlib.file_digest(stream,'sha256').hexdigest()
+        if digest==EXPECTED_SHA256:break
+        iso.unlink()
+        print('ISO transfer checksum mismatch; rejected and retrying pinned original source',flush=True)
+    else:raise RuntimeError('ISO checksum mismatch after bounded retries; no extraction allowed')
     tool=shutil.which('7z') or shutil.which('7zz') or shutil.which('7za')
     subprocess.run([tool,'x','-y','-o'+str(WORK/'iso'),str(iso),'casper/*.squashfs'],check=True,stdout=subprocess.DEVNULL)
     systems=sorted((WORK/'iso').rglob('*.squashfs'))
