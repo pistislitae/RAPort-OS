@@ -1,0 +1,20 @@
+FROM fedora:45
+RUN dnf -y install python3 python3-pynacl git-core 7zip squashfs-tools binutils upx rpm-build \
+    xfce4-panel xfce4-session xfce4-settings xfwm4 gtk3 libwnck3 \
+    'libsoup-2.4.so.1()(64bit)' json-glib dbus-daemon dbus-x11 \
+    xorg-x11-server-Xvfb xdpyinfo xrandr xwininfo xprop procps-ng python3-gobject \
+    xfdesktop thunar python3-pillow at-spi2-core xdotool wmctrl fontconfig \
+    mesa-dri-drivers mesa-libGL libglvnd-glx xfce4-xkb-plugin \
+    xfce4-power-manager xfce4-pulseaudio-plugin libcanberra-gtk3 \
+    chromium xfce4-terminal mousepad xfce4-screenshooter mpv \
+    pipewire pipewire-pulseaudio wireplumber pulseaudio-utils \
+    && dnf clean all && useradd -u 1000 -m compat
+RUN dnf -y install xfdashboard && dnf clean all || printf 'xfdashboard not available in native Fedora repository; unresolved\n' > /opt/xfdashboard-unresolved.txt
+ENV LANG=C.UTF-8 XDG_CURRENT_DESKTOP=XFCE
+WORKDIR /project
+COPY scripts /project/scripts
+COPY ci/desert_binary_probe.py /opt/desert-compat/desert_binary_probe.py
+COPY ci/desert_desktop_detail.py /opt/desert-compat/desert_desktop_detail.py
+COPY ci/desert_feature_repair.py /opt/desert-compat/feature_repair.py
+COPY ci/build_original_eval_rpm.py /opt/desert-compat/build_original_eval_rpm.py
+COPY ci/verify_original_rpm.py /opt/desert-compat/verify_original_rpm.py

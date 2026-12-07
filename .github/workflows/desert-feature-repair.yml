@@ -1,0 +1,102 @@
+name: Repair original Desert features and test private Fedora RPM
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: desert-original-desktop-port
+  cancel-in-progress: false
+jobs:
+  original-feature-repair:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build native Fedora45 tools and application dependencies
+        run: docker build -t desert-repair-base -f ci/Dockerfile.desert-repair .
+      - name: Verify original ISO once and statically stage original helpers and plugin data
+        env:
+          RAPORT_REVIEW_PUBLIC_KEY: ${{ secrets.RAPORT_REVIEW_PUBLIC_KEY }}
+        run: |
+          docker create --name desert-repair-static -e GITHUB_ACTIONS=true -e RAPORT_REVIEW_PUBLIC_KEY \
+            desert-repair-base bash -c 'PYTHONPATH=/project/scripts python3 -c "from extract_desert_desktop_full import main; main()" && python3 /opt/desert-compat/feature_repair.py stage'
+          docker start -a desert-repair-static
+          test "$(docker inspect -f '{{.State.ExitCode}}' desert-repair-static)" = 0
+          mkdir -p "$RUNNER_TEMP/desert-repair-context"
+          docker cp desert-repair-static:/project/work/compat-overlay "$RUNNER_TEMP/desert-repair-context/compat-overlay"
+          docker rm -f desert-repair-static
+      - name: Resolve native Fedora SONAMEs; build/install/verify/rollback/reinstall private original-byte RPM
+        run: |
+          cat > "$RUNNER_TEMP/desert-repair-context/Dockerfile" <<'EOF'
+          FROM desert-repair-base
+          COPY compat-overlay/ /var/tmp/original-stage/
+          RUN xargs -r dnf -y install < /var/tmp/original-stage/opt/desert-compat/runtime-provides.txt && dnf clean all
+          RUN GITHUB_ACTIONS=true python3 /opt/desert-compat/build_original_eval_rpm.py /var/tmp/original-stage && python3 /opt/desert-compat/verify_original_rpm.py
+          RUN glib-compile-schemas /usr/share/glib-2.0/schemas && rm -rf /var/tmp/original-stage && dnf clean all
+          EOF
+          docker build -t desert-repair-runtime "$RUNNER_TEMP/desert-repair-context"
+          docker create --name desert-repair-packages desert-repair-runtime true
+          docker cp desert-repair-packages:/opt/desert-packages "$RUNNER_TEMP/desert-repair-packages"
+          docker rm -f desert-repair-packages
+      - name: Run three bounded rendering modes and real original-app action tests without network or credentials
+        run: |
+          mkdir -p "$RUNNER_TEMP/desert-repair-evidence"
+          chmod 0777 "$RUNNER_TEMP/desert-repair-evidence"
+          for mode in picom-glx picom-xrender xfwm; do
+            timeout 240s docker run --rm --name "desert-repair-$mode" --network none --user 1000:1000 --read-only \
+              --cap-drop ALL --security-opt no-new-privileges --pids-limit 1536 --memory 3g --cpus 2 --shm-size 256m \
+              --tmpfs /tmp:rw,nosuid,nodev,size=256m \
+              --tmpfs /home/compat:rw,nosuid,nodev,uid=1000,gid=1000,size=256m \
+              -e HOME=/home/compat -e XDG_RUNTIME_DIR=/home/compat/.runtime -e DESERT_RENDER_MODE="$mode" \
+              --mount "type=bind,src=$RUNNER_TEMP/desert-repair-evidence,dst=/evidence" \
+              desert-repair-runtime sh -c 'mkdir -m 0700 -p "$XDG_RUNTIME_DIR"; exec dbus-run-session -- python3 /opt/desert-compat/feature_repair.py runtime' \
+              > "$RUNNER_TEMP/desert-repair-evidence/container-$mode.log" 2>&1 || true
+            docker rm -f "desert-repair-$mode" >/dev/null 2>&1 || true
+          done
+      - name: Seal selected authentic screenshots and private-evaluation RPM, never publish raw original assets
+        env:
+          RAPORT_REVIEW_PUBLIC_KEY: ${{ secrets.RAPORT_REVIEW_PUBLIC_KEY }}
+        run: |
+          mkdir -p artifacts/original-feature-repair artifacts/private-original-rpm
+          docker run --rm --network none -e RAPORT_REVIEW_PUBLIC_KEY -e PROBE_EVIDENCE=/evidence -e RPM_DIRECTORY=/packages \
+            --mount "type=bind,src=$RUNNER_TEMP/desert-repair-evidence,dst=/evidence,readonly" \
+            --mount "type=bind,src=$RUNNER_TEMP/desert-repair-packages,dst=/packages,readonly" \
+            --mount "type=bind,src=$PWD/ci,dst=/code,readonly" \
+            --mount "type=bind,src=$PWD/artifacts,dst=/project/artifacts" \
+            --tmpfs /selected-private:rw,size=128m --tmpfs /tmp:rw,size=128m -w /project \
+            desert-repair-base python3 /code/seal_feature_repair.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: original-desert-feature-repair-evidence
+          path: artifacts/original-feature-repair/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: private-evaluation-assets
+          path: artifacts/private-original-rpm/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+      - name: Refuse to call incomplete scoped behavior 100 percent
+        run: |
+          python3 - <<'PYTEST'
+          import json
+          from pathlib import Path
+          r=json.loads(Path('artifacts/original-feature-repair/feature-status.json').read_text())
+          mode=r['selected_capture_mode']
+          assert r['modes'][mode]['all_scoped_checks_passed'], 'Original feature checks remain incomplete; inspect retained scoped evidence, no parity claim'
+          PYTEST
+      - name: Remove disposable original payload and scratch
+        if: always()
+        run: |
+          docker rm -f desert-repair-static desert-repair-packages 2>/dev/null || true
+          for mode in picom-glx picom-xrender xfwm; do docker rm -f "desert-repair-$mode" 2>/dev/null || true; done
+          sudo rm -rf "$RUNNER_TEMP/desert-repair-context" "$RUNNER_TEMP/desert-repair-evidence" "$RUNNER_TEMP/desert-repair-packages"
+          rm -rf artifacts/original-feature-repair artifacts/private-original-rpm

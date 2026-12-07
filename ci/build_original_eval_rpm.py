@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Private-evaluation RPM from original ISO bytes, NOT a native-source rebuild.
+Never replaces Fedora core libraries, auto-enables sessions, or claims redistribution clearance.
+"""
+from pathlib import Path
+import configparser,hashlib,json,os,shutil,subprocess,sys
+
+ALIASES={'thunar.desktop':['org.xfce.Thunar.desktop','thunar.desktop'],
+ 'chromium.desktop':['chromium-browser.desktop','chromium.desktop'],
+ 'xfce4-terminal.desktop':['org.xfce.Terminal.desktop','xfce4-terminal.desktop'],
+ 'xfce4-screenshooter.desktop':['org.xfce.Screenshooter.desktop','xfce4-screenshooter.desktop']}
+
+def selected(path):
+    p=Path(path);parts=p.parts
+    if p.name=='icon-theme.cache' or p.suffix=='.cache':return False
+    if path.startswith(('opt/desert-compat/','usr/local/bin/','usr/lib64/xfce4/panel/plugins/','usr/share/xfce4/panel/plugins/')):return True
+    if path.startswith('usr/lib64/gtk-3.0/modules/') and 'appmenu' in p.name:return True
+    if path.startswith('usr/lib64/libappmenu'):return True
+    if path.startswith('usr/libexec/desert-original-'):return True
+    if path.startswith('usr/share/applications/') and p.name.startswith('desert-'):return True
+    if path.startswith('usr/share/glib-2.0/schemas/') and 'desert' in p.name:return True
+    if path.startswith(('usr/share/themes/','usr/share/icons/')):return len(parts)>3 and parts[3].startswith('DESERT')
+    if path.startswith('usr/share/fonts/truetype/DESERT/'):return True
+    if path.startswith('usr/share/backgrounds/DESERT'):return True
+    if path.startswith('usr/share/desert'):return True
+    return False
+
+def main():
+    assert os.environ.get('GITHUB_ACTIONS')=='true','Disposable Actions build only'
+    source=Path(sys.argv[1]);top=Path('/var/tmp/original-rpmbuild');payload=top/'payload'
+    for name in ['BUILD','BUILDROOT','RPMS','SOURCES','SPECS','SRPMS']:(top/name).mkdir(parents=True,exist_ok=True)
+    payload.mkdir(exist_ok=True);hashes={};links=[]
+    for src in sorted(source.rglob('*')):
+        rel=src.relative_to(source).as_posix()
+        if not selected(rel):continue
+        dest=payload/rel
+        if src.is_symlink():
+            # Only retain safe asset links whose target is also in the private payload selection.
+            target=src.resolve()
+            if not target.is_relative_to(source.resolve()):raise ValueError('External stage symlink')
+            target_rel=target.relative_to(source.resolve()).as_posix()
+            if not selected(target_rel) and not (target_rel.startswith('usr/share/icons/') and Path('/'+target_rel).exists()):continue
+            dest.parent.mkdir(parents=True,exist_ok=True);dest.symlink_to(os.readlink(src));links.append(rel)
+        elif src.is_file():
+            dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(src,dest)
+            hashes[rel]=hashlib.sha256(src.read_bytes()).hexdigest()
+    apps=Path('/usr/share/applications');alias_status={}
+    for name,candidates in ALIASES.items():
+        if (apps/name).exists():alias_status[name]='native existing';continue
+        target=next((n for n in candidates if (apps/n).is_file()),None)
+        if target:
+            dst=payload/'usr/share/applications'/name;dst.parent.mkdir(parents=True,exist_ok=True);dst.symlink_to(target)
+            alias_status[name]='Fedora filename alias -> '+target
+        else:alias_status[name]='unresolved'
+    meta=payload/'opt/desert-compat'
+    (meta/'native-desktop-aliases.json').write_text(json.dumps(alias_status,indent=2))
+    # Each packaged byte is verified again after installation; no stripping/rewriting original ELFs.
+    (meta/'rpm-original-file-hashes.json').write_text(json.dumps(hashes,indent=2))
+    files=[]
+    for p in sorted(payload.rglob('*')):
+        if p.is_file() or p.is_symlink():
+            name=p.relative_to(payload).as_posix()
+            assert '\n' not in name and '"' not in name and '%' not in name
+            files.append('"/'+name+'"')
+    (top/'SOURCES/files.list').write_text('\n'.join(files)+'\n')
+    requires=(source/'opt/desert-compat/runtime-provides.txt').read_text().splitlines()
+    spec='''Name: desert-original-evaluation
+Version: 5.5.2
+Release: 1%{?dist}
+Summary: PRIVATE EVALUATION of original DesertOS components on Fedora; incomplete port
+License: LicenseRef-DesertOS-Private-Evaluation-Unreviewed
+URL: https://github.com/pistislitae/RAPort-OS
+AutoReqProv: no
+%global debug_package %{nil}
+%global __os_install_post %{nil}
+Requires: xfce4-panel, xfwm4, xfdesktop, thunar, gtk3, chromium, xfce4-terminal, mousepad, xfce4-screenshooter, mpv
+Requires: '''+', '.join(requires)+'''
+%description
+Original unchanged ISO ELFs and desktop assets for this user's isolated private evaluation.
+This is binary compatibility packaging, NOT a native-source rebuild, production release,
+license clearance, or a claim of complete DesertOS parity. No PAM/LightDM or system services
+are enabled. No Fedora core runtime libraries are bundled. Corresponding custom source
+and complete rights are unresolved; keep the RPM encrypted and do not publicly redistribute.
+%prep
+%build
+%install
+mkdir -p %{buildroot}
+cp -a '''+str(payload)+'''/. %{buildroot}/
+%files -f '''+str(top/'SOURCES/files.list')+'\n'
+    (top/'SPECS/original.spec').write_text(spec)
+    subprocess.run(['rpmbuild','--define','_topdir '+str(top),'--define','_build_id_links none','-bb',str(top/'SPECS/original.spec')],check=True)
+    out=Path('/opt/desert-packages');out.mkdir(exist_ok=True)
+    for p in (top/'RPMS').rglob('*.rpm'):shutil.copy2(p,out/p.name)
+    (out/'packaging-status.json').write_text(json.dumps({'mode':'private original-binary evaluation RPM; not native source rebuild',
+      'license_cleared_for_redistribution':False,'production_ready':False,'native_aliases':alias_status,
+      'original_regular_files':len(hashes),'safe_asset_links':len(links),'core_ubuntu_runtime_libraries_bundled':False},indent=2))
+    shutil.rmtree(top)
+
+if __name__=='__main__':main()

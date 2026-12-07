@@ -1,0 +1,345 @@
+#!/usr/bin/env python3
+"""Original-component repair experiments. No mapped/UI-only test implies full parity."""
+import configparser,ctypes,ctypes.util,hashlib,json,os,re,shutil,signal,socket,subprocess,sys,time
+from pathlib import Path
+import xml.etree.ElementTree as ET
+from desert_desktop_detail import stage as stage_desktop,sha
+from desert_binary_probe import PLUGINS
+
+HELPERS=('desert-settings','desert-software','desert-theme-daemon','desert-corners',
+ 'desert-dynamic-workspaces','desert-calendar-notifications','desert-context-menu',
+ 'desert-timezone','desert-keyboard-layout','desert-cursor','desert-event',
+ 'desert-templates','desert-picom','xwinwrap','cortile')
+MODES=('picom-glx','picom-xrender','xfwm')
+
+def stage():
+    stage_desktop()
+    root=Path('work/desert-desktop-full/desktop');overlay=Path('work/compat-overlay')
+    meta=overlay/'opt/desert-compat';rows=[];needed=set((meta/'runtime-provides.txt').read_text().splitlines())
+    staged=set(HELPERS)|{'picom','desert-calendar','desert-calculator'}
+    unpacked=Path('work/unpacked-analysis');unpacked.mkdir(exist_ok=True)
+    for base in sorted(root.glob('filesystem-*')):
+        for name in HELPERS:
+            src=base/'usr/local/bin'/name
+            if not src.is_file() or src.is_symlink():continue
+            dest=overlay/'usr/local/bin'/name;dest.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copy2(src,dest);dest.chmod(0o755)
+            row={'name':name,'sha256':sha(src),'packed':False,'needed':[]}
+            analysis=src
+            if src.read_bytes().startswith(b'\x7fELF'):
+                if b'This file is packed with the UPX' in src.read_bytes():
+                    row['packed']=True
+                    target=unpacked/name
+                    result=subprocess.run(['upx','-d','-o',str(target),str(src)],capture_output=True,text=True,timeout=30)
+                    row['static_unpack_ok']=result.returncode==0
+                    if result.returncode==0:analysis=target
+                text=subprocess.run(['readelf','-d',str(analysis)],capture_output=True,text=True,timeout=20).stdout
+                for soname in re.findall(r'\(NEEDED\).*?\[(.*?)\]',text):
+                    if not re.fullmatch(r'[A-Za-z0-9_.+-]+\.so(?:\.[0-9]+)*',soname):raise ValueError('Unsafe SONAME')
+                    row['needed'].append(soname)
+                    if not (overlay/'usr/lib64'/soname).exists():needed.add(soname+'()(64bit)')
+            rows.append(row)
+        conf=base/'usr/local/bin/desert.conf'
+        if conf.exists():shutil.copy2(conf,overlay/'usr/local/bin/desert.conf')
+        for src in (base/'usr/share/applications').glob('desert-*.desktop'):
+            text=src.read_text(errors='replace')
+            match=re.search(r'^Exec=(?:/usr/local/bin/)?([A-Za-z0-9_-]+)(?:\s|$)',text,re.M)
+            if match and match[1] in staged:
+                dest=overlay/'usr/share/applications'/src.name;dest.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copy2(src,dest);dest.chmod(0o644)
+        # The original GTK exporter library is staged by stage_desktop, not replaced by a panel fork.
+        for src in base.rglob('appmenu-registrar'):
+            if src.is_file() and not src.is_symlink() and src.read_bytes().startswith(b'\x7fELF'):
+                dest=overlay/'usr/libexec/desert-original-appmenu-registrar';dest.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copy2(src,dest);dest.chmod(0o755)
+        # Read-only original greeter source for native dependency review, never install or start PAM here.
+        source=base/'usr/lib/desert-lightdm'
+        if source.is_dir():
+            for src in source.rglob('*'):
+                if src.is_file() and not src.is_symlink():
+                    dest=meta/'greeter-review'/src.relative_to(source);dest.parent.mkdir(parents=True,exist_ok=True)
+                    shutil.copy2(src,dest);dest.chmod(0o644)
+    videos=[p for p in root.rglob('*') if p.is_file() and not p.is_symlink() and p.suffix.lower() in ('.mp4','.webm') and 128000<p.stat().st_size<8*1024**2]
+    if videos:
+        src=min(videos,key=lambda p:(p.stat().st_size,str(p)))
+        dest=overlay/'usr/share/desert-port-test/reference-video.mp4';dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(src,dest);dest.chmod(0o644)
+        (meta/'video-reference.json').write_text(json.dumps({'source':str(src.relative_to(root)),'sha256':sha(src),'bytes':src.stat().st_size,'original_asset':True},indent=2))
+    (meta/'helper-manifest.json').write_text(json.dumps(rows,indent=2))
+    (meta/'runtime-provides.txt').write_text('\n'.join(sorted(needed))+'\n')
+
+
+def compositor_owner():
+    x=ctypes.CDLL(ctypes.util.find_library('X11'))
+    x.XOpenDisplay.argtypes=[ctypes.c_char_p];x.XOpenDisplay.restype=ctypes.c_void_p
+    x.XInternAtom.argtypes=[ctypes.c_void_p,ctypes.c_char_p,ctypes.c_int];x.XInternAtom.restype=ctypes.c_ulong
+    x.XGetSelectionOwner.argtypes=[ctypes.c_void_p,ctypes.c_ulong];x.XGetSelectionOwner.restype=ctypes.c_ulong
+    x.XCloseDisplay.argtypes=[ctypes.c_void_p]
+    d=x.XOpenDisplay(None)
+    if not d:return 0
+    atom=x.XInternAtom(d,b'_NET_WM_CM_S0',0);owner=x.XGetSelectionOwner(d,atom);x.XCloseDisplay(d);return owner
+
+class Probe:
+    def __init__(self):
+        if os.getuid()==0 or Path('/var/run/docker.sock').exists():raise RuntimeError('Unsafe execution privileges')
+        self.mode=os.environ['DESERT_RENDER_MODE'];assert self.mode in MODES
+        self.out=Path('/evidence')/self.mode;self.out.mkdir(exist_ok=True)
+        self.ps=[];self.test={};self.shots=[];self.accessible=[]
+        self.result={'mode':self.mode,'target':'Fedora45-XFCE-X11','full_parity':False,'tests':self.test,'screenshots':self.shots,
+          'environment':'networkless unprivileged Fedora container/Xvfb, not hardware or login VM','config_adjustments':[],
+          'unverified':['physical GPU','real audio/wifi/bluetooth','weather network','video login/PAM/SELinux','all Qt/Electron global menus','production redistribution rights']}
+    def spawn(self,args,name):
+        with (self.out/(name+'.log')).open('w') as f:p=subprocess.Popen(args,stdout=f,stderr=subprocess.STDOUT,start_new_session=True)
+        self.ps.append(p);return p
+    def run(self,args,**kw):return subprocess.run(args,capture_output=True,text=True,timeout=kw.pop('timeout',12),**kw)
+    def check(self,name,passed,detail=None):
+        self.test[name]={'passed':bool(passed)}
+        if detail is not None:self.test[name]['detail']=detail
+    def widgets(self):
+        from gi.repository import Atspi
+        todo=[Atspi.get_desktop(0)];items=[];deadline=time.monotonic()+8
+        while todo and len(items)<2500 and time.monotonic()<deadline:
+            obj=todo.pop()
+            try:
+                role=obj.get_role_name();name=obj.get_name() or ''
+                try:
+                    rect=obj.get_component_iface().get_extents(Atspi.CoordType.SCREEN);box=[rect.x,rect.y,rect.width,rect.height]
+                except Exception:box=[]
+                items.append((obj,role,name,box))
+                todo.extend(obj.get_child_at_index(i) for i in range(min(obj.get_child_count(),100)))
+            except Exception:pass
+        return items
+    def names(self):return [x[2] for x in self.widgets()]
+    def click(self,x,y):
+        self.run(['xdotool','mousemove',str(int(x)),str(int(y)),'click','1']);time.sleep(1.5)
+    def key(self,text):self.run(['xdotool','key',text]);time.sleep(.4)
+    def click_named(self,name,roles=('push button','toggle button','menu item')):
+        for obj,role,n,box in self.widgets():
+            if n==name and role in roles and len(box)==4 and box[2]>0 and box[3]>0 and box[0]>=0:
+                self.click(box[0]+box[2]/2,box[1]+box[3]/2);return True
+        return False
+    def shot(self,name,description,box=None):
+        from gi.repository import Gdk
+        from PIL import Image,ImageFilter,ImageStat
+        root=Gdk.get_default_root_window();pix=Gdk.pixbuf_get_from_window(root,0,0,1920,1080)
+        pix.savev(str(self.out/(name+'.png')),'png',[],[])
+        im=Image.open(self.out/(name+'.png')).convert('RGB')
+        mean=ImageStat.Stat(im.crop((100,100,1820,980))).mean
+        if sum(mean)<12:raise RuntimeError('Black capture rejected')
+        row={'file':name+'.png','description':description,'resolution':[1920,1080],'mode':self.mode}
+        if box:
+            crop=im.crop(box).convert('L');edge=crop.filter(ImageFilter.FIND_EDGES)
+            hist=edge.histogram();row['foreground_edge_pixels']=sum(hist[100:])
+        self.shots.append(row);return row
+    def setup(self):
+        if hasattr(os,'sched_getaffinity'):os.sched_setaffinity(0,sorted(os.sched_getaffinity(0))[:2])
+        os.environ.update(DISPLAY=':99',XDG_SESSION_TYPE='x11',XDG_CURRENT_DESKTOP='XFCE',GDK_BACKEND='x11',
+          LIBGL_ALWAYS_SOFTWARE='1',GDK_GL='disable',GSK_RENDERER='cairo',RAYON_NUM_THREADS='2',
+          ASYNC_GLOBAL_EXECUTOR_THREADS='2',TOKIO_WORKER_THREADS='2',LP_NUM_THREADS='2',OMP_NUM_THREADS='2',
+          NO_AT_BRIDGE='0',GTK_MODULES='gail:atk-bridge',UBUNTU_MENUPROXY='1')
+        module=Path('/usr/lib64/gtk-3.0/modules/libappmenu-gtk-module.so')
+        self.check('original_gtk_exporter_module_present',module.exists())
+        if module.exists():os.environ['GTK_MODULES']+=':appmenu-gtk-module'
+        home=Path.home();shutil.copytree('/opt/desert-compat/profile',home,dirs_exist_ok=True,symlinks=True)
+        for name in ['Desktop','Documents','Downloads','Music','Pictures','Videos']:(home/name).mkdir(exist_ok=True)
+        panel=home/'.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml';tree=ET.parse(panel);root=tree.getroot()
+        for key in ['locked','unlocked']:root.attrib.pop(key,None)
+        plugins=root.findall('./property[@name="plugins"]/property');missing=[];ids={}
+        for e in plugins:
+            ident=e.get('value','');ids[e.get('name','').replace('plugin-','')]=ident
+            if ident and not Path('/usr/share/xfce4/panel/plugins',ident+'.desktop').exists():missing.append(ident)
+        for group in root.findall('.//property[@name="plugin-ids"]'):
+            for e in list(group):
+                if ids.get(e.get('value')) in missing:group.remove(e)
+        self.result['missing_panel_plugins']=missing
+        for e in root.findall('.//property[@name="autohide-behavior"]'):e.set('value','0')
+        for e in root.findall('./property[@name="panels"]/property[@name="panel-1"]/property[@name="position"]'):e.set('value','p=6;x=960;y=14')
+        tree.write(panel,encoding='UTF-8',xml_declaration=True)
+        self.result['config_adjustments']+=['Reveal panels for evidence; top panel centered for Xvfb','GDK_GL disabled; native Fedora GTK software drawing requested']
+        self.run(['fc-cache','-f'],timeout=40)
+        self.spawn(['Xvfb',':99','-screen','0','1920x1080x24','-nolisten','tcp','+extension','GLX'],'xvfb')
+        for _ in range(70):
+            if self.run(['xdpyinfo']).returncode==0:break
+            time.sleep(.1)
+        self.run(['dbus-update-activation-environment','DISPLAY','XDG_CURRENT_DESKTOP','XDG_SESSION_TYPE','GTK_MODULES','UBUNTU_MENUPROXY','GDK_GL','GSK_RENDERER'])
+        self.spawn(['xfsettingsd','--no-daemon'],'xfsettingsd')
+        # CLI is selected at initial WM launch, not an ineffective xfconf toggle over --compositor=off.
+        self.wm=self.spawn(['xfwm4','--compositor='+('on' if self.mode=='xfwm' else 'off')],'xfwm')
+        time.sleep(2)
+        self.compositor=None
+        if self.mode!='xfwm':
+            text=Path('/opt/desert-compat/original-picom.conf').read_text()
+            text=text.replace('vsync = true;','vsync = false;').replace('use-damage = true;','use-damage = false;').replace('glx-no-rebind-pixmap = true;','glx-no-rebind-pixmap = false;')
+            if self.mode=='picom-xrender':
+                text=text.replace('backend = "glx";','backend = "xrender";').replace('method = "dual_kawase";','method = "kernel";')
+                self.result['config_adjustments'].append('Original picom ELF uses XRender/kernel diagnostic backend, not original dual-Kawase parity')
+            else:self.result['config_adjustments'].append('Original picom GLX: vsync/use-damage/glx-no-rebind-pixmap disabled for Xvfb')
+            conf=home/'picom-evaluation.conf';conf.write_text(text)
+            self.compositor=self.spawn(['/usr/local/bin/picom','--config',str(conf)],'picom')
+            time.sleep(3)
+        owner=compositor_owner();self.check('compositor_selection_owned',owner!=0)
+        self.check('requested_compositor_alive',self.wm.poll() is None if self.mode=='xfwm' else self.compositor.poll() is None)
+        self.spawn(['pipewire'],'pipewire');time.sleep(.8)
+        self.spawn(['wireplumber'],'wireplumber');self.spawn(['pipewire-pulse'],'pipewire-pulse');time.sleep(1)
+        self.audio=self.run(['pactl','load-module','module-null-sink','sink_name=desert_eval','sink_properties=device.description=DesertEval'])
+        self.check('isolated_virtual_audio_sink_available',self.audio.returncode==0)
+        self.spawn(['xfdesktop'],'xfdesktop');self.panel=self.spawn(['xfce4-panel','--disable-wm-check'],'panel');time.sleep(7)
+        props=self.run(['xfconf-query','-c','xfce4-desktop','-l']).stdout.splitlines()
+        paths={p for p in props if p.endswith('/last-image')}
+        monitors=self.run(['xrandr','--query']).stdout
+        for m in re.findall(r'^([A-Za-z0-9_-]+) connected',monitors,re.M):
+            paths.update(f'/backdrop/screen0/monitor{m}/workspace{w}/last-image' for w in range(4))
+        for p in sorted(paths):
+            for key,value,typ in [(p,'/usr/share/backgrounds/DESERT-v1.jpg','string'),(p.rsplit('/',1)[0]+'/image-style','3','int')]:
+                args=['xfconf-query','-c','xfce4-desktop','-p',key,'-s',value]
+                if key not in props:args+=['-n','-t',typ]
+                self.run(args)
+        self.run(['xfdesktop','--reload']);time.sleep(3)
+        import gi
+        gi.require_version('Gdk','3.0');gi.require_version('Atspi','2.0')
+        from gi.repository import Gdk,Atspi
+        Gdk.init([]);Atspi.init();Atspi.set_timeout(500,500)
+        expected=json.loads(Path('/opt/desert-compat/original-hashes.json').read_text())
+        self.check('six_original_plugin_hashes_preserved',all(sha(Path('/usr/lib64/xfce4/panel/plugins')/('lib'+row['module']+'.so'))==row['sha256'] for row in expected))
+        mappings=''
+        for p in Path('/proc').glob('[0-9]*/maps'):
+            try:mappings+=p.read_text()
+            except OSError:pass
+        self.check('six_original_plugins_loaded_together',all(('lib'+module+'.so') in mappings for module in PLUGINS.values()))
+        helpers=json.loads(Path('/opt/desert-compat/helper-manifest.json').read_text())
+        self.check('original_helper_hashes_preserved',all(sha(Path('/usr/local/bin')/row['name'])==row['sha256'] for row in helpers))
+        import gi
+        gi.require_version('Gtk','3.0')
+        from gi.repository import Gtk
+        pins=home/'.config/xfce4/panel/docklike-19.rc';pin_checks=[]
+        if pins.exists():
+            cfg=configparser.ConfigParser();cfg.read(pins)
+            for pin in cfg.get('user','pinned',fallback='').split(';'):
+                if not pin:continue
+                desktop=Path('/usr/share/applications')/(pin if pin.endswith('.desktop') else pin+'.desktop')
+                ok=desktop.is_file();icon=''
+                if ok:
+                    d=configparser.ConfigParser(interpolation=None,strict=False);d.read(desktop)
+                    icon=d.get('Desktop Entry','Icon',fallback='')
+                    ok=bool(icon) and (Path(icon).is_file() if icon.startswith('/') else Gtk.IconTheme.get_default().has_icon(icon))
+                pin_checks.append({'pin':pin,'entry_and_icon_resolve':bool(ok),'icon':icon})
+        self.result['dock_pin_checks']=pin_checks
+        self.check('all_original_dock_pins_have_native_entry_and_original_icon',bool(pin_checks) and all(p['entry_and_icon_resolve'] for p in pin_checks))
+        self.shot('01-desktop','Original desktop with documented per-mode compositor configuration')
+    def calendar_and_calculator(self):
+        cal=self.spawn(['/usr/local/bin/desert-calendar'],'calendar');time.sleep(2)
+        names=self.names();self.check('original_calendar_visible',any('DESERT Calendar' in x for x in names))
+        self.shot('06-calendar','Original calendar, not replacement software')
+        # Original custom calendar exposes GtkButtons for year navigation.
+        year=time.localtime().tm_year
+        clicked=self.click_named('>')
+        self.check('calendar_next_year',clicked and str(year+1) in self.names())
+        if clicked:self.click_named('<')
+        # Click the first January date using actual original calendar window geometry.
+        windows=self.run(['xdotool','search','--onlyvisible','--pid',str(cal.pid)]).stdout.splitlines()
+        event_open=False
+        if windows:
+            geo=self.run(['xdotool','getwindowgeometry','--shell',windows[0]]).stdout
+            g={k:int(v) for k,v in re.findall(r'^(X|Y|WIDTH|HEIGHT)=(\d+)$',geo,re.M)}
+            if all(k in g for k in ['X','Y','WIDTH','HEIGHT']):
+                self.click(g['X']+g['WIDTH']*.13,g['Y']+g['HEIGHT']*.2)
+                event_open=any('Event for ' in n for n in self.names())
+        self.check('calendar_event_dialog_open',event_open)
+        if event_open:
+            entry=next((x for x in self.widgets() if x[1] in ('text','entry') and x[3] and x[3][2]>40),None)
+            if entry:
+                obj,_,_,b=entry;self.click(b[0]+b[2]/2,b[1]+b[3]/2)
+                self.run(['xdotool','type','--clearmodifiers','RAPort isolated original calendar test'])
+                saved=self.click_named('Close')  # Original dialog saves on Close; it has no Save button.
+                path=Path.home()/'.desert-calendar/events.json'
+                self.check('calendar_event_saved_to_original_store',saved and path.exists() and 'RAPort isolated original calendar test' in path.read_text())
+            self.key('Escape')
+        if cal.poll() is None:os.killpg(cal.pid,signal.SIGTERM)
+        calc=self.spawn(['/usr/local/bin/desert-calculator'],'calculator');time.sleep(2)
+        pressed=[self.click_named(n) for n in ['2','+','3','=']]
+        names=self.names()
+        self.check('calculator_2_plus_3_equals_5',all(pressed) and any(n.strip()=='5' for n in names))
+        self.shot('07-calculator','Original calculator after real 2 + 3 action test; result checked separately')
+        if calc.poll() is None:os.killpg(calc.pid,signal.SIGTERM)
+    def test_apps(self):
+        self.click(26,14);r=self.shot('02-menu','Original system menu',box=(0,28,250,390));self.check('system_menu_foreground_rendered',r['foreground_edge_pixels']>300);self.key('Escape')
+        self.click(1892,14);r=self.shot('03-control-center','Original control center',box=(1620,32,1915,365));self.check('control_center_foreground_rendered',r['foreground_edge_pixels']>350)
+        sliders=[x for x in self.widgets() if x[1]=='slider' and x[3] and x[3][0]>1600 and 70<x[3][1]<300]
+        sliders.sort(key=lambda x:x[3][1])
+        if sliders and self.audio.returncode==0:
+            before=self.run(['pactl','get-sink-volume','@DEFAULT_SINK@']).stdout
+            _,_,_,box=sliders[-1];self.click(box[0]+box[2]*.27,box[1]+box[3]/2)
+            after=self.run(['pactl','get-sink-volume','@DEFAULT_SINK@']).stdout
+            self.check('original_control_center_changes_virtual_sink_volume',before!=after and bool(re.search(r'\d+%',after)))
+        else:self.check('original_control_center_changes_virtual_sink_volume',False,'No usable original slider or virtual sink')
+        self.key('Escape')
+        self.click(1760,1050);self.shot('04-date-popup','Original datetime popup');self.check('date_popup_accessible',any('Monday' in n or 'Tuesday' in n or 'December' in n for n in self.names()));self.key('Escape')
+        self.click(1872,1050);r=self.shot('05-app-launcher','Original application launcher',box=(40,70,1880,900));self.check('app_launcher_foreground_rendered',r['foreground_edge_pixels']>2000)
+        self.run(['xdotool','type','--clearmodifiers','Calculator']);time.sleep(1)
+        self.check('app_launcher_search_matches_original_calculator',any('Calculator' in n for n in self.names()))
+        self.key('Escape')
+        self.calendar_and_calculator()
+        thunar=self.spawn(['thunar',str(Path.home())],'thunar');time.sleep(3)
+        wins=self.run(['xdotool','search','--onlyvisible','--class','Thunar']).stdout.splitlines()
+        if wins:self.run(['wmctrl','-i','-r',wins[0],'-e','0,390,170,1050,700'])
+        time.sleep(2);r=self.shot('08-thunar','Native Fedora Thunar with original theme after resize',box=(400,205,1400,820));self.check('thunar_foreground_rendered',r['foreground_edge_pixels']>600)
+        # Query real X11 GTK menu export properties and the original plugin registrar.
+        if wins:
+            p=self.run(['xprop','-id',wins[0],'_GTK_UNIQUE_BUS_NAME','_GTK_MENUBAR_OBJECT_PATH','_GTK_APP_MENU_OBJECT_PATH'])
+            (self.out/'gtk-menu-export.txt').write_text(p.stdout+p.stderr)
+            self.check('gtk_menu_exported',bool(re.search(r'_GTK_MENUBAR_OBJECT_PATH.*=\s*"/',p.stdout)))
+        registrar=self.run(['gdbus','call','--session','--dest','com.canonical.AppMenu.Registrar','--object-path','/com/canonical/AppMenu/Registrar','--method','com.canonical.AppMenu.Registrar.GetMenus'])
+        (self.out/'registrar.txt').write_text(registrar.stdout+registrar.stderr)
+        self.check('original_global_menu_registrar_reachable',registrar.returncode==0)
+        top_names=[name for _,role,name,b in self.widgets() if b and 0<=b[1]<35]
+        self.check('original_global_menu_file_item_visible',any(n in ['File','_File'] for n in top_names))
+        settings=self.spawn(['/usr/local/bin/desert-settings'],'original-settings');time.sleep(4)
+        wins=self.run(['xdotool','search','--onlyvisible','--pid',str(settings.pid)]).stdout.splitlines()
+        self.check('original_settings_window_visible',settings.poll() is None and bool(wins))
+        if wins:self.shot('09-original-settings','Original settings helper; no RAPort replacement')
+        if settings.poll() is None:os.killpg(settings.pid,signal.SIGTERM)
+        self.result['accessible_snapshot']=[{'role':role,'name':name[:120],'box':box} for _,role,name,box in self.widgets()]
+    def video_test(self):
+        video=Path('/usr/share/desert-port-test/reference-video.mp4')
+        if not video.exists():self.check('original_video_wallpaper_playback',False,'No bounded original sample');return
+        self.run(['wmctrl','-k','on']);time.sleep(.5)
+        path=Path.home()/'mpv-test.sock'
+        player=self.spawn(['/usr/local/bin/xwinwrap','-g','1920x1080','-ov','-ni','-nf','-fdt','--','mpv','--no-config','--no-audio','--loop=inf','--hwdec=no','--vo=x11','--input-ipc-server='+str(path),'-wid','WID',str(video)],'original-video')
+        for _ in range(30):
+            if path.exists() or player.poll() is not None:break
+            time.sleep(.2)
+        def position():
+            if not path.exists():return None
+            with socket.socket(socket.AF_UNIX) as conn:
+                conn.settimeout(3);conn.connect(str(path));conn.sendall(b'{"command":["get_property","time-pos"],"request_id":1}\n')
+                stream=conn.makefile('rb')
+                for _ in range(20):
+                    row=json.loads(stream.readline())
+                    if row.get('request_id')==1:return row.get('data')
+        try:
+            first=position();time.sleep(1.3);second=position()
+            self.check('original_video_wallpaper_playback',isinstance(first,(int,float)) and isinstance(second,(int,float)) and first!=second and player.poll() is None)
+        except Exception as e:self.check('original_video_wallpaper_playback',False,type(e).__name__)
+        if player.poll() is None:os.killpg(player.pid,signal.SIGTERM)
+        self.run(['wmctrl','-k','off'])
+    def finish(self):
+        self.result['passed_checks']=sum(v['passed'] for v in self.test.values());self.result['checks']=len(self.test)
+        self.result['all_scoped_checks_passed']=bool(self.test) and all(v['passed'] for v in self.test.values())
+        self.result['full_parity']=False
+        for channel in ['xfce4-panel','xsettings','xfwm4']:
+            p=self.run(['xfconf-query','-c',channel,'-lv']);(self.out/(channel+'.txt')).write_text(p.stdout+p.stderr)
+        self.result['compositor_selection_owner_at_end']=compositor_owner()
+        for p in reversed(self.ps):
+            if p.poll() is None:
+                try:os.killpg(p.pid,signal.SIGTERM)
+                except ProcessLookupError:pass
+        (self.out/'result.json').write_text(json.dumps(self.result,indent=2))
+
+
+def runtime():
+    p=Probe()
+    try:p.setup();p.test_apps();p.video_test();p.result['status']='scoped-functional-tests-recorded'
+    except Exception as e:
+        p.result['status']='failed';(p.out/'error.txt').write_text(type(e).__name__+': '+str(e))
+    finally:p.finish()
+
+if __name__=='__main__':{'stage':stage,'runtime':runtime}[sys.argv[1]]()
