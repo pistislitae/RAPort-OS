@@ -11,6 +11,9 @@ class NativePythonProbe(unittest.TestCase):
         self.assertTrue(probe.URL.startswith('https://www.python.org/ftp/python/'))
         self.assertTrue(probe.URL.endswith('/Python-3.14.4.tar.xz'))
         self.assertTrue(str(probe.PREFIX).startswith('/opt/desert-'))
+    def test_native_tls_compatibility_disables_removed_legacy_methods(self):
+        self.assertIn('-DOPENSSL_NO_TLS1_METHOD',probe.NATIVE_CPPFLAGS)
+        self.assertIn('-DOPENSSL_NO_TLS1_1_METHOD',probe.NATIVE_CPPFLAGS)
     def test_symbol_size_diagnostic_parses_hex_without_executing_library(self):
         class Result:stdout='1302: 00000000007906c0 0x4d4b0 OBJECT GLOBAL DEFAULT 30 _PyRuntime\n'
         with patch.object(probe,'command',return_value=Result()) as command:

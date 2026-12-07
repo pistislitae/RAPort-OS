@@ -9,6 +9,8 @@ URL='https://www.python.org/ftp/python/3.14.4/Python-3.14.4.tar.xz'
 SHA256='d923c51303e38e249136fc1bdf3568d56ecb03214efdef48516176d3d7faaef8'
 EXPECTED_RUNTIME_BYTES=int('4d4b0',16)
 PREFIX=Path('/opt/desert-native-python-abi-probe')
+# Fedora OpenSSL removes obsolete TLS1.0/1.1 method symbols; never re-enable them.
+NATIVE_CPPFLAGS='-DOPENSSL_NO_TLS1_METHOD -DOPENSSL_NO_TLS1_1_METHOD'
 
 def command(args,**kw):
     print('RUN',' '.join(map(str,args)),flush=True)
@@ -43,9 +45,13 @@ def main():
         # alone is insufficient for compatibility: next steps must run original apps.
         flags=['--prefix='+str(PREFIX),'--enable-shared','--with-ensurepip=install','--enable-experimental-jit=no']
         report['configure_flags']=flags
-        command([source/'configure',*flags],cwd=source)
-        command(['make','-j2'],cwd=source)
-        command(['make','altinstall'],cwd=source,env={**os.environ,'MAKEFLAGS':'-j2'})
+        report['native_cppflags']=NATIVE_CPPFLAGS
+        build_env={**os.environ,'CPPFLAGS':NATIVE_CPPFLAGS}
+        command([source/'configure',*flags],cwd=source,env=build_env)
+        command(['make','-j2'],cwd=source,env=build_env)
+        row,size=runtime_symbol(source/'libpython3.14.so.1.0')
+        report.update(built_runtime_symbol=row,native_runtime_size=size,runtime_size_matches_original=size==EXPECTED_RUNTIME_BYTES)
+        command(['make','altinstall'],cwd=source,env={**build_env,'MAKEFLAGS':'-j1'})
         lib=PREFIX/'lib/libpython3.14.so.1.0'
         row,size=runtime_symbol(lib);report.update(runtime_symbol=row,native_runtime_size=size,
           runtime_size_matches_original=size==EXPECTED_RUNTIME_BYTES,library_sha256=hashlib.sha256(lib.read_bytes()).hexdigest())
