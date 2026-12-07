@@ -1,140 +1,58 @@
-# RAPort OS — Fedora 45 XFCE
+# Original DesertOS desktop → Fedora45 XFCE/X11
 
-Public build tooling for an in-progress **original DesertOS desktop port to Fedora 45 XFCE/X11**. Full parity is not yet achieved.
-Current delivery is installable add-on RPMs and optional per-user tweaks, **not a new ISO** or a change to Fedora identity. Historical compose workflows remain manual and are not invoked by add-on builds.
+An **in-progress port of the original DesertOS desktop layer onto an existing Fedora45 Spin XFCE/X11 installation**. Not a new ISO, a look-alike theme, or replacement RAPort applications presented as DesertOS originals. Full appearance/functionality parity has **not** been achieved.
 
-## Current acceptance: exact original DesertOS desktop port
+## Current method
 
-The target is the **original DesertOS desktop appearance and behavior on Fedora 45 Spin XFCE/X11**, not a look-alike or replacement RAPort apps. See [exact-port requirements and the expanded original ISO extraction](docs/EXACT-DESKTOP-PORT.md). The add-on milestone below is not fulfillment of full DesertOS parity. No new ISO is requested.
+- Verify the locked official ISO SHA256 before extraction on disposable GitHub Actions runners.
+- Stage original panel plugins, application/helper ELFs, configuration and assets. Original runtime ELF bytes stay unchanged; hashes are verified again after RPM installation.
+- Resolve Fedora-native library providers. Do not bundle Ubuntu runtime libraries or replace Fedora system Python/libraries.
+- Build upstream CPython3.14.4, PyGObject/pycairo and Pillow from source on Fedora for the original compiled Settings application. A per-process compatibility launcher selects that isolated native dependency prefix; it is **not** a replacement Settings UI or a rebuild of unavailable custom application source.
+- Test actual original UI and actions in a networkless, unprivileged Fedora45/X11/Xvfb container. The GitHub runner may have an Ubuntu host kernel; the tested userland is Fedora. This is not a booted physical Fedora Spin/GPU/login test.
+- Keep uncleared original assets, screenshots and evaluation RPM encrypted for the authorized recipient. Do not publicly redistribute original data without resolving rights.
 
-## Fedora 45 Spin XFCE add-ons (earlier independent milestone)
+## Latest verified functional milestone
 
-Use the manual **Build Fedora45 XFCE add-ons (no ISO)** workflow. It builds native RPM/SRPM packages for upstream AppMenu + GTK3 exporter/registrar, original RAPort date/calendar and video helpers, source-built xwinwrap, L4ki Blur-Glassy Plasma data and a separately labelled GTK3 palette adaptation. Blur-Glassy is a Plasma theme, not an XFCE application. No private input or repository secret is required by this workflow.
+[Run47834807091](https://github.com/pistislitae/RAPort-OS/actions/runs/47834807091), source commit `9a67d30cbc4397b8fe07542dcbe1a04d7b1d8da8`:
 
-See [installation and limitations](docs/ADDONS-FEDORA45.md) and [component source/status inventory](docs/component-status.json). Packages are unsigned evaluation builds; a green workflow is bounded smoke evidence, **not full DesertOS parity, password-login, video-greeter or physical-GPU certification**. Explicit per-user opt-in is required; the RPMs do not replace a panel, compositor or greeter automatically.
+| Original feature / behavior | Recorded result |
+|---|---|
+| Six custom panel plugins loaded together; original helper hashes | Scoped pass |
+| Global menu New Window | Pass: creates a real new native Thunar window/XID |
+| Bottom-right hotcorner | Pass: original daemon opens original launcher; no-daemon baseline does not |
+| Calendar next year, event dialog and original event-store save | Pass |
+| Calculator2+3=5 | Pass: actual display, not its5key |
+| Control Center volume | Pass on a virtual audio sink, not physical hardware |
+| Settings window and native library mapping | Pass after native Pillow build; not all Settings actions |
+| Original video sample in xwinwrap/mpv | Playback pass in XRender; XFWM first-sample check failed |
+| Dynamic workspaces | Add/remove still failing |
+| Picom GLX original effects | Black capture rejected; no parity claim |
+| RPM transaction and original profile | Install/rpm-V/hash/erase/rollback/reinstall and22-file profile apply/rollback pass in disposable Fedora |
 
-Resource controls: manual dispatch, single concurrent add-ons job, two upstream compiler workers, 45-minute job timeout, three-day artifact retention. GitHub service limits still apply.
+XRender29/31 scoped checks passed; XFWM28/31. These counts describe test coverage/outcomes, **not a percentage of DesertOS parity**. A failed final incomplete-scope assertion is deliberate; build/install success alone is not acceptance. The original Settings Home may display its built-in DESERT/5.5 fallback without `/etc/lsb-release`; that label is not the OS identity of the Fedora container.
 
-## Execution environment
+Follow-up run47837511068 selected the previously omitted original `/usr/bin/skippy-xd`, then correctly failed dependency resolution: its JPEG8 SONAME is unavailable from the default Fedora JPEG6 ABI. The next source changes build libjpeg-turbo with JPEG8 ABI natively in Fedora in the isolated dependency prefix, preserve the original overview ELF behind a process-scoped library launcher, and test Settings pages/panel actions, overview hotcorner and workspace behavior. Never fix this by symlinking JPEG6 to JPEG8 or bundling an Ubuntu library. These additional tests are not passes until verified on Actions.
 
-All source checks, source import, DNF packages, XFCE components, Xvfb and ISO inspection
-run inside **`container: fedora:45`**. Standard GitHub-hosted Linux VM labels are Ubuntu
-because GitHub does not supply a Fedora-hosted label. The desktop userland is Fedora,
-not Ubuntu. Artifacts include the actual `/etc/os-release`, installed RPMs and renderer.
-The container shares the host kernel and is not a fully booted Fedora Spin VM.
+## Still incomplete
 
-## Public source / private inputs
+- Full Settings functionality, all dock/menu/corner actions, dynamic workspaces, tiling, all original autostarts, weather and adaptive accent.
+- Original Software Center depends on `apt.debfile`/python-apt/apt-get; it is **not** a functional native Fedora package manager port. No Ubuntu Python-apt runtime or replacement UI is being passed off as a solution.
+- Automatic theme daemon uses ephem/location tooling and touches the original greeter theme; its behavior has not been accepted.
+- Original GLX dual-Kawase blur, rounding/animations, physical GPU/devices, video login/PAM/SELinux and full boot validation.
+- Custom original application sources and complete redistribution rights remain unresolved. Unchanged binary compatibility is distinct from a native custom-source rebuild.
+- Required [L4ki/Blur-Glassy](https://github.com/L4ki/Blur-Glassy) is a separate KDE Plasma/Aurorae/QML source, not an XFCE plugin; a labelled GTK palette adaptation is not proof of this requirement or original DesertOS parity.
 
-- This repository starts with a clean history. Earlier private development history is not published.
-- Source archive identifiers exist only as encrypted repository Actions secrets:
-  `RAPORT_SOURCE_FILE_ID` and `RAPORT_PREVIOUS_FILE_ID`.
-- No personal access token, browser profile, network profile, raw backup or upstream
-  unlicensed/private theme/font bundle is committed or published as a plaintext artifact. Public-source, licensed themes such as L4ki Blur-Glassy may be packaged with license and source attribution.
-- Desktop jobs fetch source into a disposable runner, select only visual assets through
-  a strict allowlist, and remove the raw archives. Only demo-account screenshots and
-  clean-room diagnostic logs are published.
-- Imported DESERT asset licenses remain upstream-owned; RAPort's MIT license covers
-  newly written code only. Imported assets are not redistributed in a release bundle.
+## Build/test and safety
 
-Do not put private Drive URLs/identifiers in source, issues, public variables or workflow inputs.
-Do not run workflows with secrets on untrusted pull-request code. The visual workflow is manual only.
+Main workflow: **Repair original Desert features and test private Fedora RPM** (`desert-feature-repair.yml`), manual dispatch only. It verifies/extracts/builds, tests original integrated UI in bounded rendering modes, seals evidence/RPM, and refuses an all-scoped pass if required tested behavior still fails. Native-only Docker build cache contains no ISO/original assets/credentials. Evaluation RPMs are private, unsigned and **not production-ready**. No automatic PAM/LightDM/system service enablement.
 
-## Workflows
-
-1. **Source checks (Fedora)** — Python compilation, shell syntax, credential/source-link
-   scans, and eight unit tests. Runs on push/PR and as a prerequisite to visual testing.
-2. **Fedora 45 XFCE visual validation** — manual; three profiles:
-   - 1920×1080, Picom XRender (no blur).
-   - 1366×768, native XFWM compositor.
-   - 1920×1080, experimental GLX blur on software rendering.
-3. **Audit official DesertOS ISO** — manual approval, approximately 3.3 GB download;
-   verifies upstream SHA256 and inventories SquashFS without executing upstream binaries.
-
-The visual workflow installs and rolls back the per-user configuration before launching
-XFCE components, D-Bus and Xvfb as a non-root user. A passing job captures:
-
-- `01-desktop.png`
-- `02-files.png`
-- `03-control-center.png`
-- `04-applications.png`
-
-`result.json` is written only after core processes, four panels, application windows,
-resolution and non-blank screenshots pass checks. A smoke-test pass is **not** a claim
-of pixel-identical DesertOS appearance or physical GPU validation.
-
-## Features and explicit substitutions
-
-Implemented candidate: selected original DESERT theme/icons/font, four-panel layout,
-left window controls, launcher shortcuts, original static fallback wallpaper, and a new
-GTK RAPort Control Center opening native Fedora settings tools.
-
-Not yet equivalent to upstream: global application menu, actual Desert custom panel
-plugins, weather, adaptive accent, video wallpaper, Cortile, live dock grouping/pinning,
-and upstream exclusive apps. These need source/license review and Fedora rebuilds.
-The current center dock is native panel launchers, not an upstream docklike plugin.
-
-## Running
-
-Repository owner: configure both source secrets, then run the visual workflow from Actions.
-Source locks in `sources.lock.json` must match the reviewed inputs.
-
-```bash
-gh workflow run fedora-visual.yml --repo OWNER/RAPort-OS
-gh workflow run audit-upstream.yml --repo OWNER/RAPort-OS -f approve_download=true
-gh run list --repo OWNER/RAPort-OS
-bash scripts/collect-artifacts.sh OWNER/RAPort-OS RUN_ID
+```sh
+python3 -m unittest discover -s tests -v
+python3 scripts/check_repository.py
 ```
 
-The agent can download screenshot/log artifacts into its workspace. Raw asset bundles
-are intentionally never uploaded as public artifacts.
+For an authorized isolated evaluation, the packaged `desert-original-profile` adapter applies/rolls back only explicitly allowed original user configuration paths from a logged-out TTY. It refuses unsafe symlinks, unapproved destinations and silent overwrite of user edits. Do not treat container transaction tests as daily-driver installation approval.
 
-## Installing on Fedora (only after successful CI and review)
+See [exact-port requirements](docs/EXACT-DESKTOP-PORT.md), [original binary review](docs/ORIGINAL-BINARY-COMPATIBILITY.md) and the workflow source for boundaries. Earlier add-on/visual/compose workflows and documentation remain historical tooling; they do **not** fulfill the original-port acceptance criteria and are not instructions to build another ISO.
 
-Use a disposable Fedora 45 XFCE/X11 account or VM first. Obtain permitted source assets
-privately, import with `scripts/import_assets.py` into `payload`, and install dependencies:
-
-```bash
-bash scripts/install-dependencies.sh
-```
-
-Log out of XFCE completely; from a text console as the same normal user:
-
-```bash
-python3 scripts/install.py check
-python3 scripts/install.py install --assets payload --profile native --width 1920 --height 1080
-# After testing, optional: --profile xrender or --profile glass
-# Rollback, also while fully logged out:
-python3 scripts/install.py rollback
-```
-
-The installer refuses root, wrong Fedora versions, active XFCE components and unsafe
-configuration symlinks. Managed paths are backed up under `~/.local/state/raport-os`.
-No `/etc`, network, SELinux, lock-screen or distribution-identity settings are imported.
-DNF packages remain installed on rollback.
-
-## Current status
-
-**Verified:** source checks, three Fedora45/XFCE/Xvfb desktop profiles, and official ISO
-audit completed successfully. Twelve runtime screenshots and three result.json files
-were retrieved. See [docs/STATUS.md](docs/STATUS.md) for run links, tested commit,
-known visual differences, and validation limits. This remains a baseline appearance
-port, not a production-ready or pixel-identical DesertOS replica.
-Standard public runners may avoid private-runner usage charges, but an account-wide
-payment restriction can still require action by the account owner.
-
-## References
-
-- https://sites.google.com/view/desertoslinux
-- https://sourceforge.net/projects/desert-os-linux/files/release/
-- https://docs.github.com/en/billing/concepts/product-billing/github-actions
-
-Screenshot/log retention is three days. Audit artifacts are retained seven days.
-No screenshot has been generated by an image model or presented as a real build result.
-
-## Missing components: verified extraction and static cross-check
-
-[Component audit and limitations](docs/COMPONENT-CROSS-CHECK.md) · [Repeatable encrypted extraction / terminal commands](docs/EXTRACT-COMPONENTS.md).
-Core plugin/accent files were obtained from the checksum-verified official ISO; native
-Fedora SONAME providers were probed in Actions. This is not runtime integration.
-A supplemental video-helper collection failed checksum validation and was rejected.
-Raw third-party components are not included in this public repository.
+Credentials/private Drive identifiers must never enter source, public variables, workflow inputs, logs, URLs or artifacts. Do not run secret-bearing workflows on untrusted PR code. No service-quota, unlimited-free-use or billing guarantee is implied.

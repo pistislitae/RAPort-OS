@@ -40,6 +40,20 @@ class NativeSettingsCompatibility(unittest.TestCase):
             self.assertEqual(set(r['native_development_only_directories_omitted']),{'test','idlelib','turtledemo','ensurepip'})
             self.assertTrue((target/'json/__init__.py').exists())
             self.assertEqual((payload/'usr/libexec/desert-original-binaries/desert-settings').read_bytes(),original)
+    def test_original_skippy_requires_verified_native_jpeg8_and_preserves_elf(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            payload,native,report,hashes,original=self.fixture(tmp)
+            skippy=payload/'usr/local/bin/skippy-xd';data=b'UNCHANGED ORIGINAL SKIPPY';skippy.write_bytes(data)
+            hashes['usr/local/bin/skippy-xd']=hashlib.sha256(data).hexdigest()
+            manifest=payload/'opt/desert-compat/helper-manifest.json';rows=json.loads(manifest.read_text());rows.append({'name':'skippy-xd'});manifest.write_text(json.dumps(rows))
+            d=json.loads(report.read_text());d['native_jpeg8']={'upstream_ctest_passed':True};report.write_text(json.dumps(d))
+            (native/'lib/libjpeg.so.8.3.0').write_bytes(b'native jpeg fixture');(native/'lib/libjpeg.so.8').symlink_to('libjpeg.so.8.3.0')
+            class R:stdout=''
+            with patch.object(rpm.subprocess,'run',return_value=R()):r=rpm.native_settings_runtime(payload,hashes,native,report)
+            self.assertEqual((payload/'usr/libexec/desert-original-binaries/skippy-xd').read_bytes(),data)
+            self.assertIn('skippy-xd',r['additional_native_compatibility_launchers'])
+            launcher=skippy.read_text();self.assertIn('LD_LIBRARY_PATH',launcher);self.assertNotIn('PYTHONHOME',launcher)
+            rows=json.loads(manifest.read_text());self.assertEqual(rows[1]['runtime_binary'],'/usr/libexec/desert-original-binaries/skippy-xd')
     def test_rejects_unverified_runtime_without_touching_original(self):
         with tempfile.TemporaryDirectory() as tmp:
             payload,native,report,hashes,original=self.fixture(tmp);report.write_text('{}')

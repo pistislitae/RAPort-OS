@@ -42,7 +42,7 @@ def stage():
                 for soname in re.findall(r'\(NEEDED\).*?\[(.*?)\]',text):
                     if not re.fullmatch(r'[A-Za-z0-9_.+-]+\.so(?:\.[0-9]+)*',soname):raise ValueError('Unsafe SONAME')
                     row['needed'].append(soname)
-                    if not (overlay/'usr/lib64'/soname).exists():needed.add(soname+'()(64bit)')
+                    if not (overlay/'usr/lib64'/soname).exists() and not (Path('/opt/desert-native-python-abi-probe/lib')/soname).exists():needed.add(soname+'()(64bit)')
             rows.append(row)
         # Original application resources were previously absent from the theme-only stage.
         # Copy explicit data roots, not arbitrary system files or Ubuntu runtime libraries.
@@ -213,6 +213,8 @@ class Probe:
         tree.write(panel,encoding='UTF-8',xml_declaration=True)
         self.result['config_adjustments']+=['Reveal panels for evidence; top panel centered for Xvfb','GDK_GL disabled; native Fedora GTK software drawing requested']
         self.run(['fc-cache','-f'],timeout=40)
+        self.result['os_release']=Path('/etc/os-release').read_text()
+        self.result['native_desktop_packages']=self.run(['rpm','-q','fedora-release','xfce4-panel','xfwm4','thunar']).stdout
         self.spawn(['Xvfb',':99','-screen','0','1920x1080x24','-nolisten','tcp','+extension','GLX'],'xvfb')
         for _ in range(70):
             if self.run(['xdpyinfo']).returncode==0:break
@@ -463,6 +465,13 @@ class Probe:
             visible=launcher_open();corner_pass=not baseline and visible and corner.poll() is None
             corner_state={'popup_without_daemon':baseline,'popup_after_corner_motion':visible,'daemon_alive':corner.poll() is None}
             (self.out/'hotcorner-accessibility.json').write_text(json.dumps([{'role':r,'name':n,'box':b} for _,r,n,b in self.widgets()],indent=2))
+            self.key('Escape');self.run(['xdotool','mousemove','960','540']);time.sleep(.5)
+            self.run(['xdotool','mousemove','0','0']);time.sleep(2)
+            overview=self.run(['xdotool','search','--onlyvisible','--class','skippy|Skippy']).stdout.splitlines()
+            corner_state['top_left_overview_window_ids']=overview
+            self.check('original_top_left_hotcorner_shows_original_overview',bool(overview) and corner.poll() is None)
+            if overview:self.shot('11-original-overview','Original skippy-xd overview activated by original top-left hotcorner')
+            self.key('Escape')
         except Exception as e:corner_state['error']=type(e).__name__+': '+str(e)
         finally:
             if corner and corner.poll() is None:os.killpg(corner.pid,signal.SIGINT)

@@ -27,6 +27,12 @@ RUN dnf -y install libjpeg-turbo-devel freetype-devel lcms2-devel libwebp-devel 
 COPY ci/build_native_settings_deps.py /opt/desert-compat/build_native_settings_deps.py
 RUN GITHUB_ACTIONS=true python3 /opt/desert-compat/build_native_settings_deps.py
 
+# Original skippy-xd needs JPEG8; Fedora's default JPEG6 ABI is not a substitute.
+# Build an isolated native-source JPEG8 library, never copy or symlink Ubuntu libjpeg.
+RUN dnf -y install cmake && dnf clean all
+COPY ci/build_native_jpeg8.py /opt/desert-compat/build_native_jpeg8.py
+RUN GITHUB_ACTIONS=true python3 /opt/desert-compat/build_native_jpeg8.py
+
 # Public controller/test code is copied last to reuse only the native dependency build.
 COPY scripts /project/scripts
 COPY ci/desert_binary_probe.py /opt/desert-compat/desert_binary_probe.py

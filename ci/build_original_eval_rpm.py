@@ -66,17 +66,30 @@ def native_settings_runtime(payload,hashes,native=NATIVE_PREFIX,report_path=Path
         'if [ "${DESERT_SETTINGS_DIAGNOSTICS:-0}" = 1 ]; then export PYTHONVERBOSE=1; fi\n'
         'export LD_LIBRARY_PATH="/opt/desert-native-python-abi-probe/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"\n'
         'exec /usr/libexec/desert-original-binaries/desert-settings "$@"\n');original.chmod(0o755)
+    additional=[]
+    skippy=payload/'usr/local/bin/skippy-xd'
+    if skippy.exists():
+        if not report.get('native_jpeg8',{}).get('upstream_ctest_passed') or not (target/'lib/libjpeg.so.8').exists():
+            raise RuntimeError('Original skippy needs verified native JPEG8; never symlink JPEG6 or copy Ubuntu runtime')
+        dst=payload/'usr/libexec/desert-original-binaries/skippy-xd';skippy.rename(dst)
+        key=dst.relative_to(payload).as_posix();expected_skippy=hashes.pop('usr/local/bin/skippy-xd')
+        assert hashlib.sha256(dst.read_bytes()).hexdigest()==expected_skippy;hashes[key]=expected_skippy
+        skippy.write_text('#!/bin/sh\n# Native-library compatibility only; original overview ELF unchanged.\n'
+            'export LD_LIBRARY_PATH="/opt/desert-native-python-abi-probe/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"\n'
+            'exec /usr/libexec/desert-original-binaries/skippy-xd "$@"\n');skippy.chmod(0o755)
+        additional.append('skippy-xd')
     meta=payload/'opt/desert-compat';manifest=meta/'helper-manifest.json'
     helpers=json.loads(manifest.read_text())
     for row in helpers:
         if row['name']=='desert-settings':row.update(runtime_binary='/'+relocated_key,entrypoint='/usr/local/bin/desert-settings',compatibility_launcher=True)
+        elif row['name'] in additional:row.update(runtime_binary='/usr/libexec/desert-original-binaries/'+row['name'],entrypoint='/usr/local/bin/'+row['name'],compatibility_launcher=True)
     manifest.write_text(json.dumps(helpers,indent=2));hashes['opt/desert-compat/helper-manifest.json']=hashlib.sha256(manifest.read_bytes()).hexdigest()
     (meta/'native-python-abi-report.json').write_text(json.dumps(report,indent=2))
     native_hashes={p.relative_to(payload).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in target.rglob('*') if p.is_file() and not p.is_symlink()}
     (meta/'native-python-file-hashes.json').write_text(json.dumps(native_hashes,indent=2))
     return {'python_dependency_rebuilt_on_fedora':True,'ubuntu_runtime_used':False,'original_settings_elf_sha256':expected,
       'original_settings_elf_relocated_unchanged':'/'+relocated_key,'native_runtime_regular_files':len(native_hashes),
-      'settings_all_actions_accepted':False,'native_runtime_requires':sorted(needed),'native_development_only_directories_omitted':pruned}
+      'settings_all_actions_accepted':False,'additional_native_compatibility_launchers':additional,'native_runtime_requires':sorted(needed),'native_development_only_directories_omitted':pruned}
 
 
 def main():
