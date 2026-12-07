@@ -171,7 +171,7 @@ def runtime():
         im=Image.open(out/name).convert('RGB')
         mean=ImageStat.Stat(im.crop((100,100,WIDTH-100,HEIGHT-100))).mean
         if sum(mean)<12:raise RuntimeError('Blank/black background rejected; not a final screenshot')
-        result['screenshots'].append({'file':name,'description':description,'size':[WIDTH,HEIGHT],'nonblack_check_passed':True})
+        result['screenshots'].append({'file':name,'description':description,'size':[WIDTH,HEIGHT],'nonblack_check_passed':True,'compositor':('original-picom' if result.get('original_picom_running') else 'XFWM-diagnostic-fallback')})
     def mapped():
         text=[]
         for p in Path('/proc').glob('[0-9]*/maps'):
@@ -307,6 +307,15 @@ def runtime():
         # Original top-left system menu has stable default position in the 1920px reference layout.
         click(26,14);screen('02-original-menu.png','Original Desert menu opened by clicking its panel button');escape()
         result['interactions']['system_menu_click_performed']=True
+        # Capture the remaining application content independently of the known GLX/Xvfb paint defect.
+        # These diagnostic screenshots NEVER count as original-compositor parity.
+        result['original_picom_tested_before_diagnostic_fallback']=result['original_picom_running']
+        if 'picom' in locals() and picom.poll() is None:os.killpg(picom.pid,signal.SIGTERM)
+        time.sleep(1)
+        subprocess.run(['xfconf-query','-c','xfwm4','-p','/general/use_compositing','-n','-t','bool','-s','true'],check=False)
+        time.sleep(3)
+        result['original_picom_running']=False
+        result['config_adjustments'].append('After desktop/menu GLX capture, remaining six application screenshots use XFWM compositor diagnostic fallback due known missing-content GLX/Xvfb bug; NOT original blur/rounding parity')
         # Control center occupies the last non-separator group of the original top panel.
         top=[x for x in candidates if 0<=x['box'][1]<35 and x['box'][0]>WIDTH/2]
         top.sort(key=lambda x:x['box'][0])
