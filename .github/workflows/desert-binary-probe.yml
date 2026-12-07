@@ -1,0 +1,87 @@
+name: Original Desert plugins on native Fedora45 - isolated binary pilot
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: desert-original-desktop-port
+  cancel-in-progress: false
+jobs:
+  original-plugin-pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build native Fedora dependency environment before any original-code execution
+        run: docker build -t raport-desert-native-probe -f ci/Dockerfile.desert-compat .
+      - name: Verify original ISO and statically stage six original plugins (never execute here)
+        env:
+          RAPORT_REVIEW_PUBLIC_KEY: ${{ secrets.RAPORT_REVIEW_PUBLIC_KEY }}
+        run: |
+          docker create --name raport-original-static \
+            -e GITHUB_ACTIONS=true -e RAPORT_REVIEW_PUBLIC_KEY \
+            raport-desert-native-probe bash -c \
+            'PYTHONPATH=/project/scripts python3 -c "from extract_desert_desktop_full import main; main()" && python3 /opt/desert-compat/probe.py stage'
+          docker start -a raport-original-static
+          test "$(docker inspect -f '{{.State.ExitCode}}' raport-original-static)" = 0
+          mkdir -p "$RUNNER_TEMP/desert-runtime-context"
+          docker cp raport-original-static:/project/work/compat-overlay "$RUNNER_TEMP/desert-runtime-context/compat-overlay"
+          docker rm -f raport-original-static
+      - name: Add original modules and support data to a disposable Fedora image (no Ubuntu runtime libraries)
+        run: |
+          cat > "$RUNNER_TEMP/desert-runtime-context/Dockerfile" <<'EOF'
+          FROM raport-desert-native-probe
+          COPY compat-overlay/ /
+          RUN glib-compile-schemas /usr/share/glib-2.0/schemas
+          EOF
+          docker build -t raport-original-plugin-test "$RUNNER_TEMP/desert-runtime-context"
+      - name: Test each original plugin without network, privileges, host desktop or secrets
+        run: |
+          mkdir -p "$RUNNER_TEMP/desert-probe-evidence"
+          chmod 0777 "$RUNNER_TEMP/desert-probe-evidence"
+          for plugin in desert-app desert-control-center desert-datetime desert-global-menu desert-menu desert-weather; do
+            timeout 45s docker run --rm --name "raport-original-$plugin" --network none --user 1000:1000 --read-only \
+              --cap-drop ALL --security-opt no-new-privileges --pids-limit 128 --memory 768m --cpus 2 \
+              --tmpfs /tmp:rw,nosuid,nodev,size=128m \
+              --tmpfs /home/compat:rw,nosuid,nodev,uid=1000,gid=1000,size=64m \
+              -e HOME=/home/compat -e XDG_RUNTIME_DIR=/tmp -e DESERT_PLUGIN="$plugin" \
+              --mount "type=bind,src=$RUNNER_TEMP/desert-probe-evidence,dst=/evidence" \
+              raport-original-plugin-test dbus-run-session -- python3 /opt/desert-compat/probe.py runtime \
+              > "$RUNNER_TEMP/desert-probe-evidence/container-$plugin.log" 2>&1 || \
+              printf 'Probe container did not finish normally; inspect encrypted evidence.\n' > "$RUNNER_TEMP/desert-probe-evidence/container-$plugin.failed"
+            docker rm -f "raport-original-$plugin" >/dev/null 2>&1 || true
+          done
+      - name: Seal private original-component evidence; publish only scoped matrix
+        env:
+          RAPORT_REVIEW_PUBLIC_KEY: ${{ secrets.RAPORT_REVIEW_PUBLIC_KEY }}
+        run: |
+          mkdir -p artifacts/desert-binary-probe
+          docker run --rm --network none -e RAPORT_REVIEW_PUBLIC_KEY \
+            -e PROBE_EVIDENCE=/probe \
+            --mount "type=bind,src=$RUNNER_TEMP/desert-probe-evidence,dst=/probe,readonly" \
+            --mount "type=bind,src=$PWD/ci,dst=/code,readonly" \
+            --mount "type=bind,src=$PWD/artifacts/desert-binary-probe,dst=/project/artifacts/desert-binary-probe" \
+            --tmpfs /pack:rw,size=16m -w /project \
+            raport-desert-native-probe bash -c \
+            'cp -a /probe /pack/probe && PROBE_EVIDENCE=/pack/probe PYTHONPATH=/code python3 /code/seal_binary_probe.py'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: original-desert-fedora45-binary-pilot
+          path: artifacts/desert-binary-probe/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+      - name: Remove original payloads and private scratch
+        if: always()
+        run: |
+          docker rm -f raport-original-static 2>/dev/null || true
+          for plugin in desert-app desert-control-center desert-datetime desert-global-menu desert-menu desert-weather; do
+            docker rm -f "raport-original-$plugin" >/dev/null 2>&1 || true
+          done
+          sudo rm -rf "$RUNNER_TEMP/desert-runtime-context" "$RUNNER_TEMP/desert-probe-evidence"
+          rm -rf artifacts/desert-binary-probe

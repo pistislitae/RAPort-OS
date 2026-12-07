@@ -1,0 +1,10 @@
+FROM fedora:45
+RUN dnf -y install python3 python3-pynacl git-core 7zip squashfs-tools binutils \
+    xfce4-panel xfce4-session xfce4-settings xfwm4 gtk3 libwnck3 \
+    'libsoup-2.4.so.1()(64bit)' json-glib dbus-daemon dbus-x11 \
+    xorg-x11-server-Xvfb xdpyinfo python3-gobject \
+    && dnf clean all \
+    && useradd -u 1000 -m compat
+WORKDIR /project
+COPY scripts /project/scripts
+COPY ci/desert_binary_probe.py /opt/desert-compat/probe.py

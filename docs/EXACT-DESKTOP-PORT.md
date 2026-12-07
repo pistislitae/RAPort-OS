@@ -29,7 +29,7 @@ All selected regular files must fit the 2 GiB extraction budget or extraction fa
 ## Non-negotiable distinctions
 
 - Extraction does not recover missing C/Vala/Rust source from ELF.
-- Copying a compiled Ubuntu `.so` into an RPM is not a native rebuild or compatibility proof.
+- Copying a compiled Ubuntu `.so` into an RPM is not a native rebuild or compatibility proof. A separately isolated [original-binary compatibility pilot](ORIGINAL-BINARY-COMPATIBILITY.md) now tests whether original modules actually load with Fedora libraries; this path is not dismissed merely because the build originated on Ubuntu.
 - A SONAME provider match is not ABI or feature acceptance.
 - Original assets with unresolved licenses are not committed to a public repository.
 - No source missing feature is silently replaced and then counted as identical.
