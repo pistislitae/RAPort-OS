@@ -1,9 +1,13 @@
 # RAPort OS — Fedora 45 XFCE
 
-Public source repository for a Desert-inspired **Fedora 45 XFCE/X11 appearance port**.
+Public build tooling for an in-progress **original DesertOS desktop port to Fedora 45 XFCE/X11**. Full parity is not yet achieved.
 Current delivery is installable add-on RPMs and optional per-user tweaks, **not a new ISO** or a change to Fedora identity. Historical compose workflows remain manual and are not invoked by add-on builds.
 
-## Fedora 45 Spin XFCE add-ons (current work)
+## Current acceptance: exact original DesertOS desktop port
+
+The target is the **original DesertOS desktop appearance and behavior on Fedora 45 Spin XFCE/X11**, not a look-alike or replacement RAPort apps. See [exact-port requirements and the expanded original ISO extraction](docs/EXACT-DESKTOP-PORT.md). The add-on milestone below is not fulfillment of full DesertOS parity. No new ISO is requested.
+
+## Fedora 45 Spin XFCE add-ons (earlier independent milestone)
 
 Use the manual **Build Fedora45 XFCE add-ons (no ISO)** workflow. It builds native RPM/SRPM packages for upstream AppMenu + GTK3 exporter/registrar, original RAPort date/calendar and video helpers, source-built xwinwrap, L4ki Blur-Glassy Plasma data and a separately labelled GTK3 palette adaptation. Blur-Glassy is a Plasma theme, not an XFCE application. No private input or repository secret is required by this workflow.
 

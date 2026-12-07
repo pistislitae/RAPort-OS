@@ -1,0 +1,44 @@
+name: Re-extract original DesertOS desktop for exact Fedora port
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: desert-original-desktop-port
+  cancel-in-progress: false
+defaults:
+  run:
+    shell: bash
+jobs:
+  original-desktop:
+    runs-on: ubuntu-24.04
+    container:
+      image: fedora:45
+    timeout-minutes: 40
+    steps:
+      - name: Install Fedora static inspection tools (no Ubuntu runtime)
+        run: dnf -y install git-core python3 python3-pynacl 7zip squashfs-tools binutils
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate selection and clean public source
+        run: |
+          python3 scripts/check_repository.py
+          python3 -m unittest discover -s tests -p test_full_desktop.py -v
+      - name: Re-extract complete selected original desktop, media and licensing metadata
+        env:
+          RAPORT_REVIEW_PUBLIC_KEY: ${{ secrets.RAPORT_REVIEW_PUBLIC_KEY }}
+        run: python3 scripts/extract_desert_desktop_full.py
+      - name: Publish encrypted source review and compact aggregate only
+        uses: actions/upload-artifact@v4
+        with:
+          name: original-desert-desktop-encrypted-evidence
+          path: artifacts/desert-desktop-full/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+      - name: Remove extracted original assets and any partial artifact on failure
+        if: always()
+        run: |
+          rm -rf work/desert-desktop-full
+          rm -rf artifacts/desert-desktop-full
