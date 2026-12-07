@@ -254,9 +254,21 @@ def runtime():
             if 'picom' not in locals() or picom.poll() is not None:raise
             os.killpg(picom.pid,signal.SIGTERM);time.sleep(1)
             result['original_picom_running']=False
-            result['config_adjustments'].append('Original GLX compositor framebuffer was black in Xvfb; disabled for diagnostic capture, no blur parity')
-            subprocess.run(['xfdesktop','--reload'],check=False);time.sleep(2)
-            screen('01-desktop-original.png','Actual original desktop with compositor disabled after Xvfb black-frame check')
+            adapted=home/'picom-xvfb.conf'
+            text=conf.read_text().replace('use-damage = true;','use-damage = false;').replace('glx-no-rebind-pixmap = true;','glx-no-rebind-pixmap = false;').replace('vsync = true;','vsync = false;')
+            adapted.write_text(text)
+            result['config_adjustments'].append('Original picom config adapted for software Xvfb: vsync/use-damage/glx-no-rebind-pixmap disabled; not physical-GPU parity')
+            picom=spawn([str(compositor),'--config',str(adapted)],'picom-xvfb.log');time.sleep(3)
+            result['original_picom_running']=picom.poll() is None
+            try:
+                screen('01-desktop-original.png','Original desktop; original picom ELF with documented software-Xvfb config adaptation')
+            except RuntimeError:
+                if picom.poll() is None:os.killpg(picom.pid,signal.SIGTERM)
+                result['original_picom_running']=False
+                result['config_adjustments'].append('Original GLX compositor still black in Xvfb; XFWM compositor enabled for diagnostic capture, no original blur parity')
+                subprocess.run(['xfconf-query','-c','xfwm4','-p','/general/use_compositing','-n','-t','bool','-s','true'],check=False)
+                subprocess.run(['xfdesktop','--reload'],check=False);time.sleep(3)
+                screen('01-desktop-original.png','Original theme/assets/plugins with XFWM composition fallback, not original blur parity')
         result['original_plugins_mapped']=mapped()
         assert all(result['original_plugins_mapped'].values()),'Not all original plugins are loaded together'
         assert desktop.poll() is None and panel.poll() is None
@@ -303,6 +315,8 @@ def runtime():
         else:click(WIDTH-28,14)
         screen('03-original-control-center.png','Actual click on original top-right control widget; inspect popup, no fake GTK replacement');escape()
         result['interactions']['control_center_click_performed']=True
+        click(WIDTH-160,HEIGHT-30);screen('06-original-datetime-popup.png','Actual click on original date/time panel; popup capture, not full function proof');escape()
+        click(WIDTH-48,HEIGHT-30);screen('07-original-app-launcher.png','Actual original app-launcher popup with installed Fedora app inventory');escape()
         # Calendar is an original native GTK helper, not the earlier RAPort demonstration app.
         cal=Path('/usr/local/bin/desert-calendar')
         if cal.is_file():
@@ -312,6 +326,12 @@ def runtime():
             screen('04-original-calendar.png','Original Desert calendar helper on Fedora; visibility result recorded separately')
             if cp.poll() is None:os.killpg(cp.pid,signal.SIGTERM)
             time.sleep(.6)
+        calc=Path('/usr/local/bin/desert-calculator')
+        if calc.is_file():
+            cp=spawn([str(calc)],'original-calculator.log');time.sleep(2)
+            screen('08-original-calculator.png','Original Desert calculator helper, not a replacement application')
+            if cp.poll() is None:os.killpg(cp.pid,signal.SIGTERM)
+            time.sleep(.5)
         thunar=spawn(['thunar',str(home)],'thunar.log');time.sleep(3)
         subprocess.run(['wmctrl','-r','Thunar','-e','0,390,170,1050,700'],check=False)
         screen('05-original-theme-files.png','Native Fedora Thunar with original DesertOS GTK/icon/font theme and original panel plugins')
