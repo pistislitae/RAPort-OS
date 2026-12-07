@@ -21,7 +21,7 @@ jobs:
           dnf -y install git-core python3 rpm-build gcc make meson ninja-build vala
           gettext pkgconf-pkg-config gtk3-devel xfce4-panel-devel xfconf-devel python3-cairosvg
           libwnck3-devel libX11-devel libXext-devel libXrender-devel redhat-rpm-config
-          xfce4-panel xfce4-session xfwm4 xfce4-settings dbus-daemon dbus-x11
+          xfce4-panel xfce4-session xfwm4 xfdesktop xfce4-settings dbus-daemon dbus-x11
           xorg-x11-server-Xvfb xdotool xdpyinfo xprop python3-gobject python3-pillow
           mpv gstreamer1 gstreamer1-plugins-base gstreamer1-plugins-good
           util-linux findutils

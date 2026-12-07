@@ -147,6 +147,10 @@ b=Gtk.Box(orientation=Gtk.Orientation.VERTICAL);m=Gtk.MenuBar();f=Gtk.MenuItem(l
     result['gtk3_menu_registered']='File' in exported and 'label' in exported
     assert result['gtk3_menu_registered'], 'No File menu in exported GTK3 D-Bus model'
     screenshot('01-globalmenu-clock.png')
+    run('xdotool','mousemove','125','16','click','1');time.sleep(.4)
+    screenshot('01a-globalmenu-open.png');run('xdotool','key','Escape')
+    run('xdotool','mousemove','1200','16','click','1');time.sleep(.4)
+    screenshot('01b-calendar-open.png');run('xdotool','key','Escape')
     os.killpg(demo.pid,signal.SIGTERM)
     # The generated synthetic clip is not copyrighted user media.
     clip=OUT/'synthetic.webm'
@@ -172,7 +176,23 @@ b=Gtk.Box(orientation=Gtk.Orientation.VERTICAL);m=Gtk.MenuBar();f=Gtk.MenuItem(l
     (OUT/'video-player-properties.json').write_text(json.dumps({'time_positions':[first,second], 'width':ipc(sock,'width'), 'height':ipc(sock,'height')},indent=2))
     assert result['video_decoding'], 'No decoding advancement'
     assert result['visible_video_changes_without_xfdesktop'], 'Player advancing but no visible pixel change'
-    os.killpg(video.pid,signal.SIGTERM)
+    os.killpg(video.pid,signal.SIGTERM); video.wait(timeout=5)
+    desktop=spawn(['xfdesktop'],'xfdesktop.log');time.sleep(3)
+    assert desktop.poll() is None, 'xfdesktop exited'
+    sock2=Path(os.environ['XDG_RUNTIME_DIR'])/'mpv-desktop.sock'
+    video2=spawn(['raport-addons','video',str(clip),'--geometry','1280x720+0+0','--ipc',str(sock2)],'video-desktop.log')
+    for _ in range(100):
+        if sock2.exists(): break
+        if video2.poll() is not None: raise RuntimeError('Video helper with xfdesktop exited')
+        time.sleep(.1)
+    else: raise RuntimeError('No video IPC with xfdesktop')
+    time.sleep(1); first2=ipc(sock2,'time-pos');screenshot('04-xfdesktop-video-a.png')
+    time.sleep(.8);second2=ipc(sock2,'time-pos');screenshot('05-xfdesktop-video-b.png')
+    diff2=ImageChops.difference(Image.open(OUT/'04-xfdesktop-video-a.png').convert('RGB'),Image.open(OUT/'05-xfdesktop-video-b.png').convert('RGB'))
+    score2=sum(ImageStat.Stat(diff2.crop((0,60,1280,720))).mean)
+    result['video_with_xfdesktop_verified']=first2!=second2 and score2>0.1
+    result['xfdesktop_video_frame_difference']=score2
+    assert result['video_with_xfdesktop_verified'], 'Video not visibly advancing with xfdesktop running'
     # Theme loading smoke check is not a screenshot-parity or blur test.
     run('xfconf-query','-c','xsettings','-p','/Net/ThemeName','-n','-t','string','-s','Blur-Glassy-XFCE')
     result['status']='passed-bounded-smoke-tests'
@@ -184,6 +204,9 @@ except Exception as e:
     result['status']='failed';result['failure']=str(e)
     raise
 finally:
+    import shutil
+    for log in Path(os.environ['XDG_RUNTIME_DIR']).glob('mpv*.sock.log'):
+        shutil.copy2(log, OUT/log.name)
     for p in reversed(processes):
         if p.poll() is None:
             try: os.killpg(p.pid,signal.SIGTERM)

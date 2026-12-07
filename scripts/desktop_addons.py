@@ -24,7 +24,7 @@ def video_command(video, geometry=None, ipc=None):
     p = Path(video).expanduser().resolve(strict=True)
     if not p.is_file():
         raise ValueError('Video must be a local regular file')
-    args = ['/usr/bin/raport-xwinwrap', '-ni', '-b', '-s', '-st', '-sp', '-nf']
+    args = ['/usr/bin/raport-xwinwrap', '-ov', '-ni', '-b', '-s', '-st', '-sp', '-nf']
     if geometry:
         import re
         if not re.fullmatch(r'[1-9][0-9]*x[1-9][0-9]*[+]0[+]0', geometry):
@@ -33,10 +33,10 @@ def video_command(video, geometry=None, ipc=None):
     else:
         args += ['-fs']
     args += ['--', '/usr/bin/mpv', '--no-config', '--no-terminal', '--really-quiet',
-             '--no-audio', '--loop-file=inf', '--hwdec=no', '--input-default-bindings=no',
+             '--no-audio', '--loop-file=inf', '--hwdec=no', '--vo=x11', '--input-default-bindings=no',
              '--osc=no', '--osd-level=0', '--panscan=1', '--wid', 'WID']
     if ipc:
-        args += ['--input-ipc-server=' + str(ipc)]
+        args += ['--input-ipc-server=' + str(ipc), '--log-file=' + str(ipc) + '.log']
     return args + ['--', str(p)]
 
 
