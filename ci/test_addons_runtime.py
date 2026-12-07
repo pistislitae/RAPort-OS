@@ -36,6 +36,7 @@ def screenshot(name):
     import gi
     gi.require_version('Gdk', '3.0')
     from gi.repository import Gdk
+    Gdk.init([])
     root = Gdk.get_default_root_window()
     p = Gdk.pixbuf_get_from_window(root, 0, 0, 1280, 720)
     assert p is not None
@@ -93,11 +94,18 @@ def main():
 <property name="length" type="uint" value="100"/>
 <property name="plugin-ids" type="array"><value type="int" value="1"/><value type="int" value="2"/></property>
 </property></property>
-<property name="plugins" type="empty"><property name="plugin-1" type="string" value="'''+appid+'''"/><property name="plugin-2" type="string" value="raportdatetime"/></property>
+<property name="plugins" type="empty"><property name="plugin-1" type="string" value="'''+appid+'''"/><property name="plugin-2" type="string" value="raport-datetime"/></property>
 </channel>''')
     spawn(['xfwm4','--compositor=off'],'xfwm.log')
     os.environ['GTK_MODULES']='appmenu-gtk-module'
     os.environ['UBUNTU_MENUPROXY']='1'
+    spawn(['/usr/libexec/vala-panel/appmenu-registrar'],'registrar.log')
+    for _ in range(30):
+        ready=subprocess.run(['gdbus','call','--session','--dest','com.canonical.AppMenu.Registrar',
+            '--object-path','/com/canonical/AppMenu/Registrar','--method','com.canonical.AppMenu.Registrar.GetMenus'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        if ready.returncode == 0: break
+        time.sleep(.1)
+    else: raise RuntimeError('D-Bus menu registrar unavailable')
     spawn(['xfce4-panel','--disable-wm-check'],'panel.log')
     time.sleep(5)
     maps=plugin_maps()
