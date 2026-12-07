@@ -73,3 +73,17 @@ class AccessibilityFreshness(unittest.TestCase):
     def test_native_runtime_never_accepts_original_python_libraries(self):
         for name in ['usr/lib64/libpython3.14.so.1.0','usr/lib/x86_64-linux-gnu/libpython3.14.so.1.0','usr/lib/python3.14/os.py']:
             self.assertFalse(rpm.selected(name))
+
+class RealOriginalActions(unittest.TestCase):
+    def test_button_role_is_supported_and_clicked_at_its_real_geometry(self):
+        p=repair.Probe.__new__(repair.Probe);p.result={};clicks=[]
+        p.widgets=lambda:[(None,'button','2',[899,595,59,56])]
+        p.click=lambda x,y:clicks.append((x,y))
+        self.assertTrue(p.click_named('2'));self.assertEqual(clicks,[(928.5,623)])
+    def test_digit_button_never_counts_as_calculator_result(self):
+        frame=(None,'frame','DESERT Calculator',[825,297,270,450])
+        key=(None,'button','5',[899,534,59,56])
+        display=(None,'label','0',[835,347,250,54])
+        self.assertFalse(repair.calculator_display_is([frame,key,display],'5'))
+        self.assertTrue(repair.calculator_display_is([frame,key,(None,'label','5',[835,347,250,54])],'5'))
+        self.assertFalse(repair.calculator_display_is([key,(None,'label','5',[835,347,250,54])],'5'))

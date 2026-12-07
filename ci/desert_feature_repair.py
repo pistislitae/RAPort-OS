@@ -93,6 +93,15 @@ def stage():
     (meta/'runtime-provides.txt').write_text('\n'.join(sorted(needed))+'\n')
 
 
+def calculator_display_is(widgets,value):
+    # A digit key named '5' is NOT evidence of the calculation result.
+    # The original display is a wide GtkLabel above its button grid.
+    frames=[b for _,role,name,b in widgets if role=='frame' and name=='DESERT Calculator' and len(b)==4]
+    return any(role=='label' and name.strip()==value and len(b)==4 and b[2]>150 and b[3]>=30
+        and f[0]<=b[0] and b[0]+b[2]<=f[0]+f[2] and f[1]+35<=b[1]<f[1]+f[3]/3
+        for _,role,name,b in widgets for f in frames)
+
+
 def compositor_owner():
     x=ctypes.CDLL(ctypes.util.find_library('X11'))
     x.XOpenDisplay.argtypes=[ctypes.c_char_p];x.XOpenDisplay.restype=ctypes.c_void_p
@@ -144,7 +153,7 @@ class Probe:
     def click(self,x,y):
         self.run(['xdotool','mousemove',str(int(x)),str(int(y)),'click','1']);time.sleep(1.5)
     def key(self,text):self.run(['xdotool','key',text]);time.sleep(.4)
-    def click_named(self,name,roles=('push button','toggle button','menu item','label')):
+    def click_named(self,name,roles=('button','push button','toggle button','menu item')):
         for obj,role,n,box in self.widgets():
             if n==name and role in roles and len(box)==4 and box[2]>0 and box[3]>0 and box[0]>=0:
                 self.result.setdefault('named_clicks',[]).append({'name':name,'found':True,'role':role,'box':box})
@@ -288,7 +297,10 @@ class Probe:
         saved_ok=False
         if event_open:
             (self.out/'calendar-event-accessibility.json').write_text(json.dumps([{'role':r,'name':n,'box':b} for _,r,n,b in self.widgets()],indent=2))
-            entry=next((x for x in self.widgets() if x[1] in ('text','entry') and x[3] and x[3][2]>40),None)
+            event_widgets=self.widgets()
+            event_label=next((b for _,role,name,b in event_widgets if role=='label' and name=='Event Name:' and b and b[0]>=0),None)
+            candidates=[x for x in event_widgets if x[1] in ('text','entry') and x[3] and x[3][2]>40 and event_label and x[3][0]==event_label[0] and x[3][1]>=event_label[1]+event_label[3]]
+            entry=min(candidates,key=lambda x:x[3][1],default=None)
             if entry:
                 obj,_,_,b=entry;self.click(b[0]+b[2]/2,b[1]+b[3]/2)
                 self.run(['xdotool','type','--clearmodifiers','RAPort isolated original calendar test'])
@@ -304,7 +316,7 @@ class Probe:
         pressed=[self.click_named(n) for n in ['2','+','3','=']]
         names=self.names()
         self.result['calculator_buttons_found']=dict(zip(['2','+','3','='],pressed))
-        self.check('calculator_2_plus_3_equals_5',all(pressed) and any(n.strip()=='5' for n in names))
+        self.check('calculator_2_plus_3_equals_5',all(pressed) and calculator_display_is(self.widgets(),'5'))
         (self.out/'calculator-accessibility.json').write_text(json.dumps([{'role':r,'name':n,'box':b} for _,r,n,b in self.widgets()],indent=2))
         self.shot('07-calculator','Original calculator after real 2 + 3 action test; result checked separately')
         if calc.poll() is None:os.killpg(calc.pid,signal.SIGTERM)
@@ -344,6 +356,8 @@ class Probe:
         wins=self.run(['xdotool','search','--onlyvisible','--pid',str(settings.pid)]).stdout.splitlines()
         self.result['original_settings_exit_code']=settings.poll()
         self.check('original_settings_window_visible',settings.poll() is None and bool(wins))
+        config=self.run(['python3.14','-c','import json,sysconfig;print(json.dumps({k:sysconfig.get_config_var(k) for k in ["CONFIG_ARGS","Py_DEBUG","Py_GIL_DISABLED","WITH_PYMALLOC","WITH_MIMALLOC"]}))'])
+        self.result['native_python_config']=config.stdout
         self.result['native_python_314_version']=self.run(['python3.14','-VV']).stdout
         for f in ['helper-manifest.json','python-abi-reference.json','native-desktop-aliases.json']:
             path=Path('/opt/desert-compat')/f

@@ -22,7 +22,10 @@ def state_dir(home):
     for parent in [p,*p.parents]:
         if parent==home:break
         if parent.is_symlink():raise ValueError('Refusing symlink in backup directory')
-    p.mkdir(parents=True,exist_ok=True);p.chmod(0o700);return p
+    p.mkdir(parents=True,exist_ok=True);p.chmod(0o700)
+    for entry in ['active.json','transactions']:
+        if (p/entry).is_symlink():raise ValueError('Refusing symlink in evaluation state')
+    return p
 
 def quiescent():
     if os.getuid()==0:raise RuntimeError('Run as your ordinary Fedora account, never root')
@@ -76,9 +79,15 @@ def rollback(home,force=False):
     if not active.exists():raise RuntimeError('No active evaluation profile')
     name=json.loads(active.read_text())['transaction']
     if Path(name).name!=name:raise ValueError('Invalid transaction name')
-    tx=state/'transactions'/name;manifest=json.loads((tx/'manifest.json').read_text())
+    tx=state/'transactions'/name
+    if tx.is_symlink() or (tx/'manifest.json').is_symlink():raise ValueError('Refusing symlink in transaction')
+    manifest=json.loads((tx/'manifest.json').read_text())
     for row in manifest['files']:
         dst=safe_destination(home,row['path'])
+        if dst.exists() and not dst.is_file():raise ValueError('Rollback target is not a regular file')
+        if row['existed']:
+            backup=row['backup']
+            if len(backup)!=64 or any(c not in '0123456789abcdef' for c in backup) or (tx/backup).is_symlink():raise ValueError('Invalid backup path')
         if not force and (not dst.is_file() or digest(dst)!=row['applied_sha256']):raise RuntimeError('Profile changed since apply; preserve your edits or use --force explicitly')
         if row['existed'] and digest(tx/row['backup'])!=row['original_sha256']:raise RuntimeError('Backup hash mismatch; refusing restoration')
     for row in manifest['files']:

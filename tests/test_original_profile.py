@@ -36,6 +36,21 @@ class ProfileRollback(unittest.TestCase):
             home,source,dst=self.fixture(tmp);m.apply(home,source)
             with self.assertRaises(RuntimeError):m.apply(home,source)
             m.rollback(home);self.assertEqual(dst.read_text(),'original Fedora user profile')
+    def test_state_symlinks_are_refused_even_if_target_does_not_exist(self):
+        for name in ['active.json','transactions']:
+            with self.subTest(name=name),tempfile.TemporaryDirectory() as tmp:
+                home,source,dst=self.fixture(tmp)
+                state=m.state_dir(home);outside=Path(tmp)/'must-not-be-created'
+                (state/name).symlink_to(outside)
+                with self.assertRaises(ValueError):m.apply(home,source)
+                self.assertFalse(outside.exists());self.assertEqual(dst.read_text(),'original Fedora user profile')
+    def test_force_rollback_refuses_directory_target_before_restoring_anything(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home,source,dst=self.fixture(tmp);m.apply(home,source)
+            css=home/'.config/gtk-3.0/gtk.css';css.unlink();css.mkdir()
+            with self.assertRaises(ValueError):m.rollback(home,force=True)
+            self.assertIn(str(home)+'/Desktop',dst.read_text())
+
     def test_unapproved_paths_and_traversal_blocked(self):
         for name in ['.ssh/key','/etc/passwd','.config/xfce4/../../.ssh/key']:
             with self.assertRaises(ValueError):m.safe_destination(Path('/home/example'),name)

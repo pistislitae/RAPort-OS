@@ -1,0 +1,48 @@
+name: Diagnose original Settings with Fedora-built Python ABI
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: desert-native-python-abi
+  cancel-in-progress: false
+jobs:
+  native-python-abi:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare native Fedora45 compiler and GI dependencies; no original ISO or Ubuntu runtime
+        run: |
+          docker build -t desert-native-python-builder -f - . <<'EOF'
+          FROM fedora:45
+          RUN dnf -y install python3 gcc make binutils tar xz openssl-devel bzip2-devel libffi-devel zlib-ng-compat-devel libuuid-devel sqlite-devel xz-devel gdbm-devel readline-devel ncurses-devel libzstd-devel pkgconf-pkg-config cairo-gobject-devel glib2-devel gobject-introspection-devel gtk3 && dnf clean all
+          COPY ci/build_native_python_probe.py /probe.py
+          EOF
+      - name: Compile pinned upstream CPython on Fedora and compare internal ABI; native GI smoke test
+        run: |
+          docker create --name desert-native-python-build -e GITHUB_ACTIONS=true desert-native-python-builder python3 /probe.py
+          docker start -a desert-native-python-build
+          test "$(docker inspect -f '{{.State.ExitCode}}' desert-native-python-build)" = 0
+      - name: Collect bounded native ABI diagnostic report
+        if: always()
+        run: |
+          mkdir -p artifacts/native-python-abi
+          docker cp desert-native-python-build:/report/native-python-abi-report.json artifacts/native-python-abi/ || true
+          # Report only: do not transfer another large runtime to Arena, and do not
+          # publish an untested runtime as an installable Desktop/Settings fix.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-python-abi-report
+          path: artifacts/native-python-abi/
+          retention-days: 1
+          if-no-files-found: warn
+      - name: Remove disposable build and native experimental runtime
+        if: always()
+        run: docker rm -f desert-native-python-build 2>/dev/null || true
