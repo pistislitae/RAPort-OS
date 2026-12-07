@@ -16,6 +16,9 @@ class AddonSafety(unittest.TestCase):
             self.assertEqual(cmd[-2:],['--',str(p)])
             self.assertIn('--no-config',cmd)
             self.assertIn('--no-audio',cmd)
+            # xwinwrap replaces a standalone WID, so use mpv's documented legacy
+            # single-dash argument syntax, not a double-dash option missing '='.
+            self.assertEqual(cmd[cmd.index('-wid')+1], 'WID')
             self.assertEqual(cmd[0],'/usr/bin/raport-xwinwrap')
     def test_geometry_rejects_options_and_shell(self):
         with tempfile.TemporaryDirectory() as t:

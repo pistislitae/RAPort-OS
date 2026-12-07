@@ -32,9 +32,9 @@ def video_command(video, geometry=None, ipc=None):
         args += ['-g', geometry]
     else:
         args += ['-fs']
-    args += ['--', '/usr/bin/mpv', '--no-config', '--no-terminal', '--really-quiet',
+    args += ['--', '/usr/bin/mpv', '--no-config', '--msg-level=all=warn',
              '--no-audio', '--loop-file=inf', '--hwdec=no', '--vo=x11', '--input-default-bindings=no',
-             '--osc=no', '--osd-level=0', '--panscan=1', '--wid', 'WID']
+             '--osc=no', '--osd-level=0', '--panscan=1', '-wid', 'WID']
     if ipc:
         args += ['--input-ipc-server=' + str(ipc), '--log-file=' + str(ipc) + '.log']
     return args + ['--', str(p)]

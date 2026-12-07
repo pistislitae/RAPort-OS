@@ -1,7 +1,15 @@
 # RAPort OS — Fedora 45 XFCE
 
 Public source repository for a Desert-inspired **Fedora 45 XFCE/X11 appearance port**.
-This is a per-user appearance layer, not an OS ISO or a change to Fedora identity.
+Current delivery is installable add-on RPMs and optional per-user tweaks, **not a new ISO** or a change to Fedora identity. Historical compose workflows remain manual and are not invoked by add-on builds.
+
+## Fedora 45 Spin XFCE add-ons (current work)
+
+Use the manual **Build Fedora45 XFCE add-ons (no ISO)** workflow. It builds native RPM/SRPM packages for upstream AppMenu + GTK3 exporter/registrar, original RAPort date/calendar and video helpers, source-built xwinwrap, L4ki Blur-Glassy Plasma data and a separately labelled GTK3 palette adaptation. Blur-Glassy is a Plasma theme, not an XFCE application. No private input or repository secret is required by this workflow.
+
+See [installation and limitations](docs/ADDONS-FEDORA45.md) and [component source/status inventory](docs/component-status.json). Packages are unsigned evaluation builds; a green workflow is bounded smoke evidence, **not full DesertOS parity, password-login, video-greeter or physical-GPU certification**. Explicit per-user opt-in is required; the RPMs do not replace a panel, compositor or greeter automatically.
+
+Resource controls: manual dispatch, single concurrent add-ons job, two upstream compiler workers, 45-minute job timeout, three-day artifact retention. GitHub service limits still apply.
 
 ## Execution environment
 
@@ -17,7 +25,7 @@ The container shares the host kernel and is not a fully booted Fedora Spin VM.
 - Source archive identifiers exist only as encrypted repository Actions secrets:
   `RAPORT_SOURCE_FILE_ID` and `RAPORT_PREVIOUS_FILE_ID`.
 - No personal access token, browser profile, network profile, raw backup or upstream
-  theme/font bundle is committed or published as an artifact.
+  unlicensed/private theme/font bundle is committed or published as a plaintext artifact. Public-source, licensed themes such as L4ki Blur-Glassy may be packaged with license and source attribution.
 - Desktop jobs fetch source into a disposable runner, select only visual assets through
   a strict allowlist, and remove the raw archives. Only demo-account screenshots and
   clean-room diagnostic logs are published.
