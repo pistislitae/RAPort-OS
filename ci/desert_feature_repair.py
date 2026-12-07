@@ -438,10 +438,15 @@ class Probe:
             before=len(self.run(['wmctrl','-d']).stdout.splitlines());wins=sorted(self.thunar_window_ids())
             state['before_count']=before
             if before and wins:
-                self.run(['wmctrl','-i','-r',wins[0],'-t',str(before-1)]);self.run(['wmctrl','-s',str(before-1)]);time.sleep(2)
+                state['window_id']=wins[0]
+                move=self.run(['wmctrl','-i','-r',wins[0],'-t',str(before-1)]);time.sleep(1)
+                state['move_exit_code']=move.returncode
+                state['windows_after_move']=self.run(['wmctrl','-lx']).stdout
+                self.run(['wmctrl','-s',str(before-1)]);time.sleep(3)
                 after=len(self.run(['wmctrl','-d']).stdout.splitlines());added=after>before and daemon.poll() is None
                 state['after_last_workspace_occupied']=after
-                self.run(['wmctrl','-i','-r',wins[0],'-t','0']);self.run(['wmctrl','-s','0']);time.sleep(2)
+                self.run(['wmctrl','-i','-r',wins[0],'-t','0']);time.sleep(1)
+                self.run(['wmctrl','-s','0']);time.sleep(3)
                 final=len(self.run(['wmctrl','-d']).stdout.splitlines());trimmed=added and final<after and final>=1
                 state['after_window_moved_back']=final
         except Exception as e:state['error']=type(e).__name__+': '+str(e)

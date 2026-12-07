@@ -22,6 +22,11 @@ RUN GITHUB_ACTIONS=true python3 /opt/desert-compat/build_native_python_probe.py 
     python3 -c 'import json; r=json.load(open("/report/native-python-abi-report.json")); assert r.get("runtime_size_matches_original") and r.get("native_gi_smoke",{}).get("native_gi_import")' && \
     rm -rf /var/tmp/native-python-abi-probe
 
+# Keep incremental image-dependency fixes separate from the verified Python/GI cache.
+RUN dnf -y install libjpeg-turbo-devel freetype-devel lcms2-devel libwebp-devel libtiff-devel openjpeg2-devel && dnf clean all
+COPY ci/build_native_settings_deps.py /opt/desert-compat/build_native_settings_deps.py
+RUN GITHUB_ACTIONS=true python3 /opt/desert-compat/build_native_settings_deps.py
+
 # Public controller/test code is copied last to reuse only the native dependency build.
 COPY scripts /project/scripts
 COPY ci/desert_binary_probe.py /opt/desert-compat/desert_binary_probe.py

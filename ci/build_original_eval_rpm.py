@@ -36,6 +36,10 @@ def native_settings_runtime(payload,hashes,native=NATIVE_PREFIX,report_path=Path
     for p in native.rglob('*'):
         if p.is_symlink() and not p.resolve().is_relative_to(native.resolve()):raise ValueError('External native runtime symlink')
     target=payload/str(NATIVE_PREFIX).lstrip('/');shutil.copytree(native,target,symlinks=True)
+    pruned=[]
+    for name in ['test','idlelib','turtledemo','ensurepip']:
+        directory=target/'lib/python3.14'/name
+        if directory.is_dir():shutil.rmtree(directory);pruned.append(name)
     # Only newly compiled native dependencies may be stripped, never original ISO ELFs.
     needed=set()
     for p in target.rglob('*'):
@@ -72,7 +76,7 @@ def native_settings_runtime(payload,hashes,native=NATIVE_PREFIX,report_path=Path
     (meta/'native-python-file-hashes.json').write_text(json.dumps(native_hashes,indent=2))
     return {'python_dependency_rebuilt_on_fedora':True,'ubuntu_runtime_used':False,'original_settings_elf_sha256':expected,
       'original_settings_elf_relocated_unchanged':'/'+relocated_key,'native_runtime_regular_files':len(native_hashes),
-      'settings_all_actions_accepted':False,'native_runtime_requires':sorted(needed)}
+      'settings_all_actions_accepted':False,'native_runtime_requires':sorted(needed),'native_development_only_directories_omitted':pruned}
 
 
 def main():
