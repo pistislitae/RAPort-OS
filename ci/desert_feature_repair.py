@@ -9,7 +9,7 @@ from desert_binary_probe import PLUGINS
 HELPERS=('desert-settings','desert-software','desert-theme-daemon','desert-corners',
  'desert-dynamic-workspaces','desert-calendar-notifications','desert-context-menu',
  'desert-timezone','desert-keyboard-layout','desert-cursor','desert-event',
- 'desert-templates','desert-picom','xwinwrap','cortile')
+ 'desert-templates','desert-picom','xwinwrap','cortile','skippy-xd')
 MODES=('picom-glx','picom-xrender','xfwm')
 
 def stage():
@@ -41,6 +41,15 @@ def stage():
                     row['needed'].append(soname)
                     if not (overlay/'usr/lib64'/soname).exists():needed.add(soname+'()(64bit)')
             rows.append(row)
+        # Original application resources were previously absent from the theme-only stage.
+        # Copy explicit data roots, not arbitrary system files or Ubuntu runtime libraries.
+        for data_name in ['desert-settings','desert-weather','desert-locale','desert-software']:
+            resource=base/'usr/share'/data_name
+            if resource.is_dir():
+                for src in resource.rglob('*'):
+                    if src.is_file() and not src.is_symlink():
+                        dest=overlay/'usr/share'/data_name/src.relative_to(resource);dest.parent.mkdir(parents=True,exist_ok=True)
+                        shutil.copy2(src,dest);dest.chmod(0o644)
         conf=base/'usr/local/bin/desert.conf'
         if conf.exists():shutil.copy2(conf,overlay/'usr/local/bin/desert.conf')
         for src in (base/'usr/share/applications').glob('desert-*.desktop'):
@@ -121,8 +130,8 @@ class Probe:
         self.result={'mode':self.mode,'target':'Fedora45-XFCE-X11','full_parity':False,'tests':self.test,'screenshots':self.shots,
           'environment':'networkless unprivileged Fedora container/Xvfb, not hardware or login VM','config_adjustments':[],
           'unverified':['physical GPU','real audio/wifi/bluetooth','weather network','video login/PAM/SELinux','all Qt/Electron global menus','production redistribution rights']}
-    def spawn(self,args,name):
-        with (self.out/(name+'.log')).open('w') as f:p=subprocess.Popen(args,stdout=f,stderr=subprocess.STDOUT,start_new_session=True)
+    def spawn(self,args,name,env=None):
+        with (self.out/(name+'.log')).open('w') as f:p=subprocess.Popen(args,stdout=f,stderr=subprocess.STDOUT,start_new_session=True,env=env)
         self.ps.append(p);return p
     def run(self,args,**kw):return subprocess.run(args,capture_output=True,text=True,timeout=kw.pop('timeout',12),**kw)
     def check(self,name,passed,detail=None):
@@ -352,7 +361,8 @@ class Probe:
         self.check('original_global_menu_registrar_reachable',registrar.returncode==0)
         top_names=[name for _,role,name,b in self.widgets() if b and 0<=b[1]<35]
         self.check('original_global_menu_file_item_visible',any(n in ['File','_File'] for n in top_names))
-        settings=self.spawn(['/usr/local/bin/desert-settings'],'original-settings');time.sleep(4)
+        self.global_menu_action()
+        settings=self.spawn(['/usr/local/bin/desert-settings'],'original-settings',env={**os.environ,'DESERT_SETTINGS_DIAGNOSTICS':'1'});time.sleep(5)
         wins=self.run(['xdotool','search','--onlyvisible','--pid',str(settings.pid)]).stdout.splitlines()
         self.result['original_settings_exit_code']=settings.poll()
         self.check('original_settings_window_visible',settings.poll() is None and bool(wins))
@@ -370,9 +380,78 @@ class Probe:
         if native.exists():
             text=self.run(['readelf','-W','--dyn-syms',str(native)]).stdout
             self.result['native_python_runtime_symbol']=[line.strip() for line in text.splitlines() if re.search(r'\b_PyRuntime\b',line)]
+        (self.out/'settings-accessibility.json').write_text(json.dumps([{'role':r,'name':n,'box':b} for _,r,n,b in self.widgets()],indent=2))
         if wins:self.shot('09-original-settings','Original settings helper; no RAPort replacement')
         if settings.poll() is None:os.killpg(settings.pid,signal.SIGTERM)
+        self.desktop_actions()
         self.result['accessible_snapshot']=[{'role':role,'name':name[:120],'box':box} for _,role,name,box in self.widgets()]
+    def thunar_window_ids(self):
+        return {line.split()[0] for line in self.run(['wmctrl','-lx']).stdout.splitlines() if 'thunar' in line.lower()}
+    def global_menu_action(self):
+        passed=False;state={};created=set()
+        try:
+            before=self.thunar_window_ids();state['before_windows']=sorted(before)
+            item=next((x for x in self.widgets() if x[2].replace('_','')=='File' and len(x[3])==4 and 0<=x[3][1]<35 and x[3][0]>=0),None)
+            if item:
+                b=item[3];self.click(b[0]+b[2]/2,b[1]+b[3]/2)
+                menu=self.widgets()
+                (self.out/'global-menu-open-accessibility.json').write_text(json.dumps([{'role':r,'name':n,'box':b} for _,r,n,b in menu],indent=2))
+                action=next((x for x in menu if x[2].replace('_','')=='New Window' and x[1] in ['menu item','menu','button'] and len(x[3])==4 and x[3][0]>=0 and 28<=x[3][1]<1080),None)
+                state['new_window_item_found']=bool(action)
+                if action:
+                    b=action[3];self.click(b[0]+b[2]/2,b[1]+b[3]/2);time.sleep(1)
+                    created=self.thunar_window_ids()-before
+                    passed=bool(created)
+            state['created_windows']=sorted(created)
+        except Exception as e:state['error']=type(e).__name__+': '+str(e)
+        finally:
+            self.key('Escape')
+            for wid in created:self.run(['wmctrl','-i','-c',wid])
+            self.check('original_global_menu_creates_real_thunar_window',passed)
+            self.result['global_menu_action']=state
+    def desktop_actions(self):
+        def launcher_open():
+            widgets=self.widgets()
+            names={n for _,_,n,b in widgets if len(b)==4 and b[0]>=0 and b[1]>=0 and b[2]>0}
+            search=any(r in ['text','entry'] and len(b)==4 and 600<b[0]<1250 and 30<b[1]<200 and b[2]>100 for _,r,_,b in widgets)
+            return 'DESERT Calculator' in names and 'DESERT Calendar' in names and search
+        corner=None;corner_pass=False;corner_state={}
+        try:
+            self.key('Escape');self.run(['xdotool','mousemove','1919','1079']);time.sleep(.7)
+            baseline=launcher_open();self.run(['xdotool','mousemove','960','540'])
+            corner=self.spawn(['/usr/local/bin/desert-corners','--daemon'],'original-hotcorners');time.sleep(1)
+            self.run(['xdotool','mousemove','1919','1079']);time.sleep(2)
+            visible=launcher_open();corner_pass=not baseline and visible and corner.poll() is None
+            corner_state={'popup_without_daemon':baseline,'popup_after_corner_motion':visible,'daemon_alive':corner.poll() is None}
+            (self.out/'hotcorner-accessibility.json').write_text(json.dumps([{'role':r,'name':n,'box':b} for _,r,n,b in self.widgets()],indent=2))
+        except Exception as e:corner_state['error']=type(e).__name__+': '+str(e)
+        finally:
+            if corner and corner.poll() is None:os.killpg(corner.pid,signal.SIGINT)
+            self.run(['xdotool','mousemove','960','540']);self.key('Escape')
+            self.check('original_bottom_right_hotcorner_opens_original_launcher',corner_pass)
+            self.result['hotcorner_action']=corner_state
+        daemon=None;added=False;trimmed=False;state={}
+        original_count=len(self.run(['wmctrl','-d']).stdout.splitlines())
+        try:
+            self.run(['wmctrl','-n','2']);self.run(['wmctrl','-s','0']);time.sleep(.5)
+            daemon=self.spawn(['/usr/local/bin/desert-dynamic-workspaces','--debug','--no-notify'],'original-dynamic-workspaces');time.sleep(1)
+            before=len(self.run(['wmctrl','-d']).stdout.splitlines());wins=sorted(self.thunar_window_ids())
+            state['before_count']=before
+            if before and wins:
+                self.run(['wmctrl','-i','-r',wins[0],'-t',str(before-1)]);self.run(['wmctrl','-s',str(before-1)]);time.sleep(2)
+                after=len(self.run(['wmctrl','-d']).stdout.splitlines());added=after>before and daemon.poll() is None
+                state['after_last_workspace_occupied']=after
+                self.run(['wmctrl','-i','-r',wins[0],'-t','0']);self.run(['wmctrl','-s','0']);time.sleep(2)
+                final=len(self.run(['wmctrl','-d']).stdout.splitlines());trimmed=added and final<after and final>=1
+                state['after_window_moved_back']=final
+        except Exception as e:state['error']=type(e).__name__+': '+str(e)
+        finally:
+            if daemon and daemon.poll() is None:os.killpg(daemon.pid,signal.SIGINT)
+            self.run(['wmctrl','-s','0'])
+            if original_count:self.run(['wmctrl','-n',str(original_count)])
+            self.check('original_dynamic_workspaces_adds_empty_workspace',added)
+            self.check('original_dynamic_workspaces_removes_unused_trailing_workspace',trimmed)
+            self.result['dynamic_workspace_action']=state
     def video_test(self):
         video=Path('/usr/share/desert-port-test/reference-video.mp4')
         if not video.exists():self.check('original_video_wallpaper_playback',False,'No bounded original sample');return

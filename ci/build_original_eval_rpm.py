@@ -56,8 +56,10 @@ def native_settings_runtime(payload,hashes,native=NATIVE_PREFIX,report_path=Path
     assert hashlib.sha256(relocated.read_bytes()).hexdigest()==expected
     hashes[relocated_key]=expected
     original.write_text('#!/bin/sh\n# Compatibility launcher only; original Settings UI is not replaced.\n'
-        'unset PYTHONPATH PYTHONSTARTUP\n'
+        'unset PYTHONSTARTUP\n'
         'export PYTHONHOME=/opt/desert-native-python-abi-probe\n'
+        'export PYTHONPATH="$PYTHONHOME/lib/python3.14/site-packages:$PYTHONHOME/lib64/python3.14/site-packages"\n'
+        'if [ "${DESERT_SETTINGS_DIAGNOSTICS:-0}" = 1 ]; then export PYTHONVERBOSE=1; fi\n'
         'export LD_LIBRARY_PATH="/opt/desert-native-python-abi-probe/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"\n'
         'exec /usr/libexec/desert-original-binaries/desert-settings "$@"\n');original.chmod(0o755)
     meta=payload/'opt/desert-compat';manifest=meta/'helper-manifest.json'

@@ -17,8 +17,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Build native Fedora45 tools and application dependencies
-        run: docker build -t desert-repair-base -f ci/Dockerfile.desert-repair .
+      - uses: docker/setup-buildx-action@v3
+      - name: Build native Fedora45 tools and application dependencies (public native-only cache)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ci/Dockerfile.desert-repair
+          tags: desert-repair-base
+          load: true
+          cache-from: type=gha,scope=desert-native-base-f45
+          cache-to: type=gha,mode=max,scope=desert-native-base-f45
+      # No original ISO/assets, credentials, or runtime evidence enter the build cache.
       - name: Verify original ISO once and statically stage original helpers and plugin data
         env:
           RAPORT_REVIEW_PUBLIC_KEY: ${{ secrets.RAPORT_REVIEW_PUBLIC_KEY }}
@@ -48,7 +57,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/desert-repair-evidence"
           chmod 0777 "$RUNNER_TEMP/desert-repair-evidence"
           for mode in picom-glx picom-xrender xfwm; do
-            timeout 240s docker run --rm --name "desert-repair-$mode" --network none --user 1000:1000 --read-only \
+            timeout 420s docker run --rm --name "desert-repair-$mode" --network none --user 1000:1000 --read-only \
               --cap-drop ALL --security-opt no-new-privileges --pids-limit 1536 --memory 3g --cpus 2 --shm-size 256m \
               --tmpfs /tmp:rw,nosuid,nodev,size=256m \
               --tmpfs /home/compat:rw,nosuid,nodev,uid=1000,gid=1000,size=256m \

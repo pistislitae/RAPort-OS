@@ -12,13 +12,6 @@ RUN dnf -y install python3 python3-pynacl git-core 7zip squashfs-tools binutils 
 RUN dnf -y install xfdashboard && dnf clean all || printf 'xfdashboard not available in native Fedora repository; unresolved\n' > /opt/xfdashboard-unresolved.txt
 ENV LANG=C.UTF-8 XDG_CURRENT_DESKTOP=XFCE
 WORKDIR /project
-COPY scripts /project/scripts
-COPY ci/desert_binary_probe.py /opt/desert-compat/desert_binary_probe.py
-COPY ci/desert_desktop_detail.py /opt/desert-compat/desert_desktop_detail.py
-COPY ci/desert_feature_repair.py /opt/desert-compat/feature_repair.py
-COPY ci/build_original_eval_rpm.py /opt/desert-compat/build_original_eval_rpm.py
-COPY ci/verify_original_rpm.py /opt/desert-compat/verify_original_rpm.py
-
 # Rebuild only the Python/GI dependency on Fedora; NEVER import Ubuntu runtime libraries.
 # Original Settings ELF remains byte-identical behind a per-process compatibility launcher.
 RUN dnf -y install gcc make openssl-devel bzip2-devel libffi-devel zlib-ng-compat-devel \
@@ -28,3 +21,12 @@ COPY ci/build_native_python_probe.py /opt/desert-compat/build_native_python_prob
 RUN GITHUB_ACTIONS=true python3 /opt/desert-compat/build_native_python_probe.py && \
     python3 -c 'import json; r=json.load(open("/report/native-python-abi-report.json")); assert r.get("runtime_size_matches_original") and r.get("native_gi_smoke",{}).get("native_gi_import")' && \
     rm -rf /var/tmp/native-python-abi-probe
+
+# Public controller/test code is copied last to reuse only the native dependency build.
+COPY scripts /project/scripts
+COPY ci/desert_binary_probe.py /opt/desert-compat/desert_binary_probe.py
+COPY ci/desert_desktop_detail.py /opt/desert-compat/desert_desktop_detail.py
+COPY ci/desert_feature_repair.py /opt/desert-compat/feature_repair.py
+COPY ci/build_original_eval_rpm.py /opt/desert-compat/build_original_eval_rpm.py
+COPY ci/verify_original_rpm.py /opt/desert-compat/verify_original_rpm.py
+

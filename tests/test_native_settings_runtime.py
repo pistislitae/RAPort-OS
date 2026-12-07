@@ -20,6 +20,8 @@ class NativeSettingsCompatibility(unittest.TestCase):
             relocated=payload/'usr/libexec/desert-original-binaries/desert-settings';self.assertEqual(relocated.read_bytes(),original)
             launcher=(payload/'usr/local/bin/desert-settings').read_text()
             self.assertIn('export PYTHONHOME=/opt/desert-native-python-abi-probe',launcher)
+            self.assertIn('export PYTHONPATH="$PYTHONHOME/lib/python3.14/site-packages:$PYTHONHOME/lib64/python3.14/site-packages"',launcher)
+            self.assertNotIn('unset PYTHONPATH',launcher)
             self.assertIn('exec /usr/libexec/desert-original-binaries/desert-settings "$@"',launcher)
             self.assertNotIn('Gtk',launcher);self.assertFalse(r['ubuntu_runtime_used']);self.assertFalse(r['settings_all_actions_accepted'])
             self.assertNotIn('usr/local/bin/desert-settings',hashes)

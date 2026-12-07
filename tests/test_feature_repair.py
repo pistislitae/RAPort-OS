@@ -87,3 +87,27 @@ class RealOriginalActions(unittest.TestCase):
         self.assertFalse(repair.calculator_display_is([frame,key,display],'5'))
         self.assertTrue(repair.calculator_display_is([frame,key,(None,'label','5',[835,347,250,54])],'5'))
         self.assertFalse(repair.calculator_display_is([key,(None,'label','5',[835,347,250,54])],'5'))
+
+class ActualGlobalMenuAction(unittest.TestCase):
+    def probe(self,tmp,action=True):
+        p=repair.Probe.__new__(repair.Probe);p.out=Path(tmp);p.result={};p.test={};p.key=lambda _:None;p.click=lambda *args:None
+        p.run=lambda *args,**kwargs:None
+        widgets=[(None,'menu','File',[237,0,40,28])]
+        if action:widgets.append((None,'menu item','New _Window',[230,35,170,28]))
+        p.widgets=lambda:widgets
+        return p
+    def test_requires_actual_new_native_window_not_just_menu_item(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p=self.probe(tmp)
+            with patch.object(p,'thunar_window_ids',side_effect=[{'0x100'},{'0x100','0x200'}]),patch.object(repair.time,'sleep'):p.global_menu_action()
+            self.assertTrue(p.test['original_global_menu_creates_real_thunar_window']['passed'])
+            self.assertEqual(p.result['global_menu_action']['created_windows'],['0x200'])
+        with tempfile.TemporaryDirectory() as tmp:
+            p=self.probe(tmp)
+            with patch.object(p,'thunar_window_ids',side_effect=[{'0x100'},{'0x100'}]),patch.object(repair.time,'sleep'):p.global_menu_action()
+            self.assertFalse(p.test['original_global_menu_creates_real_thunar_window']['passed'])
+    def test_missing_real_menu_action_is_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p=self.probe(tmp,action=False);p.thunar_window_ids=lambda:{'0x100'}
+            with patch.object(repair.time,'sleep'):p.global_menu_action()
+            self.assertFalse(p.test['original_global_menu_creates_real_thunar_window']['passed'])
