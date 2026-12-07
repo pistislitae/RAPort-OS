@@ -1,0 +1,59 @@
+name: Build Fedora45 XFCE add-ons (no ISO)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fedora45-xfce-addons
+  cancel-in-progress: false
+defaults:
+  run:
+    shell: bash
+jobs:
+  addons:
+    runs-on: ubuntu-24.04
+    container:
+      image: fedora:45
+    timeout-minutes: 45
+    steps:
+      - name: Install native build and bounded display-test tools in Fedora45
+        run: >-
+          dnf -y install git-core python3 rpm-build gcc make meson ninja-build vala
+          gettext pkgconf-pkg-config gtk3-devel xfce4-panel-devel xfconf-devel python3-cairosvg
+          libwnck3-devel libX11-devel libXext-devel libXrender-devel redhat-rpm-config
+          xfce4-panel xfce4-session xfwm4 xfce4-settings dbus-daemon dbus-x11
+          xorg-x11-server-Xvfb xdotool xorg-x11-utils python3-gobject python3-pillow
+          mpv gstreamer1 gstreamer1-tools gstreamer1-plugins-base gstreamer1-plugins-good
+          util-linux findutils
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check clean source only (no private inputs or credentials)
+        run: |
+          python3 scripts/check_repository.py
+          python3 -m compileall -q scripts ci src tests
+          python3 -m unittest discover -s tests -v
+      - name: Build pinned upstream and original sources into RPM and SRPM
+        run: python3 ci/build-addons.py
+      - name: Install runtime RPMs and verify owned files
+        run: |
+          dnf -y install artifacts/fedora45-addons/*.x86_64.rpm artifacts/fedora45-addons/*.noarch.rpm
+          rpm -V blur-glassy-plasma-theme blur-glassy-xfce-adaptation raport-xfce-appmenu raport-xwinwrap raport-xfce-addons
+          rpm -qa | sort > artifacts/fedora45-addons/installed-packages.txt
+      - name: Bounded XFCE plugin and software-video smoke tests (not login/GPU)
+        run: bash ci/test-addons.sh
+      - name: Publish compact runtime evidence even when test fails
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedora45-xfce-addons-evidence
+          path: artifacts/addons-evidence/
+          retention-days: 3
+          if-no-files-found: ignore
+      - name: Publish native installable RPMs, source RPMs and honest status
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedora45-xfce-addons-rpm
+          path: artifacts/fedora45-addons/
+          retention-days: 3
+          if-no-files-found: error
