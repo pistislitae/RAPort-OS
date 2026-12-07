@@ -66,7 +66,8 @@ def main():
         raise SystemExit(proc.wait())
     cfg = home / '.config/raport-addons'
     auto = home / '.config/autostart/raport-video.desktop'
-    menu = home / '.config/xfce4/xinitrc.d/90-raport-appmenu.sh'
+    menu = home / '.config/xfce4/xinitrc'
+    menu_text = '#!/bin/sh\n# RAPort owned globalmenu wrapper v1\nexport GTK_MODULES="${GTK_MODULES:+$GTK_MODULES:}appmenu-gtk-module"\nexport UBUNTU_MENUPROXY=1\nexec /etc/xdg/xfce4/xinitrc "$@"\n'
     for path in [cfg, auto, menu]:
         for parent in [path, *path.parents]:
             if parent == home.parent:
@@ -89,10 +90,14 @@ def main():
         menu.parent.mkdir(parents=True, exist_ok=True)
         if menu.exists():
             raise SystemExit('Owned session fragment exists; disable first')
-        menu.write_text('#!/bin/sh\n# Optional RAPort GTK3 exporter; applies next XFCE login only.\nexport GTK_MODULES="${GTK_MODULES:+$GTK_MODULES:}appmenu-gtk-module"\nexport UBUNTU_MENUPROXY=1\n')
+        if not Path('/etc/xdg/xfce4/xinitrc').is_file():
+            raise SystemExit('Standard Fedora XFCE startup script missing; refusing override')
+        menu.write_text(menu_text)
         menu.chmod(0o755)
         print('Add AppMenu Plugin to the panel, then log out and log in. GTK4/Electron support is not universal.')
     elif a.mode == 'disable-globalmenu-session':
+        if menu.exists() and menu.read_text() != menu_text:
+            raise SystemExit('Startup file is not the unmodified RAPort wrapper; refusing deletion')
         menu.unlink(missing_ok=True)
     else:
         print(json.dumps({'target': 'Fedora45-XFCE-X11', 'commands': {x: bool(shutil.which(x)) for x in ['mpv', 'raport-xwinwrap', 'xfce4-panel']}, 'video_login_implemented': False, 'complete_desertos_parity': False}))
