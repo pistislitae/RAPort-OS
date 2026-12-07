@@ -16,6 +16,10 @@ class PrivatePackageSafety(unittest.TestCase):
         for key,values in rpm.ALIASES.items():
             self.assertTrue(key.endswith('.desktop'))
             self.assertTrue(all(v.endswith('.desktop') and '/' not in v and ';' not in v for v in values))
+    def test_original_overview_data_is_packaged_but_system_files_are_not(self):
+        self.assertTrue(rpm.selected('usr/share/xfdashboard/themes/original/xfdashboard.css'))
+        self.assertFalse(rpm.selected('usr/share/unknown/arbitrary.conf'))
+
     def test_privileged_original_helpers_not_enabled_by_default(self):
         for name in ['desert-disk-manager','desert-user-admin','desert-cleaner','desert-deb-installer','desert-builder','desert-installer']:
             self.assertNotIn(name,repair.HELPERS)

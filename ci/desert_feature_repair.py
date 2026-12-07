@@ -20,11 +20,14 @@ def stage():
     unpacked=Path('work/unpacked-analysis');unpacked.mkdir(exist_ok=True)
     for base in sorted(root.glob('filesystem-*')):
         for name in HELPERS:
-            src=base/'usr/local/bin'/name
-            if not src.is_file() or src.is_symlink():continue
+            candidates=[base/d/name for d in ['usr/local/bin','usr/bin','usr/libexec']]
+            candidates=[p for p in candidates if p.is_file() and not p.is_symlink()]
+            if not candidates:continue
+            if len({sha(p) for p in candidates})!=1:raise RuntimeError('Conflicting original helper locations: '+name)
+            src=candidates[0]
             dest=overlay/'usr/local/bin'/name;dest.parent.mkdir(parents=True,exist_ok=True)
             shutil.copy2(src,dest);dest.chmod(0o755)
-            row={'name':name,'sha256':sha(src),'packed':False,'needed':[]}
+            row={'name':name,'source_path':str(src.relative_to(base)),'sha256':sha(src),'packed':False,'needed':[]}
             analysis=src
             if src.read_bytes().startswith(b'\x7fELF'):
                 if b'This file is packed with the UPX' in src.read_bytes():
@@ -381,10 +384,46 @@ class Probe:
             text=self.run(['readelf','-W','--dyn-syms',str(native)]).stdout
             self.result['native_python_runtime_symbol']=[line.strip() for line in text.splitlines() if re.search(r'\b_PyRuntime\b',line)]
         (self.out/'settings-accessibility.json').write_text(json.dumps([{'role':r,'name':n,'box':b} for _,r,n,b in self.widgets()],indent=2))
-        if wins:self.shot('09-original-settings','Original settings helper; no RAPort replacement')
+        if wins:
+            self.shot('09-original-settings','Original settings helper; no RAPort replacement')
+            self.settings_actions()
         if settings.poll() is None:os.killpg(settings.pid,signal.SIGTERM)
         self.desktop_actions()
         self.result['accessible_snapshot']=[{'role':role,'name':name[:120],'box':box} for _,role,name,box in self.widgets()]
+    def settings_actions(self):
+        pages={'Home':'Device Information','Wallpapers':'Desktop Wallpapers','Video Wallpapers':'Video Wallpapers',
+               'Themes':'Theme Selection','Display':'Resolution:','Fonts':'Font Settings','Sound':'Sound Settings',
+               'Hot Corners':'Additional Settings','Panel':'Panel Settings','Tweaks':'System Tweaks'}
+        self.result['settings_pages']={}
+        for page,expected in pages.items():
+            clicked=self.click_named(page);widgets=self.widgets()
+            labels={n for _,role,n,b in widgets if role=='label' and len(b)==4 and b[0]>=0 and b[1]>=0 and b[2]>0 and b[3]>0}
+            passed=clicked and expected in labels
+            key='original_settings_page_'+page.lower().replace(' ','_')
+            self.check(key,passed);self.result['settings_pages'][page]={'clicked':clicked,'expected_label':expected,'label_visible':expected in labels}
+            (self.out/('settings-page-'+page.lower().replace(' ','-')+'.json')).write_text(json.dumps([{'role':r,'name':n,'box':b} for _,r,n,b in widgets],indent=2))
+        self.click_named('Panel')
+        property='/panels/panel-1/size'
+        def read_size():
+            r=self.run(['xfconf-query','-c','xfce4-panel','-p',property]);return r.stdout.strip()
+        before=read_size();changed=False;restored=False;state={'before':before}
+        try:
+            spins=[x for x in self.widgets() if x[1]=='spin button' and len(x[3])==4 and x[3][0]>800 and x[3][1]>250 and x[3][2]>0]
+            spins.sort(key=lambda x:(x[3][1],x[3][0]));state['visible_spin_buttons']=len(spins)
+            if before.isdigit() and spins:
+                target=str(int(before)+1);b=spins[0][3];self.click(b[0]+b[2]/2,b[1]+b[3]/2)
+                self.key('ctrl+a');self.run(['xdotool','type','--clearmodifiers',target]);self.key('Return');time.sleep(2)
+                after=read_size();state['requested']=target;state['after']=after;changed=after==target and after!=before
+                self.key('ctrl+a');self.run(['xdotool','type','--clearmodifiers',before]);self.key('Return');time.sleep(2)
+                state['after_ui_restore']=read_size();restored=state['after_ui_restore']==before
+            self.shot('10-original-settings-panel','Original Settings Panel page after real UI height-change/restore attempt')
+        except Exception as e:state['error']=type(e).__name__+': '+str(e)
+        finally:
+            if read_size()!=before and before.isdigit():
+                self.run(['xfconf-query','-c','xfce4-panel','-p',property,'-s',before]);state['cleanup_used_direct_restore']=True
+            self.result['settings_panel_action']=state
+            self.check('original_settings_panel_height_changes_real_xfconf',changed)
+            self.check('original_settings_panel_height_restores_through_ui',changed and restored)
     def thunar_window_ids(self):
         return {line.split()[0] for line in self.run(['wmctrl','-lx']).stdout.splitlines() if 'thunar' in line.lower()}
     def global_menu_action(self):
@@ -430,11 +469,17 @@ class Probe:
             self.run(['xdotool','mousemove','960','540']);self.key('Escape')
             self.check('original_bottom_right_hotcorner_opens_original_launcher',corner_pass)
             self.result['hotcorner_action']=corner_state
-        daemon=None;added=False;trimmed=False;state={}
+        daemon=None;added=False;trimmed=False;state={};extra_windows=set()
         original_count=len(self.run(['wmctrl','-d']).stdout.splitlines())
         try:
             self.run(['wmctrl','-n','2']);self.run(['wmctrl','-s','0']);time.sleep(.5)
-            daemon=self.spawn(['/usr/local/bin/desert-dynamic-workspaces','--debug','--no-notify'],'original-dynamic-workspaces');time.sleep(1)
+            trace_bin=Path.home()/'.workspace-command-trace';trace_bin.mkdir(exist_ok=True)
+            trace=self.out/'workspace-command-trace.jsonl'
+            wrapper=trace_bin/'wmctrl'
+            wrapper.write_text('#!/usr/bin/python3\nimport json,os,sys\nwith open('+repr(str(trace))+',"a") as f:f.write(json.dumps(sys.argv[1:])+"\\n")\nos.execv("/usr/bin/wmctrl",["wmctrl",*sys.argv[1:]])\n')
+            wrapper.chmod(0o755)
+            self.result['config_adjustments'].append('Workspace diagnostic PATH wrapper only logs arguments then execs unchanged native wmctrl; original daemon ELF unchanged')
+            daemon=self.spawn(['/usr/local/bin/desert-dynamic-workspaces','--debug','--no-notify'],'original-dynamic-workspaces',env={**os.environ,'PATH':str(trace_bin)+':'+os.environ['PATH']});time.sleep(1)
             before=len(self.run(['wmctrl','-d']).stdout.splitlines());wins=sorted(self.thunar_window_ids())
             state['before_count']=before
             if before and wins:
@@ -445,12 +490,23 @@ class Probe:
                 self.run(['wmctrl','-s',str(before-1)]);time.sleep(3)
                 after=len(self.run(['wmctrl','-d']).stdout.splitlines());added=after>before and daemon.poll() is None
                 state['after_last_workspace_occupied']=after
+                state['desktops_after_switch']=self.run(['wmctrl','-d']).stdout
+                if not added:
+                    existing=self.thunar_window_ids()
+                    self.run(['thunar','--new-window',str(Path.home())]);time.sleep(3)
+                    extra_windows=self.thunar_window_ids()-existing
+                    after=len(self.run(['wmctrl','-d']).stdout.splitlines())
+                    state['new_window_trigger']={'created_windows':sorted(extra_windows),'workspace_count':after}
+                    added=bool(extra_windows) and after>before and daemon.poll() is None
+                for wid in extra_windows:self.run(['wmctrl','-i','-c',wid])
+                time.sleep(1)
                 self.run(['wmctrl','-i','-r',wins[0],'-t','0']);time.sleep(1)
                 self.run(['wmctrl','-s','0']);time.sleep(3)
                 final=len(self.run(['wmctrl','-d']).stdout.splitlines());trimmed=added and final<after and final>=1
                 state['after_window_moved_back']=final
         except Exception as e:state['error']=type(e).__name__+': '+str(e)
         finally:
+            for wid in extra_windows:self.run(['wmctrl','-i','-c',wid])
             if daemon and daemon.poll() is None:os.killpg(daemon.pid,signal.SIGINT)
             self.run(['wmctrl','-s','0'])
             if original_count:self.run(['wmctrl','-n',str(original_count)])
@@ -475,7 +531,13 @@ class Probe:
                     row=json.loads(stream.readline())
                     if row.get('request_id')==1:return row.get('data')
         try:
-            first=position();time.sleep(1.3);second=position()
+            first=None
+            for _ in range(20):
+                first=position()
+                if isinstance(first,(int,float)):break
+                time.sleep(.2)
+            time.sleep(1.3);second=position()
+            self.result['video_playback_positions']={'first':first,'second':second}
             self.check('original_video_wallpaper_playback',isinstance(first,(int,float)) and isinstance(second,(int,float)) and first!=second and player.poll() is None)
         except Exception as e:self.check('original_video_wallpaper_playback',False,type(e).__name__)
         if player.poll() is None:os.killpg(player.pid,signal.SIGTERM)

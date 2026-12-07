@@ -29,6 +29,17 @@ class NativeSettingsCompatibility(unittest.TestCase):
             self.assertIn('libc.so.6()(64bit)',r['native_runtime_requires'])
             for call in run.call_args_list:
                 if call.args[0][0]=='strip':self.assertIn('/opt/desert-native-python-abi-probe/',call.args[0][-1])
+    def test_prunes_only_native_development_files_not_original_payload(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            payload,native,report,hashes,original=self.fixture(tmp)
+            for name in ['test','idlelib','turtledemo','ensurepip','json']:
+                d=native/'lib/python3.14'/name;d.mkdir(parents=True);(d/'__init__.py').write_text('# native fixture')
+            class R:stdout=''
+            with patch.object(rpm.subprocess,'run',return_value=R()):r=rpm.native_settings_runtime(payload,hashes,native,report)
+            target=payload/str(rpm.NATIVE_PREFIX).lstrip('/')/'lib/python3.14'
+            self.assertEqual(set(r['native_development_only_directories_omitted']),{'test','idlelib','turtledemo','ensurepip'})
+            self.assertTrue((target/'json/__init__.py').exists())
+            self.assertEqual((payload/'usr/libexec/desert-original-binaries/desert-settings').read_bytes(),original)
     def test_rejects_unverified_runtime_without_touching_original(self):
         with tempfile.TemporaryDirectory() as tmp:
             payload,native,report,hashes,original=self.fixture(tmp);report.write_text('{}')

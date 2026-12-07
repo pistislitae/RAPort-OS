@@ -19,6 +19,11 @@ class FullDesktopSelection(unittest.TestCase):
                   'etc/skel/.config/picom/picom.conf','usr/share/doc/web-greeter/copyright',
                   'usr/share/plymouth/themes/desert/logo.png','home/desert/sources/plugin.c']:
             with self.subTest(path=p):self.assertTrue(m.selected(p))
+    def test_original_skippy_helper_is_not_omitted_because_it_lives_in_usr_bin(self):
+        self.assertTrue(m.selected('usr/bin/skippy-xd'))
+        self.assertTrue(m.selected('home/desert/.config/skippy-xd/skippy-xd.rc'))
+        self.assertFalse(m.selected('usr/bin/unrelated'))
+
     def test_no_browser_credentials_network_or_path_escape(self):
         for p in ['home/desert/.mozilla/key4.db','home/desert/.ssh/id_ed25519',
                   'home/desert/.cache/source.py','home/desert/.config/chromium/Default/Preferences',

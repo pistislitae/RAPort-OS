@@ -18,7 +18,7 @@ import xml.etree.ElementTree as E
 from desert_binary_probe import stage as stage_plugins, PLUGINS
 
 WIDTH, HEIGHT = 1920, 1080
-ASSET_ROOTS=('usr/share/themes/','usr/share/icons/','usr/share/fonts/')
+ASSET_ROOTS=('usr/share/themes/','usr/share/icons/','usr/share/fonts/','usr/share/xfdashboard/')
 
 
 def sha(p):
@@ -64,6 +64,18 @@ def stage():
             if source.is_dir():
                 for f in source.glob('*'):
                     if f.is_file() and f.suffix in {'.css','.ini'}:copy(f,profile/'.config/gtk-3.0'/f.name)
+        # Preserve original overview/tiling/corner configuration, not just panel/GTK themes.
+        for home_root in ['etc/skel','home/desert']:
+            config=base/home_root/'.config'
+            if config.is_dir():
+                dirs=[config/n for n in ['xfdashboard','cortile','skippy-xd','desert-hotcorners','desert-wallpapers','desert-settings','desert-dynamic-workspaces']]
+                for directory in dirs:
+                    if directory.is_dir() and not directory.is_symlink():
+                        for f in directory.rglob('*'):
+                            if f.is_file() and not f.is_symlink():copy(f,profile/'.config'/f.relative_to(config))
+        for sub in ['etc/xdg/skippy-xd.rc','etc/xdg/skippy-xd/skippy-xd.rc']:
+            f=base/sub
+            if f.is_file():copy(f,profile/'.config/skippy-xd/skippy-xd.rc')
         # Original panel decoration/taskbar modules, in addition to the six custom plugins.
         for module,ident in [('wckbuttons','wckbuttons'),('docklike','docklike')]:
             binary=base/'usr/lib/x86_64-linux-gnu/xfce4/panel/plugins'/('lib'+module+'.so')

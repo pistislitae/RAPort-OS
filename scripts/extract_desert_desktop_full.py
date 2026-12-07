@@ -36,7 +36,7 @@ PREFIXES = (
 HOME_PREFIXES = ('.themes/', '.icons/', '.fonts/', '.local/share/themes/',
                  '.local/share/icons/', '.local/share/fonts/', '.local/share/xfce4/',
                  '.config/xfce4/', '.config/picom/', '.config/autostart/',
-                 '.config/cortile/', '.config/xfdashboard/', '.config/gtk-3.0/')
+                 '.config/cortile/', '.config/xfdashboard/', '.config/skippy-xd/', '.config/gtk-3.0/')
 
 
 def selected(name):
@@ -53,6 +53,7 @@ def selected(name):
     if re.fullmatch(r'usr/lib/x86_64-linux-gnu/libpython3\.(?:13|14|15)\.so\.\d+\.\d+',name):return True
     if re.fullmatch(r'usr/include/python3\.(?:13|14|15)/(?:patchlevel|pyconfig)\.h',name):return True
     if re.fullmatch(r'usr/lib/python3\.(?:13|14|15)/(?:_sysconfigdata[^/]*\.py|config-[^/]+/Makefile)',name):return True
+    if name in {'usr/bin/skippy-xd','usr/local/bin/skippy-xd'}:return True
     if name.startswith(PREFIXES): return True
     if name.startswith(('usr/lib/','usr/libexec/')) and (p.name.startswith('libappmenu') or p.name=='appmenu-registrar'): return True
     if name.startswith(('usr/bin/','usr/libexec/')) and p.name.startswith(('desert','video-wallpapers','xwinwrap','picom','cortile','widget')): return True

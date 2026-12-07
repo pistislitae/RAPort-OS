@@ -6,11 +6,12 @@ import argparse,hashlib,json,os,shutil,stat,subprocess,time,uuid
 from pathlib import Path
 
 SOURCE=Path('/opt/desert-compat/profile')
+PROFILE_PREFIXES=tuple('.config/'+name+'/' for name in ['xfce4','gtk-3.0','xfdashboard','cortile','skippy-xd','desert-hotcorners','desert-wallpapers','desert-settings','desert-dynamic-workspaces'])
 
 def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def safe_destination(home,relative):
     rel=Path(relative)
-    if rel.is_absolute() or '..' in rel.parts or not any(str(rel).startswith(p) for p in ['.config/xfce4/','.config/gtk-3.0/']):raise ValueError('Unapproved profile path')
+    if rel.is_absolute() or '..' in rel.parts or not any(str(rel).startswith(p) for p in PROFILE_PREFIXES):raise ValueError('Unapproved profile path')
     p=home/rel
     for item in [p,*p.parents]:
         if item==home:break
