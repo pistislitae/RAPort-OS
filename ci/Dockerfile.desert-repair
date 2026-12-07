@@ -33,6 +33,8 @@ RUN dnf -y install cmake strace which && dnf clean all
 COPY ci/build_native_jpeg8.py /opt/desert-compat/build_native_jpeg8.py
 RUN GITHUB_ACTIONS=true python3 /opt/desert-compat/build_native_jpeg8.py
 
+RUN dnf -y install mesa-libEGL gstreamer1-plugins-good && dnf clean all
+
 # Public controller/test code is copied last to reuse only the native dependency build.
 COPY scripts /project/scripts
 COPY ci/desert_binary_probe.py /opt/desert-compat/desert_binary_probe.py

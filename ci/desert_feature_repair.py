@@ -380,7 +380,7 @@ class Probe:
         top_names=[name for _,role,name,b in self.widgets() if b and 0<=b[1]<35]
         self.check('original_global_menu_file_item_visible',any(n in ['File','_File'] for n in top_names))
         self.global_menu_action()
-        settings=self.spawn(['/usr/local/bin/desert-settings'],'original-settings',env={**os.environ,'DESERT_SETTINGS_DIAGNOSTICS':'1'});time.sleep(5)
+        settings=self.spawn(['/usr/local/bin/desert-settings'],'original-settings',env={**os.environ,'DESERT_SETTINGS_DIAGNOSTICS':'1','GST_DEBUG':'3','GST_DEBUG_FILE':str(self.out/'settings-gstreamer.log'),'GST_GL_WINDOW':'x11','GST_GL_PLATFORM':'glx','GST_GL_API':'opengl'});time.sleep(5)
         wins=self.run(['xdotool','search','--onlyvisible','--pid',str(settings.pid)]).stdout.splitlines()
         self.result['original_settings_exit_code']=settings.poll()
         self.check('original_settings_window_visible',settings.poll() is None and bool(wins))
@@ -408,7 +408,7 @@ class Probe:
         self.desktop_actions()
         self.result['accessible_snapshot']=[{'role':role,'name':name[:120],'box':box} for _,role,name,box in self.widgets()]
     def settings_actions(self,process):
-        pages={'Home':'Device Information','Wallpapers':'Desktop Wallpapers','Video Wallpapers':'Video Wallpapers',
+        pages={'Home':'Device Information','Wallpapers':'Desktop Wallpapers',
                'Themes':'Theme Selection','Display':'Resolution:','Fonts':'Font Settings','Sound':'Sound Settings',
                'Hot Corners':'Additional Settings','Panel':'Panel Settings','Tweaks':'System Tweaks'}
         self.result['settings_pages']={}
@@ -443,6 +443,12 @@ class Probe:
             self.result['settings_panel_action']=state
             self.check('original_settings_panel_height_changes_real_xfconf',changed)
             self.check('original_settings_panel_height_restores_through_ui',changed and restored)
+        video_clicked=self.activate_named('Video Wallpapers');time.sleep(1)
+        video_widgets=self.widgets()
+        visible=any(role=='label' and n=='Video Wallpapers' and len(b)==4 and b[0]>=800 and b[2]>0 for _,role,n,b in video_widgets)
+        self.result['settings_pages']['Video Wallpapers']={'clicked':video_clicked,'expected_label':'Video Wallpapers','label_visible':visible,'process_exit_code':process.poll()}
+        self.check('original_settings_page_video_wallpapers',video_clicked and visible and process.poll() is None)
+        (self.out/'settings-page-video-wallpapers.json').write_text(json.dumps([{'role':r,'name':n,'box':b} for _,r,n,b in video_widgets],indent=2))
     def thunar_window_ids(self):
         return {line.split()[0] for line in self.run(['wmctrl','-lx']).stdout.splitlines() if 'thunar' in line.lower()}
     def global_menu_action(self,keep_created=False,record=True):
@@ -488,13 +494,21 @@ class Probe:
             corner_state={'popup_without_daemon':baseline,'popup_after_corner_motion':visible,'daemon_alive':corner.poll() is None}
             (self.out/'hotcorner-accessibility.json').write_text(json.dumps([{'role':r,'name':n,'box':b} for _,r,n,b in self.widgets()],indent=2))
             self.key('Escape');self.run(['xdotool','mousemove','960','540']);time.sleep(.5)
+            menu_baseline=self.run(['xdotool','search','--onlyvisible','--class','desert-menu|Desert-menu']).stdout.splitlines()
             self.run(['xdotool','mousemove','0','0']);time.sleep(2)
             corner_state['cursor_at_top_left']=self.run(['xdotool','getmouselocation','--shell']).stdout
             corner_state['xrandr']=self.run(['xrandr','--query']).stdout
             overview=self.run(['xdotool','search','--onlyvisible','--class','skippy|Skippy']).stdout.splitlines()
-            corner_state['top_left_overview_window_ids']=overview
-            self.check('original_top_left_hotcorner_shows_original_overview',bool(overview) and corner.poll() is None)
-            if overview:self.shot('11-original-overview','Original skippy-xd overview activated by original top-left hotcorner')
+            menu_windows=self.run(['xdotool','search','--onlyvisible','--class','desert-menu|Desert-menu']).stdout.splitlines()
+            corner_state['top_left_menu_baseline_visible']=menu_baseline
+            corner_state['top_left_menu_after_corner_visible']=menu_windows
+            self.check('original_top_left_hotcorner_opens_original_system_menu',not menu_baseline and bool(menu_windows) and corner.poll() is None)
+            self.key('Escape');self.run(['xdotool','mousemove','960','540']);time.sleep(.5)
+            self.run(['xdotool','mousemove','1919','0']);time.sleep(2)
+            overview=self.run(['xdotool','search','--onlyvisible','--class','skippy|Skippy']).stdout.splitlines()
+            corner_state['top_right_overview_window_ids']=overview
+            self.check('original_top_right_hotcorner_shows_original_overview',bool(overview) and corner.poll() is None)
+            if overview:self.shot('11-original-overview','Original skippy-xd overview activated by original top-right hotcorner')
             self.key('Escape')
         except Exception as e:corner_state['error']=type(e).__name__+': '+str(e)
         finally:
@@ -502,25 +516,30 @@ class Probe:
             self.run(['xdotool','mousemove','960','540']);self.key('Escape')
             self.check('original_bottom_right_hotcorner_opens_original_launcher',corner_pass)
             self.result['hotcorner_action']=corner_state
-        daemon=None;added=False;trimmed=False;state={};extra_windows=set()
+        daemon=None;added=False;trimmed=False;state={};extra_windows=set();fixture_windows=set()
         original_count=len(self.run(['wmctrl','-d']).stdout.splitlines())
         try:
             self.run(['wmctrl','-n','2']);self.run(['wmctrl','-s','0']);time.sleep(.5)
-            trace_bin=Path.home()/'.workspace-command-trace';trace_bin.mkdir(exist_ok=True)
-            trace=self.out/'workspace-command-trace.jsonl'
-            wrapper=trace_bin/'wmctrl'
-            wrapper.write_text('#!/usr/bin/python3\nimport json,os,sys\nwith open('+repr(str(trace))+',"a") as f:f.write(json.dumps(sys.argv[1:])+"\\n")\nos.execv("/usr/bin/wmctrl",["wmctrl",*sys.argv[1:]])\n')
-            wrapper.chmod(0o755)
-            self.result['config_adjustments'].append('Workspace diagnostic PATH wrapper only logs arguments then execs unchanged native wmctrl; original daemon ELF unchanged')
-            daemon_env={**os.environ,'PATH':str(trace_bin)+':'+os.environ['PATH']}
+            daemon_env=dict(os.environ)
             args=['/usr/local/bin/desert-dynamic-workspaces','--debug','--no-notify']
             daemon=self.spawn(['strace','-f','-e','trace=process','-s','256','-o',str(self.out/'workspace-exec.trace'),*args],'original-dynamic-workspaces',env=daemon_env);time.sleep(1)
             if daemon.poll() is not None:
                 state['strace_unavailable_exit_code']=daemon.poll();daemon=self.spawn(args,'original-dynamic-workspaces-untraced',env=daemon_env);time.sleep(1)
             state['wmctrl_resolution_in_daemon_env']=self.run(['which','wmctrl'],env=daemon_env).stdout
-            before=len(self.run(['wmctrl','-d']).stdout.splitlines());wins=sorted(self.thunar_window_ids())
+            wins=sorted(self.thunar_window_ids())
+            if len(wins)<2:
+                if wins:self.run(['wmctrl','-i','-a',wins[0]])
+                time.sleep(.7);fixture_windows=self.global_menu_action(keep_created=True,record=False);time.sleep(1)
+                wins=sorted(self.thunar_window_ids())
+            for wid in wins:self.run(['wmctrl','-i','-r',wid,'-t','0'])
+            time.sleep(1)
+            state['fixture_windows']=wins
+            state['fixture_actual_desktops']=self.run(['wmctrl','-lx']).stdout
+            state['workspace_zero_anchor_window']=wins[0] if wins else None
+            before=len(self.run(['wmctrl','-d']).stdout.splitlines())
             state['before_count']=before
-            if before and wins:
+            if before and len(wins)>=2:
+                wins=[wins[-1]] # Leave a real normal window on workspace0; authentic daemon compacts empty middle workspaces.
                 state['window_id']=wins[0]
                 move=self.run(['wmctrl','-i','-r',wins[0],'-t',str(before-1)]);time.sleep(1)
                 state['move_exit_code']=move.returncode
@@ -544,7 +563,7 @@ class Probe:
                 state['after_window_moved_back']=final
         except Exception as e:state['error']=type(e).__name__+': '+str(e)
         finally:
-            for wid in extra_windows:self.run(['wmctrl','-i','-c',wid])
+            for wid in extra_windows|fixture_windows:self.run(['wmctrl','-i','-c',wid])
             if daemon and daemon.poll() is None:os.killpg(daemon.pid,signal.SIGINT)
             self.run(['wmctrl','-s','0'])
             if original_count:self.run(['wmctrl','-n',str(original_count)])

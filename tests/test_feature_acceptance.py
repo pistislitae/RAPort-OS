@@ -11,7 +11,7 @@ class FailClosedOriginalAcceptance(unittest.TestCase):
         literal={n.args[0].value for n in ast.walk(tree) if isinstance(n,ast.Call) and isinstance(n.func,ast.Attribute) and n.func.attr=='check' and n.args and isinstance(n.args[0],ast.Constant)}
         self.assertTrue(literal<=REQUIRED_CHECKS)
     def test_completed_full_contract_can_pass(self):
-        r=assess(self.complete());self.assertTrue(r['all_scoped_checks_passed']);self.assertEqual(r['required_check_count'],44)
+        r=assess(self.complete());self.assertTrue(r['all_scoped_checks_passed']);self.assertEqual(r['required_check_count'],45)
     def test_crashed_run_with_all_recorded_checks_true_is_never_green(self):
         r=self.complete();r['status']='failed';r['all_scoped_checks_passed']=True
         self.assertFalse(assess(r)['all_scoped_checks_passed'])
