@@ -154,6 +154,7 @@ class Probe:
         while todo and len(items)<2500 and time.monotonic()<deadline:
             obj=todo.pop()
             try:
+                if obj is not desktop:obj.clear_cache()
                 role=obj.get_role_name();name=obj.get_name() or ''
                 try:
                     rect=obj.get_component_iface().get_extents(Atspi.CoordType.SCREEN);box=[rect.x,rect.y,rect.width,rect.height]
@@ -172,6 +173,17 @@ class Probe:
                 self.result.setdefault('named_clicks',[]).append({'name':name,'found':True,'role':role,'box':box})
                 self.click(box[0]+box[2]/2,box[1]+box[3]/2);return True
         self.result.setdefault('named_clicks',[]).append({'name':name,'found':False})
+        return False
+    def activate_named(self,name):
+        for obj,role,n,box in self.widgets():
+            if n==name and role in ['button','push button'] and len(box)==4 and box[0]>=0 and box[2]>0:
+                try:
+                    activated=obj.get_action_iface().do_action(0)
+                    self.result.setdefault('accessible_actions',[]).append({'name':name,'activated':bool(activated)})
+                    time.sleep(1.5)
+                    if activated:return True
+                except Exception:pass
+                self.click(box[0]+box[2]/2,box[1]+box[3]/2);return True
         return False
     def shot(self,name,description,box=None):
         from gi.repository import Gdk
@@ -391,23 +403,23 @@ class Probe:
         (self.out/'settings-accessibility.json').write_text(json.dumps([{'role':r,'name':n,'box':b} for _,r,n,b in self.widgets()],indent=2))
         if wins:
             self.shot('09-original-settings','Original settings helper; no RAPort replacement')
-            self.settings_actions()
+            self.settings_actions(settings)
         if settings.poll() is None:os.killpg(settings.pid,signal.SIGTERM)
         self.desktop_actions()
         self.result['accessible_snapshot']=[{'role':role,'name':name[:120],'box':box} for _,role,name,box in self.widgets()]
-    def settings_actions(self):
+    def settings_actions(self,process):
         pages={'Home':'Device Information','Wallpapers':'Desktop Wallpapers','Video Wallpapers':'Video Wallpapers',
                'Themes':'Theme Selection','Display':'Resolution:','Fonts':'Font Settings','Sound':'Sound Settings',
                'Hot Corners':'Additional Settings','Panel':'Panel Settings','Tweaks':'System Tweaks'}
         self.result['settings_pages']={}
         for page,expected in pages.items():
-            clicked=self.click_named(page);widgets=self.widgets()
+            clicked=self.activate_named(page);widgets=self.widgets()
             labels={n for _,role,n,b in widgets if role=='label' and len(b)==4 and b[0]>=0 and b[1]>=0 and b[2]>0 and b[3]>0}
             passed=clicked and expected in labels
             key='original_settings_page_'+page.lower().replace(' ','_')
-            self.check(key,passed);self.result['settings_pages'][page]={'clicked':clicked,'expected_label':expected,'label_visible':expected in labels}
+            self.check(key,passed);self.result['settings_pages'][page]={'clicked':clicked,'expected_label':expected,'label_visible':expected in labels,'process_exit_code':process.poll()}
             (self.out/('settings-page-'+page.lower().replace(' ','-')+'.json')).write_text(json.dumps([{'role':r,'name':n,'box':b} for _,r,n,b in widgets],indent=2))
-        self.click_named('Panel')
+        self.activate_named('Panel')
         property='/panels/panel-1/size'
         def read_size():
             r=self.run(['xfconf-query','-c','xfce4-panel','-p',property]);return r.stdout.strip()
@@ -416,22 +428,24 @@ class Probe:
             spins=[x for x in self.widgets() if x[1]=='spin button' and len(x[3])==4 and x[3][0]>800 and x[3][1]>250 and x[3][2]>0]
             spins.sort(key=lambda x:(x[3][1],x[3][0]));state['visible_spin_buttons']=len(spins)
             if before.isdigit() and spins:
-                target=str(int(before)+1);b=spins[0][3];self.click(b[0]+b[2]/2,b[1]+b[3]/2)
-                self.key('ctrl+a');self.run(['xdotool','type','--clearmodifiers',target]);self.key('Return');time.sleep(2)
+                target=str(int(before)+1);obj=spins[0][0];value=obj.get_value_iface()
+                state['ui_value_interface_accepted']=bool(value.set_current_value(float(target)));time.sleep(2)
                 after=read_size();state['requested']=target;state['after']=after;changed=after==target and after!=before
-                self.key('ctrl+a');self.run(['xdotool','type','--clearmodifiers',before]);self.key('Return');time.sleep(2)
+                state['ui_restore_interface_accepted']=bool(value.set_current_value(float(before)));time.sleep(2)
                 state['after_ui_restore']=read_size();restored=state['after_ui_restore']==before
-            self.shot('10-original-settings-panel','Original Settings Panel page after real UI height-change/restore attempt')
+            if process.poll() is None and self.test.get('original_settings_page_panel',{}).get('passed'):
+                self.shot('10-original-settings-panel','Original Settings Panel page after real UI height-change/restore attempt')
         except Exception as e:state['error']=type(e).__name__+': '+str(e)
         finally:
             if read_size()!=before and before.isdigit():
                 self.run(['xfconf-query','-c','xfce4-panel','-p',property,'-s',before]);state['cleanup_used_direct_restore']=True
+            state['process_exit_code_after_actions']=process.poll()
             self.result['settings_panel_action']=state
             self.check('original_settings_panel_height_changes_real_xfconf',changed)
             self.check('original_settings_panel_height_restores_through_ui',changed and restored)
     def thunar_window_ids(self):
         return {line.split()[0] for line in self.run(['wmctrl','-lx']).stdout.splitlines() if 'thunar' in line.lower()}
-    def global_menu_action(self):
+    def global_menu_action(self,keep_created=False,record=True):
         passed=False;state={};created=set()
         try:
             before=self.thunar_window_ids();state['before_windows']=sorted(before)
@@ -450,9 +464,12 @@ class Probe:
         except Exception as e:state['error']=type(e).__name__+': '+str(e)
         finally:
             self.key('Escape')
-            for wid in created:self.run(['wmctrl','-i','-c',wid])
-            self.check('original_global_menu_creates_real_thunar_window',passed)
-            self.result['global_menu_action']=state
+            if not keep_created:
+                for wid in created:self.run(['wmctrl','-i','-c',wid])
+            if record:
+                self.check('original_global_menu_creates_real_thunar_window',passed)
+                self.result['global_menu_action']=state
+        return created
     def desktop_actions(self):
         def launcher_open():
             widgets=self.widgets()
@@ -465,11 +482,15 @@ class Probe:
             baseline=launcher_open();self.run(['xdotool','mousemove','960','540'])
             corner=self.spawn(['/usr/local/bin/desert-corners','--daemon'],'original-hotcorners');time.sleep(1)
             self.run(['xdotool','mousemove','1919','1079']);time.sleep(2)
+            corner_config=Path.home()/'.config/desert-hotcorners/desert-hotcornersrc'
+            if corner_config.exists():(self.out/'original-hotcorner-config.ini').write_bytes(corner_config.read_bytes())
             visible=launcher_open();corner_pass=not baseline and visible and corner.poll() is None
             corner_state={'popup_without_daemon':baseline,'popup_after_corner_motion':visible,'daemon_alive':corner.poll() is None}
             (self.out/'hotcorner-accessibility.json').write_text(json.dumps([{'role':r,'name':n,'box':b} for _,r,n,b in self.widgets()],indent=2))
             self.key('Escape');self.run(['xdotool','mousemove','960','540']);time.sleep(.5)
             self.run(['xdotool','mousemove','0','0']);time.sleep(2)
+            corner_state['cursor_at_top_left']=self.run(['xdotool','getmouselocation','--shell']).stdout
+            corner_state['xrandr']=self.run(['xrandr','--query']).stdout
             overview=self.run(['xdotool','search','--onlyvisible','--class','skippy|Skippy']).stdout.splitlines()
             corner_state['top_left_overview_window_ids']=overview
             self.check('original_top_left_hotcorner_shows_original_overview',bool(overview) and corner.poll() is None)
@@ -491,7 +512,12 @@ class Probe:
             wrapper.write_text('#!/usr/bin/python3\nimport json,os,sys\nwith open('+repr(str(trace))+',"a") as f:f.write(json.dumps(sys.argv[1:])+"\\n")\nos.execv("/usr/bin/wmctrl",["wmctrl",*sys.argv[1:]])\n')
             wrapper.chmod(0o755)
             self.result['config_adjustments'].append('Workspace diagnostic PATH wrapper only logs arguments then execs unchanged native wmctrl; original daemon ELF unchanged')
-            daemon=self.spawn(['/usr/local/bin/desert-dynamic-workspaces','--debug','--no-notify'],'original-dynamic-workspaces',env={**os.environ,'PATH':str(trace_bin)+':'+os.environ['PATH']});time.sleep(1)
+            daemon_env={**os.environ,'PATH':str(trace_bin)+':'+os.environ['PATH']}
+            args=['/usr/local/bin/desert-dynamic-workspaces','--debug','--no-notify']
+            daemon=self.spawn(['strace','-f','-e','trace=process','-s','256','-o',str(self.out/'workspace-exec.trace'),*args],'original-dynamic-workspaces',env=daemon_env);time.sleep(1)
+            if daemon.poll() is not None:
+                state['strace_unavailable_exit_code']=daemon.poll();daemon=self.spawn(args,'original-dynamic-workspaces-untraced',env=daemon_env);time.sleep(1)
+            state['wmctrl_resolution_in_daemon_env']=self.run(['which','wmctrl'],env=daemon_env).stdout
             before=len(self.run(['wmctrl','-d']).stdout.splitlines());wins=sorted(self.thunar_window_ids())
             state['before_count']=before
             if before and wins:
@@ -505,8 +531,8 @@ class Probe:
                 state['desktops_after_switch']=self.run(['wmctrl','-d']).stdout
                 if not added:
                     existing=self.thunar_window_ids()
-                    self.run(['thunar','--new-window',str(Path.home())]);time.sleep(3)
-                    extra_windows=self.thunar_window_ids()-existing
+                    self.run(['wmctrl','-i','-a',wins[0]]);time.sleep(1)
+                    extra_windows=self.global_menu_action(keep_created=True,record=False);time.sleep(2)
                     after=len(self.run(['wmctrl','-d']).stdout.splitlines())
                     state['new_window_trigger']={'created_windows':sorted(extra_windows),'workspace_count':after}
                     added=bool(extra_windows) and after>before and daemon.poll() is None

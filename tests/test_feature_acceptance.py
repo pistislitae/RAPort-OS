@@ -5,6 +5,11 @@ from feature_acceptance import assess,REQUIRED_CHECKS
 
 class FailClosedOriginalAcceptance(unittest.TestCase):
     def complete(self):return {'status':'scoped-functional-tests-recorded','tests':{key:{'passed':True} for key in REQUIRED_CHECKS}}
+    def test_every_literal_runtime_check_is_in_contract(self):
+        import ast
+        tree=ast.parse((Path(__file__).resolve().parents[1]/'ci/desert_feature_repair.py').read_text())
+        literal={n.args[0].value for n in ast.walk(tree) if isinstance(n,ast.Call) and isinstance(n.func,ast.Attribute) and n.func.attr=='check' and n.args and isinstance(n.args[0],ast.Constant)}
+        self.assertTrue(literal<=REQUIRED_CHECKS)
     def test_completed_full_contract_can_pass(self):
         r=assess(self.complete());self.assertTrue(r['all_scoped_checks_passed']);self.assertEqual(r['required_check_count'],44)
     def test_crashed_run_with_all_recorded_checks_true_is_never_green(self):
