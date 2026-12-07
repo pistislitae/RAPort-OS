@@ -45,7 +45,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/desert-probe-evidence"
           chmod 0777 "$RUNNER_TEMP/desert-probe-evidence"
           timeout 180s docker run --rm --name raport-original-desktop --network none --user 1000:1000 --read-only \
-            --cap-drop ALL --security-opt no-new-privileges --pids-limit 256 --memory 2g --cpus 2 --shm-size 256m \
+            --cap-drop ALL --security-opt no-new-privileges --pids-limit 1024 --memory 2g --cpus 2 --shm-size 256m \
             --tmpfs /tmp:rw,nosuid,nodev,size=256m \
             --tmpfs /home/compat:rw,nosuid,nodev,uid=1000,gid=1000,size=128m \
             -e HOME=/home/compat -e XDG_RUNTIME_DIR=/home/compat/.runtime \

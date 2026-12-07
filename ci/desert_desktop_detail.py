@@ -145,6 +145,9 @@ def stage():
 
 def runtime():
     if os.getuid()==0 or Path('/var/run/docker.sock').exists():raise RuntimeError('Forbidden runtime privileges')
+    # --cpus limits time but not CPU discovery; bound native image-loader/llvmpipe thread pools.
+    if hasattr(os,'sched_getaffinity'):os.sched_setaffinity(0,sorted(os.sched_getaffinity(0))[:2])
+    os.environ.update(RAYON_NUM_THREADS='2',ASYNC_GLOBAL_EXECUTOR_THREADS='2',TOKIO_WORKER_THREADS='2',LP_NUM_THREADS='2',OMP_NUM_THREADS='2')
     out=Path('/evidence/desktop');out.mkdir(exist_ok=True)
     result={'target':'Fedora45-Spin-XFCE-X11','environment':'integrated original desktop in Fedora container/Xvfb, not boot/login VM',
             'resolution':[WIDTH,HEIGHT],'full_desertos_parity':False,'video_login_verified':False,
