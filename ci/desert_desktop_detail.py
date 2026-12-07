@@ -210,7 +210,8 @@ def runtime():
                 if ids.get(v.get('value')) in result['missing_panel_plugins']:group.remove(v)
         # Reveal all original panels for detailed captures, with the deviation explicitly recorded.
         for p in channel.findall('.//property[@name="autohide-behavior"]'):p.set('value','0')
-        result['config_adjustments']=['Original panel auto-hide temporarily disabled to show all panels in documentation']
+        for p in channel.findall('./property[@name="panels"]/property[@name="panel-1"]/property[@name="position"]'):p.set('value','p=6;x=960;y=14')
+        result['config_adjustments']=['Original panel auto-hide temporarily disabled to show all panels in documentation','Top panel centered at 960,14 for Xvfb monitor geometry']
         tree.write(panel_file,encoding='UTF-8',xml_declaration=True)
         spawn(['xfsettingsd','--no-daemon'],'xfsettingsd.log')
         spawn(['xfwm4','--compositor=off'],'xfwm.log');time.sleep(2)
@@ -223,20 +224,39 @@ def runtime():
             # Keep a usable capture, but do NOT equate XFWM compositing to original blur/animations.
             subprocess.run(['xfconf-query','-c','xfwm4','-p','/general/use_compositing','-n','-t','bool','-s','true'],check=False)
             result['config_adjustments'].append('Original compositor unavailable; XFWM composition fallback only, not blur parity')
+        run(['dbus-update-activation-environment','DISPLAY','XDG_CURRENT_DESKTOP','XDG_SESSION_TYPE'],stdout=subprocess.DEVNULL)
         desktop=spawn(['xfdesktop'],'xfdesktop.log');panel=spawn(['xfce4-panel','--disable-wm-check'],'panel.log')
         time.sleep(8)
         # Resolve all actual Xvfb monitor/workspace wallpaper properties rather than assume connector names.
         props=subprocess.run(['xfconf-query','-c','xfce4-desktop','-l'],capture_output=True,text=True).stdout.splitlines()
         existing=[p for p in props if p.endswith('/last-image')]
+        monitors=query(['xrandr','--query'])
+        (out/'xrandr.txt').write_text(monitors)
+        for name in re.findall(r'^([A-Za-z0-9_-]+) connected',monitors,re.M):
+            for workspace in range(4):
+                path=f'/backdrop/screen0/monitor{name}/workspace{workspace}/last-image'
+                if path not in existing:existing.append(path)
         if not existing:
             existing=['/backdrop/screen0/monitor0/workspace0/last-image']
         for p in existing:
             args=['xfconf-query','-c','xfce4-desktop','-p',p,'-s',str(wall)]
             if p not in props:args+=['-n','-t','string']
             run(args)
+            style=p.rsplit('/',1)[0]+'/image-style'
+            args=['xfconf-query','-c','xfce4-desktop','-p',style,'-s','3']
+            if style not in props:args+=['-n','-t','int']
+            run(args)
         subprocess.run(['xfdesktop','--reload'],check=False);time.sleep(3)
         run(['xdotool','mousemove','960','540'])
-        screen('01-desktop-original.png','Original DESERT-Dark theme, icons, fonts, wallpaper and four-panel layout on Fedora')
+        try:
+            screen('01-desktop-original.png','Original DESERT-Dark theme, icons, fonts, wallpaper and four-panel layout on Fedora')
+        except RuntimeError:
+            if 'picom' not in locals() or picom.poll() is not None:raise
+            os.killpg(picom.pid,signal.SIGTERM);time.sleep(1)
+            result['original_picom_running']=False
+            result['config_adjustments'].append('Original GLX compositor framebuffer was black in Xvfb; disabled for diagnostic capture, no blur parity')
+            subprocess.run(['xfdesktop','--reload'],check=False);time.sleep(2)
+            screen('01-desktop-original.png','Actual original desktop with compositor disabled after Xvfb black-frame check')
         result['original_plugins_mapped']=mapped()
         assert all(result['original_plugins_mapped'].values()),'Not all original plugins are loaded together'
         assert desktop.poll() is None and panel.poll() is None
@@ -303,6 +323,11 @@ def runtime():
     except Exception as exc:
         result['status']='failed';(out/'capture-error.txt').write_text(type(exc).__name__+': '+str(exc))
     finally:
+        if os.environ.get('DISPLAY'):
+            for name,args in [('window-tree.txt',['xwininfo','-root','-tree']),('windows.txt',['wmctrl','-lG']),('desktop-effective.txt',['xfconf-query','-c','xfce4-desktop','-lv'])]:
+                try:
+                    q=subprocess.run(args,capture_output=True,text=True,timeout=6);(out/name).write_text(q.stdout+q.stderr)
+                except Exception:pass
         for p in reversed(procs):
             if p.poll() is None:
                 try:os.killpg(p.pid,signal.SIGTERM)
