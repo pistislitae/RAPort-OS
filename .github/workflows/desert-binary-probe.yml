@@ -49,9 +49,9 @@ jobs:
               --cap-drop ALL --security-opt no-new-privileges --pids-limit 128 --memory 768m --cpus 2 \
               --tmpfs /tmp:rw,nosuid,nodev,size=128m \
               --tmpfs /home/compat:rw,nosuid,nodev,uid=1000,gid=1000,size=64m \
-              -e HOME=/home/compat -e XDG_RUNTIME_DIR=/tmp -e DESERT_PLUGIN="$plugin" \
+              -e HOME=/home/compat -e XDG_RUNTIME_DIR=/home/compat/.runtime -e DESERT_PLUGIN="$plugin" \
               --mount "type=bind,src=$RUNNER_TEMP/desert-probe-evidence,dst=/evidence" \
-              raport-original-plugin-test dbus-run-session -- python3 /opt/desert-compat/probe.py runtime \
+              raport-original-plugin-test sh -c 'mkdir -m 0700 -p "$XDG_RUNTIME_DIR"; exec dbus-run-session -- python3 /opt/desert-compat/probe.py runtime' \
               > "$RUNNER_TEMP/desert-probe-evidence/container-$plugin.log" 2>&1 || \
               printf 'Probe container did not finish normally; inspect encrypted evidence.\n' > "$RUNNER_TEMP/desert-probe-evidence/container-$plugin.failed"
             docker rm -f "raport-original-$plugin" >/dev/null 2>&1 || true

@@ -5,6 +5,7 @@ RUN dnf -y install python3 python3-pynacl git-core 7zip squashfs-tools binutils 
     xorg-x11-server-Xvfb xdpyinfo python3-gobject \
     && dnf clean all \
     && useradd -u 1000 -m compat
+ENV LANG=C.UTF-8 XDG_CURRENT_DESKTOP=XFCE
 WORKDIR /project
 COPY scripts /project/scripts
 COPY ci/desert_binary_probe.py /opt/desert-compat/probe.py
