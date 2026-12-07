@@ -48,6 +48,9 @@ License: {license_id}
 URL: https://github.com/pistislitae/RAPort-OS
 Source0: %{{name}}-%{{version}}.tar.gz
 {('BuildArch: noarch' if noarch else '')}
+BuildRequires: gcc, make, meson, ninja-build, vala, gettext, pkgconf-pkg-config
+BuildRequires: gtk3-devel, xfce4-panel-devel, xfconf-devel, libwnck3-devel
+BuildRequires: libX11-devel, libXext-devel, libXrender-devel, redhat-rpm-config
 {requires}
 %description
 {summary}. Evaluation build for Fedora 45. Not original DesertOS software,
@@ -116,7 +119,7 @@ find %{buildroot} -type f \\( -name '*.a' -o -name '*.la' \\) -delete''',
     text = (xwin / 'xwinwrap.c').read_text()
     (xwin / 'LICENSE').write_text(text[:text.index('*/') + 2] + '\n')
     package('raport-xwinwrap', '0.9', 'HPND-sell-variant', 'Source-built X11 window embedder for optional video desktop', xwin,
-            build='make CFLAGS="%{optflags} -Wno-implicit-function-declaration" LDFLAGS="%{build_ldflags}"',
+            build='make CFLAGS="%{optflags}" LDFLAGS="%{build_ldflags}"',
             install='mkdir -p %{buildroot}/usr/bin\ninstall -m 0755 xwinwrap %{buildroot}/usr/bin/raport-xwinwrap')
     local = R / 'work/raport-xfce-addons'; local.mkdir(exist_ok=True)
     for src, dest in [('src/raport-datetime.c','raport-datetime.c'), ('scripts/desktop_addons.py','desktop_addons.py'), ('LICENSE','LICENSE'), ('docs/ADDONS-FEDORA45.md','README.md')]:

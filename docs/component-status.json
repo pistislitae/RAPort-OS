@@ -1,0 +1,183 @@
+{
+  "target": "Fedora45 Spin XFCE/X11",
+  "delivery": "installable RPMs; no new ISO",
+  "source": "sanitized component basenames only; no private archive paths",
+  "complete_parity": false,
+  "components": [
+    {
+      "component": "libdesertapp.so",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": ""
+    },
+    {
+      "component": "libdesertcontrolcenter.so",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": ""
+    },
+    {
+      "component": "libdesertdatetime.so",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": "Original raport-datetime clock/calendar under development; not Desert Time"
+    },
+    {
+      "component": "libdesertglobalmenu.so",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": "Source-built upstream Vala Panel AppMenu; not the custom fork"
+    },
+    {
+      "component": "libdesertmenu.so",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": ""
+    },
+    {
+      "component": "libdesertweather.so",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": "Official Fedora xfce4-weather-plugin; not custom fork"
+    },
+    {
+      "component": "cortile",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": ""
+    },
+    {
+      "component": "desert-calculator",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": ""
+    },
+    {
+      "component": "desert-calendar",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": ""
+    },
+    {
+      "component": "desert-calendar-notifications",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": ""
+    },
+    {
+      "component": "desert-cleaner",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": ""
+    },
+    {
+      "component": "desert-cloud-master",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": ""
+    },
+    {
+      "component": "desert-context-menu",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": ""
+    },
+    {
+      "component": "desert-corners",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": ""
+    },
+    {
+      "component": "desert-cursor",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": ""
+    },
+    {
+      "component": "desert-deb-installer",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": ""
+    },
+    {
+      "component": "desert-disk-manager",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": ""
+    },
+    {
+      "component": "desert-dynamic-workspaces",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": ""
+    },
+    {
+      "component": "desert-exec-bridge",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": ""
+    },
+    {
+      "component": "desert-image-writer",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": ""
+    },
+    {
+      "component": "desert-mirror-optimizer",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": ""
+    },
+    {
+      "component": "desert-pen",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": ""
+    },
+    {
+      "component": "desert-session-comand",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": ""
+    },
+    {
+      "component": "desert-settings",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": ""
+    },
+    {
+      "component": "desert-software",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": ""
+    },
+    {
+      "component": "desert-theme-daemon",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": ""
+    },
+    {
+      "component": "desert-theme-update",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": ""
+    },
+    {
+      "component": "desert-timezone",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": ""
+    },
+    {
+      "component": "desert-touch",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": ""
+    },
+    {
+      "component": "desert-user-admin",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": ""
+    },
+    {
+      "component": "desert-welcome",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": ""
+    },
+    {
+      "component": "picom",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": "Fedora native picom; compositor parity not proven"
+    },
+    {
+      "component": "video-wallpapers",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": "Pinned source-built xwinwrap and original optional mpv helper"
+    },
+    {
+      "component": "widget",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": ""
+    },
+    {
+      "component": "xwinwrap",
+      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
+      "labelled_alternative": "Pinned source-built xwinwrap and original optional mpv helper"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT
  * Original RAPort implementation, not Desert Time source or an ABI shim.
  */
-#include <libxfce4panel/xfce-panel-plugin.h>
+#include <libxfce4panel/libxfce4panel.h>
 #include <gtk/gtk.h>
 
 typedef struct { GtkWidget *button, *label, *popup; guint timer; } Clock;
@@ -35,7 +35,12 @@ static void popup(GtkButton *button, gpointer data) {
 static void cleanup(XfcePanelPlugin *plugin, gpointer data) {
     (void)plugin; Clock *c = data;
     g_source_remove(c->timer);
-    if (c->popup) gtk_widget_destroy(c->popup);
+    if (c->popup) {
+        GtkWidget *widget = c->popup;
+        g_object_remove_weak_pointer(G_OBJECT(widget), (gpointer *)&c->popup);
+        c->popup = NULL;
+        gtk_widget_destroy(widget);
+    }
     g_free(c);
 }
 static void construct(XfcePanelPlugin *plugin) {
