@@ -61,9 +61,10 @@ not full behavioral parity. Source and attribution are included in the SRPM.
 {build}
 %install
 {install}
-%files
+# Own installed files only, never Fedora's /usr/bin or /usr/lib* directories.
+find %{{buildroot}} \\( -type f -o -type l \\) -printf '\"/%P\"\\n' > %{{name}}.files
+%files -f %{{name}}.files
 %license LICENSE
-/usr/*
 '''
     path = TOP / 'SPECS' / (name + '.spec'); path.write_text(spec)
     run('rpmbuild', '--define', '_topdir ' + str(TOP), '--define', '_build_id_links none', '-ba', str(path))
