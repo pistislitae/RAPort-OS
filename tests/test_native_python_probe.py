@@ -12,6 +12,7 @@ class NativePythonProbe(unittest.TestCase):
         self.assertTrue(probe.URL.endswith('/Python-3.14.4.tar.xz'))
         self.assertTrue(str(probe.PREFIX).startswith('/opt/desert-'))
     def test_native_tls_compatibility_disables_removed_legacy_methods(self):
+        self.assertIn('-DOPENSSL_NO_SSL3 ',probe.NATIVE_CPPFLAGS)
         self.assertIn('-DOPENSSL_NO_SSL3_METHOD',probe.NATIVE_CPPFLAGS)
         self.assertIn('-DOPENSSL_NO_TLS1_METHOD',probe.NATIVE_CPPFLAGS)
         self.assertIn('-DOPENSSL_NO_TLS1_1_METHOD',probe.NATIVE_CPPFLAGS)
