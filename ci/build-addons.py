@@ -78,8 +78,16 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     # Source-only upstream, GPLv3 attribution retained; Plasma runtime is NOT pulled into XFCE.
     blur = source('blur-glassy')
+    # Corresponding source contains precisely the shipped themes, not unrelated
+    # Plasma6 decoration bundles or large unused repo images.
+    blur_sources = R / 'work/blur-glassy-corresponding-source'
+    blur_sources.mkdir(exist_ok=True)
+    for name in ['Blur-Glassy', 'Blur-Glassy-Plasma-V-2']:
+        shutil.copytree(blur/name, blur_sources/name)
+    for name in ['LICENSE', 'README.md']:
+        shutil.copy2(blur/name, blur_sources/name)
     package('blur-glassy-plasma-theme', '20251208', 'GPL-3.0-only',
-            'L4ki Blur-Glassy original Plasma theme data (not an XFCE plugin)', blur,
+            'L4ki Blur-Glassy original Plasma theme data (not an XFCE plugin)', blur_sources,
             install='''mkdir -p %{buildroot}/usr/share/plasma/desktoptheme
 cp -a Blur-Glassy Blur-Glassy-Plasma-V-2 %{buildroot}/usr/share/plasma/desktoptheme/''', noarch=True)
     # Explicitly labelled adaptation, derives palette from actual pinned upstream data.
@@ -142,7 +150,7 @@ p=Path.home()/'.config/raport-addons/video.json'
 a=json.loads(p.read_text())
 os.execv('/usr/bin/raport-addons', ['raport-addons','video',a['file']])
 ''')
-    package('raport-xfce-addons', '0.3.0', 'MIT', 'Original XFCE clock-calendar and optional video/global-menu setup helpers', local,
+    package('raport-xfce-addons', '0.3.1', 'MIT', 'Original XFCE clock-calendar and optional video/global-menu setup helpers', local,
             build='gcc %{optflags} -Wall -Wextra -shared -fPIC raport-datetime.c -o libraportdatetime.so $(pkg-config --cflags --libs libxfce4panel-2.0 gtk+-3.0) %{build_ldflags}',
             install='''mkdir -p %{buildroot}/usr/lib64/xfce4/panel/plugins %{buildroot}/usr/share/xfce4/panel/plugins %{buildroot}/usr/share/raport-addons %{buildroot}/usr/bin %{buildroot}/usr/share/doc/raport-xfce-addons
 install -m 0755 libraportdatetime.so %{buildroot}/usr/lib64/xfce4/panel/plugins/

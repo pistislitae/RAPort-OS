@@ -150,7 +150,16 @@ b=Gtk.Box(orientation=Gtk.Orientation.VERTICAL);m=Gtk.MenuBar();f=Gtk.MenuItem(l
     run('xdotool','mousemove','125','16','click','1');time.sleep(.4)
     screenshot('01a-globalmenu-open.png');run('xdotool','key','Escape')
     run('xdotool','mousemove','1200','16','click','1');time.sleep(.4)
+    calendar=subprocess.check_output(['xdotool','search','--onlyvisible','--name','^RAPort Calendar$'],text=True).strip()
+    assert calendar, 'Calendar popup not visible'
+    result['calendar_popup_visible']=True
     screenshot('01b-calendar-open.png');run('xdotool','key','Escape')
+    time.sleep(.3)
+    run('xdotool','mousemove','1200','16','click','1');time.sleep(.3)
+    reopened=subprocess.check_output(['xdotool','search','--onlyvisible','--name','^RAPort Calendar$'],text=True).strip()
+    assert reopened, 'Calendar failed to reopen after Escape'
+    result['calendar_reopens_after_escape']=True
+    run('xdotool','key','Escape')
     os.killpg(demo.pid,signal.SIGTERM)
     # The generated synthetic clip is not copyrighted user media.
     clip=OUT/'synthetic.webm'
