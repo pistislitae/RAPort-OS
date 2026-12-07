@@ -44,6 +44,8 @@ def main():
         elif src.is_file():
             dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(src,dest)
             hashes[rel]=hashlib.sha256(src.read_bytes()).hexdigest()
+    tool=payload/'usr/bin/desert-original-profile';tool.parent.mkdir(parents=True,exist_ok=True)
+    shutil.copy2('/project/scripts/original_profile.py',tool);tool.chmod(0o755)
     apps=Path('/usr/share/applications');alias_status={}
     for name,candidates in ALIASES.items():
         if (apps/name).exists():alias_status[name]='native existing';continue

@@ -47,3 +47,29 @@ class PrivatePackageSafety(unittest.TestCase):
             finally:os.chdir(old)
 
 if __name__=='__main__':unittest.main()
+
+class AccessibilityFreshness(unittest.TestCase):
+    def test_widget_scan_drains_events_and_invalidates_desktop_cache(self):
+        import types
+        calls=[]
+        class Root:
+            def clear_cache(self):calls.append('clear')
+            def get_role_name(self):return 'desktop frame'
+            def get_name(self):return 'test desktop'
+            def get_component_iface(self):raise RuntimeError('no geometry')
+            def get_child_count(self):return 0
+        root=Root()
+        class Context:
+            def pending(self):return 'event' not in calls
+            def iteration(self,block):self.assert_not_blocking=not block;calls.append('event')
+        context=Context()
+        atspi=types.SimpleNamespace(get_desktop=lambda _:root)
+        glib=types.SimpleNamespace(MainContext=types.SimpleNamespace(default=lambda:context))
+        repo=types.ModuleType('gi.repository');repo.Atspi=atspi;repo.GLib=glib
+        with patch.dict(sys.modules,{'gi':types.ModuleType('gi'),'gi.repository':repo}):
+            widgets=repair.Probe.__new__(repair.Probe).widgets()
+        self.assertEqual(calls,['event','clear'])
+        self.assertEqual(widgets[0][2],'test desktop')
+    def test_native_runtime_never_accepts_original_python_libraries(self):
+        for name in ['usr/lib64/libpython3.14.so.1.0','usr/lib/x86_64-linux-gnu/libpython3.14.so.1.0','usr/lib/python3.14/os.py']:
+            self.assertFalse(rpm.selected(name))

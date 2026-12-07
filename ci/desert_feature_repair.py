@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Original-component repair experiments. No mapped/UI-only test implies full parity."""
-import configparser,ctypes,ctypes.util,hashlib,json,os,re,shutil,signal,socket,subprocess,sys,time
+import ast,configparser,ctypes,ctypes.util,hashlib,json,os,re,shutil,signal,socket,subprocess,sys,time
 from pathlib import Path
 import xml.etree.ElementTree as ET
 from desert_desktop_detail import stage as stage_desktop,sha
@@ -33,6 +33,8 @@ def stage():
                     result=subprocess.run(['upx','-d','-o',str(target),str(src)],capture_output=True,text=True,timeout=30)
                     row['static_unpack_ok']=result.returncode==0
                     if result.returncode==0:analysis=target
+                symbols=subprocess.run(['readelf','-W','--dyn-syms',str(analysis)],capture_output=True,text=True,timeout=20).stdout
+                row['python_runtime_symbols']=[line.strip() for line in symbols.splitlines() if re.search(r'\b_PyRuntime\b',line)]
                 text=subprocess.run(['readelf','-d',str(analysis)],capture_output=True,text=True,timeout=20).stdout
                 for soname in re.findall(r'\(NEEDED\).*?\[(.*?)\]',text):
                     if not re.fullmatch(r'[A-Za-z0-9_.+-]+\.so(?:\.[0-9]+)*',soname):raise ValueError('Unsafe SONAME')
@@ -66,6 +68,27 @@ def stage():
         src=min(videos,key=lambda p:(p.stat().st_size,str(p)))
         dest=overlay/'usr/share/desert-port-test/reference-video.mp4';dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(src,dest);dest.chmod(0o644)
         (meta/'video-reference.json').write_text(json.dumps({'source':str(src.relative_to(root)),'sha256':sha(src),'bytes':src.stat().st_size,'original_asset':True},indent=2))
+    abi=[]
+    for base in sorted(root.glob('filesystem-*')):
+        info={}
+        for header in base.glob('usr/include/python3.*/patchlevel.h'):
+            text=header.read_text(errors='replace');m=re.search(r'^#define\s+PY_VERSION\s+"([^"]+)"',text,re.M)
+            if m:info['original_python_version']=m[1]
+        for config in base.glob('usr/lib/python3.*/_sysconfigdata*.py'):
+            try:
+                tree=ast.parse(config.read_text())
+                node=next(n for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='build_time_vars' for t in n.targets))
+                values=ast.literal_eval(node.value)
+                info['original_python_config']={k:values[k] for k in ['CONFIG_ARGS','VERSION','LDVERSION','Py_DEBUG','Py_GIL_DISABLED','WITH_PYMALLOC','WITH_MIMALLOC'] if k in values}
+            except Exception as e:info['config_parse_error']=type(e).__name__
+        for lib in base.glob('usr/lib/x86_64-linux-gnu/libpython*.so.*'):
+            text=subprocess.run(['readelf','-W','--dyn-syms',str(lib)],capture_output=True,text=True,timeout=20).stdout
+            info['original_runtime_symbol_rows']=[line.strip() for line in text.splitlines() if re.search(r'\b_PyRuntime\b',line)]
+            versions=subprocess.run(['strings',str(lib)],capture_output=True,text=True,timeout=20).stdout
+            info['original_runtime_version_strings']=re.findall(r'^3\.(?:13|14|15)\.\d+[^\n]{0,120}',versions,re.M)[:10]
+            info['source_library_used_only_for_static_analysis']=True
+        if info:abi.append(info)
+    (meta/'python-abi-reference.json').write_text(json.dumps(abi,indent=2))
     (meta/'helper-manifest.json').write_text(json.dumps(rows,indent=2))
     (meta/'runtime-provides.txt').write_text('\n'.join(sorted(needed))+'\n')
 
@@ -97,8 +120,15 @@ class Probe:
         self.test[name]={'passed':bool(passed)}
         if detail is not None:self.test[name]['detail']=detail
     def widgets(self):
-        from gi.repository import Atspi
-        todo=[Atspi.get_desktop(0)];items=[];deadline=time.monotonic()+8
+        from gi.repository import Atspi,GLib
+        # Process registry events between synchronous tests: newly started apps must not
+        # disappear behind libatspi's cached desktop-child list. Never fake widget names.
+        context=GLib.MainContext.default()
+        for _ in range(150):
+            if not context.pending():break
+            context.iteration(False)
+        desktop=Atspi.get_desktop(0);desktop.clear_cache()
+        todo=[desktop];items=[];deadline=time.monotonic()+8
         while todo and len(items)<2500 and time.monotonic()<deadline:
             obj=todo.pop()
             try:
@@ -114,10 +144,12 @@ class Probe:
     def click(self,x,y):
         self.run(['xdotool','mousemove',str(int(x)),str(int(y)),'click','1']);time.sleep(1.5)
     def key(self,text):self.run(['xdotool','key',text]);time.sleep(.4)
-    def click_named(self,name,roles=('push button','toggle button','menu item')):
+    def click_named(self,name,roles=('push button','toggle button','menu item','label')):
         for obj,role,n,box in self.widgets():
             if n==name and role in roles and len(box)==4 and box[2]>0 and box[3]>0 and box[0]>=0:
+                self.result.setdefault('named_clicks',[]).append({'name':name,'found':True,'role':role,'box':box})
                 self.click(box[0]+box[2]/2,box[1]+box[3]/2);return True
+        self.result.setdefault('named_clicks',[]).append({'name':name,'found':False})
         return False
     def shot(self,name,description,box=None):
         from gi.repository import Gdk
@@ -165,8 +197,13 @@ class Probe:
             if self.run(['xdpyinfo']).returncode==0:break
             time.sleep(.1)
         self.run(['dbus-update-activation-environment','DISPLAY','XDG_CURRENT_DESKTOP','XDG_SESSION_TYPE','GTK_MODULES','UBUNTU_MENUPROXY','GDK_GL','GSK_RENDERER'])
-        self.spawn(['xfsettingsd','--no-daemon'],'xfsettingsd')
         # CLI is selected at initial WM launch, not an ineffective xfconf toggle over --compositor=off.
+        wm_file=home/'.config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml'
+        if wm_file.exists():
+            wt=ET.parse(wm_file)
+            for prop in wt.getroot().findall('.//property[@name="use_compositing"]'):prop.set('value','true' if self.mode=='xfwm' else 'false')
+            wt.write(wm_file,encoding='UTF-8',xml_declaration=True)
+        self.spawn(['xfsettingsd','--no-daemon'],'xfsettingsd')
         self.wm=self.spawn(['xfwm4','--compositor='+('on' if self.mode=='xfwm' else 'off')],'xfwm')
         time.sleep(2)
         self.compositor=None
@@ -231,7 +268,7 @@ class Probe:
         self.shot('01-desktop','Original desktop with documented per-mode compositor configuration')
     def calendar_and_calculator(self):
         cal=self.spawn(['/usr/local/bin/desert-calendar'],'calendar');time.sleep(2)
-        names=self.names();self.check('original_calendar_visible',any('DESERT Calendar' in x for x in names))
+        names=self.names();(self.out/'calendar-accessibility.json').write_text(json.dumps([{'role':r,'name':n,'box':b} for _,r,n,b in self.widgets()],indent=2));self.check('original_calendar_visible',any('DESERT Calendar' in x for x in names))
         self.shot('06-calendar','Original calendar, not replacement software')
         # Original custom calendar exposes GtkButtons for year navigation.
         year=time.localtime().tm_year
@@ -248,20 +285,27 @@ class Probe:
                 self.click(g['X']+g['WIDTH']*.13,g['Y']+g['HEIGHT']*.2)
                 event_open=any('Event for ' in n for n in self.names())
         self.check('calendar_event_dialog_open',event_open)
+        saved_ok=False
         if event_open:
+            (self.out/'calendar-event-accessibility.json').write_text(json.dumps([{'role':r,'name':n,'box':b} for _,r,n,b in self.widgets()],indent=2))
             entry=next((x for x in self.widgets() if x[1] in ('text','entry') and x[3] and x[3][2]>40),None)
             if entry:
                 obj,_,_,b=entry;self.click(b[0]+b[2]/2,b[1]+b[3]/2)
                 self.run(['xdotool','type','--clearmodifiers','RAPort isolated original calendar test'])
                 saved=self.click_named('Close')  # Original dialog saves on Close; it has no Save button.
                 path=Path.home()/'.desert-calendar/events.json'
-                self.check('calendar_event_saved_to_original_store',saved and path.exists() and 'RAPort isolated original calendar test' in path.read_text())
+                saved_ok=saved and path.exists() and 'RAPort isolated original calendar test' in path.read_text()
+                if path.exists():(self.out/'calendar-events-after-test.json').write_bytes(path.read_bytes())
             self.key('Escape')
+        self.check('calendar_event_saved_to_original_store',saved_ok)
+        self.result['calendar_action_state']={'year_click_found':clicked,'event_dialog_open':event_open,'store_marker_verified':saved_ok}
         if cal.poll() is None:os.killpg(cal.pid,signal.SIGTERM)
         calc=self.spawn(['/usr/local/bin/desert-calculator'],'calculator');time.sleep(2)
         pressed=[self.click_named(n) for n in ['2','+','3','=']]
         names=self.names()
+        self.result['calculator_buttons_found']=dict(zip(['2','+','3','='],pressed))
         self.check('calculator_2_plus_3_equals_5',all(pressed) and any(n.strip()=='5' for n in names))
+        (self.out/'calculator-accessibility.json').write_text(json.dumps([{'role':r,'name':n,'box':b} for _,r,n,b in self.widgets()],indent=2))
         self.shot('07-calculator','Original calculator after real 2 + 3 action test; result checked separately')
         if calc.poll() is None:os.killpg(calc.pid,signal.SIGTERM)
     def test_apps(self):
@@ -298,7 +342,16 @@ class Probe:
         self.check('original_global_menu_file_item_visible',any(n in ['File','_File'] for n in top_names))
         settings=self.spawn(['/usr/local/bin/desert-settings'],'original-settings');time.sleep(4)
         wins=self.run(['xdotool','search','--onlyvisible','--pid',str(settings.pid)]).stdout.splitlines()
+        self.result['original_settings_exit_code']=settings.poll()
         self.check('original_settings_window_visible',settings.poll() is None and bool(wins))
+        self.result['native_python_314_version']=self.run(['python3.14','-VV']).stdout
+        for f in ['helper-manifest.json','python-abi-reference.json','native-desktop-aliases.json']:
+            path=Path('/opt/desert-compat')/f
+            if path.exists():(self.out/f).write_bytes(path.read_bytes())
+        native=Path('/usr/lib64/libpython3.14.so.1.0')
+        if native.exists():
+            text=self.run(['readelf','-W','--dyn-syms',str(native)]).stdout
+            self.result['native_python_runtime_symbol']=[line.strip() for line in text.splitlines() if re.search(r'\b_PyRuntime\b',line)]
         if wins:self.shot('09-original-settings','Original settings helper; no RAPort replacement')
         if settings.poll() is None:os.killpg(settings.pid,signal.SIGTERM)
         self.result['accessible_snapshot']=[{'role':role,'name':name[:120],'box':box} for _,role,name,box in self.widgets()]

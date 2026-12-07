@@ -49,6 +49,10 @@ def selected(name):
         rel='/'.join(p.parts[2:])
         if rel.startswith(('.cache/','.config/chromium/','.mozilla/','.ssh/','.gnupg/','.local/share/keyrings/')): return False
         return rel.startswith(HOME_PREFIXES) or rel.startswith('.config/desert') or source_candidate(name)
+    # Static ABI reference only: never stage Ubuntu libpython into the Fedora runtime.
+    if re.fullmatch(r'usr/lib/x86_64-linux-gnu/libpython3\.(?:13|14|15)\.so\.\d+\.\d+',name):return True
+    if re.fullmatch(r'usr/include/python3\.(?:13|14|15)/(?:patchlevel|pyconfig)\.h',name):return True
+    if re.fullmatch(r'usr/lib/python3\.(?:13|14|15)/(?:_sysconfigdata[^/]*\.py|config-[^/]+/Makefile)',name):return True
     if name.startswith(PREFIXES): return True
     if name.startswith(('usr/lib/','usr/libexec/')) and (p.name.startswith('libappmenu') or p.name=='appmenu-registrar'): return True
     if name.startswith(('usr/bin/','usr/libexec/')) and p.name.startswith(('desert','video-wallpapers','xwinwrap','picom','cortile','widget')): return True
