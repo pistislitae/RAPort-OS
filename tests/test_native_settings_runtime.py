@@ -1,0 +1,41 @@
+import hashlib,json,sys,tempfile,unittest
+from pathlib import Path
+from unittest.mock import patch
+ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'ci'))
+import build_original_eval_rpm as rpm
+
+class NativeSettingsCompatibility(unittest.TestCase):
+    def fixture(self,tmp):
+        root=Path(tmp);payload=root/'payload';native=root/'native';meta=payload/'opt/desert-compat';meta.mkdir(parents=True)
+        elf=payload/'usr/local/bin/desert-settings';elf.parent.mkdir(parents=True);data=b'UNCHANGED ORIGINAL SETTINGS';elf.write_bytes(data)
+        sha=hashlib.sha256(data).hexdigest();(meta/'helper-manifest.json').write_text(json.dumps([{'name':'desert-settings','sha256':sha}]))
+        (native/'lib').mkdir(parents=True);(native/'lib/libpython3.14.so.1.0').write_bytes(b'\x7fELFnative-only-test-fixture')
+        report=root/'report.json';report.write_text(json.dumps({'runtime_size_matches_original':True,'native_gi_smoke':{'native_gi_import':True}}))
+        return payload,native,report,{'usr/local/bin/desert-settings':sha},data
+    def test_preserves_original_ui_and_scopes_runtime_to_launcher_process(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            payload,native,report,hashes,original=self.fixture(tmp)
+            class R:stdout=' (NEEDED) Shared library: [libc.so.6]'
+            with patch.object(rpm.subprocess,'run',return_value=R()) as run:r=rpm.native_settings_runtime(payload,hashes,native,report)
+            relocated=payload/'usr/libexec/desert-original-binaries/desert-settings';self.assertEqual(relocated.read_bytes(),original)
+            launcher=(payload/'usr/local/bin/desert-settings').read_text()
+            self.assertIn('export PYTHONHOME=/opt/desert-native-python-abi-probe',launcher)
+            self.assertIn('exec /usr/libexec/desert-original-binaries/desert-settings "$@"',launcher)
+            self.assertNotIn('Gtk',launcher);self.assertFalse(r['ubuntu_runtime_used']);self.assertFalse(r['settings_all_actions_accepted'])
+            self.assertNotIn('usr/local/bin/desert-settings',hashes)
+            self.assertEqual(hashes['usr/libexec/desert-original-binaries/desert-settings'],hashlib.sha256(original).hexdigest())
+            self.assertIn('libc.so.6()(64bit)',r['native_runtime_requires'])
+            for call in run.call_args_list:
+                if call.args[0][0]=='strip':self.assertIn('/opt/desert-native-python-abi-probe/',call.args[0][-1])
+    def test_rejects_unverified_runtime_without_touching_original(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            payload,native,report,hashes,original=self.fixture(tmp);report.write_text('{}')
+            with self.assertRaises(RuntimeError):rpm.native_settings_runtime(payload,hashes,native,report)
+            self.assertEqual((payload/'usr/local/bin/desert-settings').read_bytes(),original)
+    def test_rejects_external_dependency_symlinks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            payload,native,report,hashes,original=self.fixture(tmp);(native/'lib/escape').symlink_to('/etc/passwd')
+            with self.assertRaises(ValueError):rpm.native_settings_runtime(payload,hashes,native,report)
+            self.assertEqual((payload/'usr/local/bin/desert-settings').read_bytes(),original)
+
+if __name__=='__main__':unittest.main()

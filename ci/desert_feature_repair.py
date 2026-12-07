@@ -256,7 +256,7 @@ class Probe:
             except OSError:pass
         self.check('six_original_plugins_loaded_together',all(('lib'+module+'.so') in mappings for module in PLUGINS.values()))
         helpers=json.loads(Path('/opt/desert-compat/helper-manifest.json').read_text())
-        self.check('original_helper_hashes_preserved',all(sha(Path('/usr/local/bin')/row['name'])==row['sha256'] for row in helpers))
+        self.check('original_helper_hashes_preserved',all(sha(Path(row.get('runtime_binary','/usr/local/bin/'+row['name'])))==row['sha256'] for row in helpers))
         import gi
         gi.require_version('Gtk','3.0')
         from gi.repository import Gtk
@@ -356,10 +356,14 @@ class Probe:
         wins=self.run(['xdotool','search','--onlyvisible','--pid',str(settings.pid)]).stdout.splitlines()
         self.result['original_settings_exit_code']=settings.poll()
         self.check('original_settings_window_visible',settings.poll() is None and bool(wins))
+        try:settings_maps=Path('/proc')/str(settings.pid)/'maps';maps=settings_maps.read_text()
+        except OSError:maps=''
+        self.result['settings_python_library_maps']=[line for line in maps.splitlines() if 'libpython' in line]
+        self.check('original_settings_uses_fedora_built_python',settings.poll() is None and '/opt/desert-native-python-abi-probe/lib/libpython3.14.so.1.0' in maps)
         config=self.run(['python3.14','-c','import json,sysconfig;print(json.dumps({k:sysconfig.get_config_var(k) for k in ["CONFIG_ARGS","Py_DEBUG","Py_GIL_DISABLED","WITH_PYMALLOC","WITH_MIMALLOC"]}))'])
         self.result['native_python_config']=config.stdout
         self.result['native_python_314_version']=self.run(['python3.14','-VV']).stdout
-        for f in ['helper-manifest.json','python-abi-reference.json','native-desktop-aliases.json']:
+        for f in ['helper-manifest.json','python-abi-reference.json','native-desktop-aliases.json','native-python-abi-report.json']:
             path=Path('/opt/desert-compat')/f
             if path.exists():(self.out/f).write_bytes(path.read_bytes())
         native=Path('/usr/lib64/libpython3.14.so.1.0')

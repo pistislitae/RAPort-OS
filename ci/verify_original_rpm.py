@@ -12,6 +12,8 @@ run(['dnf','-y','install',*rpms])
 run(['rpm','-V','desert-original-evaluation'])
 meta=Path('/opt/desert-compat');hashes=json.loads((meta/'rpm-original-file-hashes.json').read_text())
 assert all(digest('/'+p)==sha for p,sha in hashes.items()),'Original payload changed during packaging'
+native_hashes=json.loads((meta/'native-python-file-hashes.json').read_text())
+assert all(digest('/'+p)==sha for p,sha in native_hashes.items()),'Native-source dependency hashes changed'
 files=run(['rpm','-ql','desert-original-evaluation']).stdout.splitlines()
 # No source helper/autostart/greeter can run from an RPM scriptlet: this RPM intentionally has none.
 assert not run(['rpm','-q','--scripts','desert-original-evaluation']).stdout.strip()
@@ -35,6 +37,7 @@ assert all(digest(p)==sha for p,sha in core.items()),'Native Fedora core modifie
 packages_after=set(run(['rpm','-qa']).stdout.splitlines());assert packages_before<=packages_after,'Rollback removed existing Fedora packages'
 run(['dnf','-y','install',*rpms]);run(['rpm','-V','desert-original-evaluation'])
 report={'private_evaluation_only':True,'native_source_rebuild':False,'production_ready':False,
+ 'fedora_built_python_dependency_hashes_verified':True,'native_python_files_verified':len(native_hashes),
  'rpm_install_test_passed':True,'rpm_verify_passed':True,'all_original_payload_hashes_preserved':True,
  'rollback_removed_owned_files':True,'rollback_preserved_native_core_hashes':True,'rollback_preserved_preexisting_packages':True,
  'installed_profile_apply_rollback_passed':True,'profile_original_files_applied':applied['applied_files'],

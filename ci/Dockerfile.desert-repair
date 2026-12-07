@@ -18,3 +18,13 @@ COPY ci/desert_desktop_detail.py /opt/desert-compat/desert_desktop_detail.py
 COPY ci/desert_feature_repair.py /opt/desert-compat/feature_repair.py
 COPY ci/build_original_eval_rpm.py /opt/desert-compat/build_original_eval_rpm.py
 COPY ci/verify_original_rpm.py /opt/desert-compat/verify_original_rpm.py
+
+# Rebuild only the Python/GI dependency on Fedora; NEVER import Ubuntu runtime libraries.
+# Original Settings ELF remains byte-identical behind a per-process compatibility launcher.
+RUN dnf -y install gcc make openssl-devel bzip2-devel libffi-devel zlib-ng-compat-devel \
+    libuuid-devel sqlite-devel xz-devel gdbm-devel readline-devel ncurses-devel libzstd-devel \
+    pkgconf-pkg-config cairo-gobject-devel glib2-devel gobject-introspection-devel && dnf clean all
+COPY ci/build_native_python_probe.py /opt/desert-compat/build_native_python_probe.py
+RUN GITHUB_ACTIONS=true python3 /opt/desert-compat/build_native_python_probe.py && \
+    python3 -c 'import json; r=json.load(open("/report/native-python-abi-report.json")); assert r.get("runtime_size_matches_original") and r.get("native_gi_smoke",{}).get("native_gi_import")' && \
+    rm -rf /var/tmp/native-python-abi-probe

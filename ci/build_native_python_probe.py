@@ -11,7 +11,7 @@ EXPECTED_RUNTIME_BYTES=int('4d4b0',16)
 PREFIX=Path('/opt/desert-native-python-abi-probe')
 # Fedora OpenSSL removes fixed-version TLS method APIs; use generic TLS_method.
 # This does NOT disable the TLS1.2 protocol or restore removed OpenSSL APIs.
-NATIVE_CPPFLAGS='-DOPENSSL_NO_TLS1_METHOD -DOPENSSL_NO_TLS1_1_METHOD -DOPENSSL_NO_TLS1_2_METHOD'
+NATIVE_CPPFLAGS='-DOPENSSL_NO_SSL3_METHOD -DOPENSSL_NO_TLS1_METHOD -DOPENSSL_NO_TLS1_1_METHOD -DOPENSSL_NO_TLS1_2_METHOD'
 
 def command(args,**kw):
     print('RUN',' '.join(map(str,args)),flush=True)

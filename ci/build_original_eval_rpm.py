@@ -25,6 +25,54 @@ def selected(path):
     if path.startswith('usr/share/desert'):return True
     return False
 
+
+NATIVE_PREFIX=Path('/opt/desert-native-python-abi-probe')
+
+def native_settings_runtime(payload,hashes,native=NATIVE_PREFIX,report_path=Path('/report/native-python-abi-report.json')):
+    """Keep the original UI ELF unchanged; isolate its Fedora-built Python dependency."""
+    report=json.loads(report_path.read_text())
+    if not report.get('runtime_size_matches_original') or not report.get('native_gi_smoke',{}).get('native_gi_import'):
+        raise RuntimeError('Native Python/GI not verified; refusing an untested runtime launcher')
+    for p in native.rglob('*'):
+        if p.is_symlink() and not p.resolve().is_relative_to(native.resolve()):raise ValueError('External native runtime symlink')
+    target=payload/str(NATIVE_PREFIX).lstrip('/');shutil.copytree(native,target,symlinks=True)
+    # Only newly compiled native dependencies may be stripped, never original ISO ELFs.
+    needed=set()
+    for p in target.rglob('*'):
+        if p.is_file() and not p.is_symlink():
+            with p.open('rb') as f:magic=f.read(4)
+            if magic==b'\x7fELF':
+                subprocess.run(['strip','--strip-unneeded',str(p)],check=True)
+                dynamic=subprocess.run(['readelf','-d',str(p)],check=True,capture_output=True,text=True).stdout
+                import re
+                for name in re.findall(r'\(NEEDED\).*?\[(.*?)\]',dynamic):
+                    if not re.fullmatch(r'[A-Za-z0-9_.+-]+\.so(?:\.[0-9]+)*',name):raise ValueError('Invalid native SONAME')
+                    if not (target/'lib'/name).exists():needed.add(name+'()(64bit)')
+    original=payload/'usr/local/bin/desert-settings'
+    relocated=payload/'usr/libexec/desert-original-binaries/desert-settings';relocated.parent.mkdir(parents=True,exist_ok=True)
+    original.rename(relocated)
+    original_key='usr/local/bin/desert-settings';relocated_key=relocated.relative_to(payload).as_posix()
+    expected=hashes.pop(original_key)
+    assert hashlib.sha256(relocated.read_bytes()).hexdigest()==expected
+    hashes[relocated_key]=expected
+    original.write_text('#!/bin/sh\n# Compatibility launcher only; original Settings UI is not replaced.\n'
+        'unset PYTHONPATH PYTHONSTARTUP\n'
+        'export PYTHONHOME=/opt/desert-native-python-abi-probe\n'
+        'export LD_LIBRARY_PATH="/opt/desert-native-python-abi-probe/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"\n'
+        'exec /usr/libexec/desert-original-binaries/desert-settings "$@"\n');original.chmod(0o755)
+    meta=payload/'opt/desert-compat';manifest=meta/'helper-manifest.json'
+    helpers=json.loads(manifest.read_text())
+    for row in helpers:
+        if row['name']=='desert-settings':row.update(runtime_binary='/'+relocated_key,entrypoint='/usr/local/bin/desert-settings',compatibility_launcher=True)
+    manifest.write_text(json.dumps(helpers,indent=2));hashes['opt/desert-compat/helper-manifest.json']=hashlib.sha256(manifest.read_bytes()).hexdigest()
+    (meta/'native-python-abi-report.json').write_text(json.dumps(report,indent=2))
+    native_hashes={p.relative_to(payload).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in target.rglob('*') if p.is_file() and not p.is_symlink()}
+    (meta/'native-python-file-hashes.json').write_text(json.dumps(native_hashes,indent=2))
+    return {'python_dependency_rebuilt_on_fedora':True,'ubuntu_runtime_used':False,'original_settings_elf_sha256':expected,
+      'original_settings_elf_relocated_unchanged':'/'+relocated_key,'native_runtime_regular_files':len(native_hashes),
+      'settings_all_actions_accepted':False,'native_runtime_requires':sorted(needed)}
+
+
 def main():
     assert os.environ.get('GITHUB_ACTIONS')=='true','Disposable Actions build only'
     source=Path(sys.argv[1]);top=Path('/var/tmp/original-rpmbuild');payload=top/'payload'
@@ -44,6 +92,9 @@ def main():
         elif src.is_file():
             dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(src,dest)
             hashes[rel]=hashlib.sha256(src.read_bytes()).hexdigest()
+    native_status=native_settings_runtime(payload,hashes)
+    # Remove the builder-only unowned prefix before RPM install/rollback verification.
+    shutil.rmtree(NATIVE_PREFIX)
     tool=payload/'usr/bin/desert-original-profile';tool.parent.mkdir(parents=True,exist_ok=True)
     shutil.copy2('/project/scripts/original_profile.py',tool);tool.chmod(0o755)
     apps=Path('/usr/share/applications');alias_status={}
@@ -65,7 +116,7 @@ def main():
             assert '\n' not in name and '"' not in name and '%' not in name
             files.append('"/'+name+'"')
     (top/'SOURCES/files.list').write_text('\n'.join(files)+'\n')
-    requires=(source/'opt/desert-compat/runtime-provides.txt').read_text().splitlines()
+    requires=sorted(set((source/'opt/desert-compat/runtime-provides.txt').read_text().splitlines())|set(native_status['native_runtime_requires']))
     spec='''Name: desert-original-evaluation
 Version: 5.5.2
 Release: 1%{?dist}
@@ -75,7 +126,7 @@ URL: https://github.com/pistislitae/RAPort-OS
 AutoReqProv: no
 %global debug_package %{nil}
 %global __os_install_post %{nil}
-Requires: xfce4-panel, xfwm4, xfdesktop, thunar, gtk3, chromium, xfce4-terminal, mousepad, xfce4-screenshooter, mpv
+Requires: python3, procps-ng, xfce4-panel, xfwm4, xfdesktop, thunar, gtk3, chromium, xfce4-terminal, mousepad, xfce4-screenshooter, mpv
 Requires: '''+', '.join(requires)+'''
 %description
 Original unchanged ISO ELFs and desktop assets for this user's isolated private evaluation.
@@ -95,7 +146,7 @@ cp -a '''+str(payload)+'''/. %{buildroot}/
     for p in (top/'RPMS').rglob('*.rpm'):shutil.copy2(p,out/p.name)
     (out/'packaging-status.json').write_text(json.dumps({'mode':'private original-binary evaluation RPM; not native source rebuild',
       'license_cleared_for_redistribution':False,'production_ready':False,'native_aliases':alias_status,
-      'original_regular_files':len(hashes),'safe_asset_links':len(links),'core_ubuntu_runtime_libraries_bundled':False},indent=2))
+      'native_settings_compatibility':native_status,'original_regular_files':len(hashes),'safe_asset_links':len(links),'core_ubuntu_runtime_libraries_bundled':False},indent=2))
     shutil.rmtree(top)
 
 if __name__=='__main__':main()
