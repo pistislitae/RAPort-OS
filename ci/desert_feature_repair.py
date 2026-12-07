@@ -47,6 +47,8 @@ def stage():
             if match and match[1] in staged:
                 dest=overlay/'usr/share/applications'/src.name;dest.parent.mkdir(parents=True,exist_ok=True)
                 shutil.copy2(src,dest);dest.chmod(0o644)
+        for src in (base/'usr/share/glib-2.0/schemas').glob('*appmenu*.xml'):
+            dest=overlay/'usr/share/glib-2.0/schemas'/src.name;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(src,dest);dest.chmod(0o644)
         # The original GTK exporter library is staged by stage_desktop, not replaced by a panel fork.
         for src in base.rglob('appmenu-registrar'):
             if src.is_file() and not src.is_symlink() and src.read_bytes().startswith(b'\x7fELF'):
@@ -138,7 +140,9 @@ class Probe:
           NO_AT_BRIDGE='0',GTK_MODULES='gail:atk-bridge',UBUNTU_MENUPROXY='1')
         module=Path('/usr/lib64/gtk-3.0/modules/libappmenu-gtk-module.so')
         self.check('original_gtk_exporter_module_present',module.exists())
-        if module.exists():os.environ['GTK_MODULES']+=':appmenu-gtk-module'
+        schema='org.appmenu.gtk-module' in self.run(['gsettings','list-schemas']).stdout.splitlines()
+        self.check('original_gtk_exporter_schema_present',schema)
+        if module.exists() and schema:os.environ['GTK_MODULES']+=':appmenu-gtk-module'
         home=Path.home();shutil.copytree('/opt/desert-compat/profile',home,dirs_exist_ok=True,symlinks=True)
         for name in ['Desktop','Documents','Downloads','Music','Pictures','Videos']:(home/name).mkdir(exist_ok=True)
         panel=home/'.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml';tree=ET.parse(panel);root=tree.getroot()

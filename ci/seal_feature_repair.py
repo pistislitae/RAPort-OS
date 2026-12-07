@@ -22,6 +22,8 @@ for name,r in modes.items():
       'all_scoped_checks_passed':r.get('all_scoped_checks_passed',False),'full_parity':False}
 # Only chosen full-size scene set is transferred; diagnostics keep logs and genuine crops, not 3x duplicated wallpapers.
 private=root.parent/'selected-private';private.mkdir(exist_ok=True)
+for p in root.glob('container-*.log'):
+    if p.is_file():(private/p.name).write_bytes(p.read_bytes())
 for name,r in modes.items():
     dest=private/name;dest.mkdir(exist_ok=True)
     for p in (root/name).glob('*'):

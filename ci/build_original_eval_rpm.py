@@ -18,7 +18,7 @@ def selected(path):
     if path.startswith('usr/lib64/libappmenu'):return True
     if path.startswith('usr/libexec/desert-original-'):return True
     if path.startswith('usr/share/applications/') and p.name.startswith('desert-'):return True
-    if path.startswith('usr/share/glib-2.0/schemas/') and 'desert' in p.name:return True
+    if path.startswith('usr/share/glib-2.0/schemas/') and any(n in p.name for n in ['desert','appmenu']):return True
     if path.startswith(('usr/share/themes/','usr/share/icons/')):return len(parts)>3 and parts[3].startswith('DESERT')
     if path.startswith('usr/share/fonts/truetype/DESERT/'):return True
     if path.startswith('usr/share/backgrounds/DESERT'):return True
