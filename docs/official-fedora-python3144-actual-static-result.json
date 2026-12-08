@@ -1,0 +1,47 @@
+{
+  "source": "Official Fedora Koji historical python3.14 build 3.14.4-2.fc44; not claimed available in current Fedora45 repositories",
+  "source_lead": "https://forge.fedoraproject.org/releng/tickets/issues/13468",
+  "RPM_installed": false,
+  "global_RPM_keyring_modified": false,
+  "host_Python_replaced": false,
+  "original_application_accepted": false,
+  "security_approval": false,
+  "Fedora45_repository_only_compliance": false,
+  "exact_historical_NVR_current_updates_query": {
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "Updating and loading repositories:\nRepositories loaded.\n"
+  },
+  "official_key_fingerprint_pinned_from": "https://fedoraproject.org/security/",
+  "expected_official_Fedora44_key_fingerprint": "36F612DCF27F7D1A48A835E4DBFCF71C6D9F90A6",
+  "existing_official_key_RPM_owner": "fedora-gpg-keys|45-1|Fedora Project",
+  "official_full_fingerprint_verified": true,
+  "official_signed_RPM_URL": "https://kojipkgs.fedoraproject.org/packages/python3.14/3.14.4/2.fc44/data/signed/6d9f90a6/x86_64/python3-libs-3.14.4-2.fc44.x86_64.rpm",
+  "signed_RPM_transport": "Original official Koji RPM plus existing official signature-cache attachment, not a new source build or a self-signed package",
+  "direct_signed_RPM_HTTP_status": 404,
+  "official_Koji_unsigned_RPM_URL": "https://kojipkgs.fedoraproject.org/packages/python3.14/3.14.4/2.fc44/x86_64/python3-libs-3.14.4-2.fc44.x86_64.rpm",
+  "official_Koji_signature_cache_URL": "https://kojipkgs.fedoraproject.org/packages/python3.14/3.14.4/2.fc44/data/sigcache/6d9f90a6/x86_64/python3-libs-3.14.4-2.fc44.x86_64.rpm.sig",
+  "unsigned_RPM_sha256": "6000bf46c3083694ff52eb224427d6d2e35bf67061c8e32b429543d60e2894cd",
+  "existing_signature_cache_sha256": "b0a89db149668fb82ece3d15019d743e67310ce913096754ee1d5d191ef907e1",
+  "original_main_header_and_payload_sha256_preserved": "3628c359744aa8826a3da936b47cd439425f6c6f587b26ed1eb69c4d650ca485",
+  "new_signature_generated": false,
+  "RPM_sha256": "2c7191fb0fcb042b7e14d07fb8cdeb92d4fd8653396da8e391bbecd75de0c72e",
+  "signature_verified_against_existing_official_key": true,
+  "actual_RPM_provenance": "python3-libs|3.14.4-2.fc44|x86_64|Fedora Project|buildvm-x86-13.rdu3.fedoraproject.org|python3.14-3.14.4-2.fc44.src.rpm\n",
+  "actual_historical_library_inspection": [
+    {
+      "RPM_member": "./usr/lib64/libpython3.14.so.1.0",
+      "library_sha256": "e3b9d4a12f749fbdaa05d6d8066d47fc3b397fb958d82751c509679d770f4ba0",
+      "actual_PyRuntime_symbols": [
+        "1812: 00000000005f3420 0x4d4b0 OBJECT  GLOBAL DEFAULT   29 _PyRuntime"
+      ],
+      "actual_PyRuntime_bytes": 316592,
+      "original_size_prerequisite_matches": true
+    }
+  ],
+  "status": "static-inspection-completed-not-original-action-or-current-repository-acceptance",
+  "scope_limit": "Even an exact size match is not full ABI/API equality. Historical build security maintenance, dependency/module closure, current repo availability, safe isolated original actions and user-approved deployment remain open. Never replace Fedora45 system Python with Fedora44 packages.",
+  "evidence_run": 48014474595,
+  "source_commit": "5943c23f38cac4cb5781f9100932653dc2895e62",
+  "original_report_sha256": "c8cb1c6dab443ebfe124d5111cc71de16249fec85ec59d4620bfbfdb21891dd0"
+}
