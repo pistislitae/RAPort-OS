@@ -163,3 +163,11 @@ class OriginalActionsOnActualRPMs(unittest.TestCase):
         self.assertIn('original_Software_ELF_bytes_preserved',s)
         self.assertIn('all_actually_loaded_Software_libraries_have_verified_Fedora_RPM_provenance',s)
         self.assertIn('run_software(probe,python_root=pyroot,launch_original_direct=True)',s)
+
+class DisposableDockerPreparationMarker(unittest.TestCase):
+    def test_original_UI_trial_passes_explicit_Actions_marker_without_weakening_guard(self):
+        root=Path(__file__).resolve().parents[1]
+        workflow=(root/'.github/workflows/desert-feature-repair.yml').read_text()
+        self.assertIn('GITHUB_ACTIONS=true python3 /opt/desert-compat/repository_python_runtime_review.py prepare',workflow)
+        import inspect,repository_python_runtime_review as m
+        self.assertIn("os.environ.get('GITHUB_ACTIONS')!='true'",inspect.getsource(m.prepare))
