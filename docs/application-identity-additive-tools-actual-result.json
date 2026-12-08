@@ -1,0 +1,80 @@
+{
+  "run": 48093640913,
+  "source": "af6f46b68c0e9eb195d059027c6dc8b1153f6db0",
+  "result": "success; strictly scoped",
+  "candidate": "5.5.10",
+  "authenticated_private_evidence_members": 68,
+  "actual_frames_manually_reviewed_and_RGB_verified": 3,
+  "all_application_identity_and_additive_tools_scoped_checks_passed": true,
+  "check_groups": {
+    "tests": {
+      "total": 26,
+      "failed": []
+    },
+    "repository_python_original_action_checks": {
+      "total": 11,
+      "failed": []
+    },
+    "software_fedora_checks": {
+      "total": 7,
+      "failed": []
+    },
+    "repository_settings_original_checks": {
+      "total": 11,
+      "failed": []
+    }
+  },
+  "actual_icon_observations": {
+    "original_Software": [
+      {
+        "window": "46137351",
+        "actual_WM_CLASS": [
+          "desert-software",
+          "desert-software"
+        ],
+        "actual_GTK_application_id": [],
+        "unique_application_match": true,
+        "desktop_id": "desert-software.desktop",
+        "desktop_Icon": "/usr/share/icons/DESERT/apps/scalable/desert-software.svg",
+        "resolved_image_file": "/usr/share/icons/DESERT/apps/scalable/desert-software.svg",
+        "actual_icon_load_and_active_launcher_agree": true,
+        "arbitrary_manual_mapping_used": false
+      }
+    ],
+    "original_Settings": [
+      {
+        "window": "46137351",
+        "actual_WM_CLASS": [
+          "desert-settings",
+          "desert-settings"
+        ],
+        "actual_GTK_application_id": [],
+        "unique_application_match": true,
+        "desktop_id": "desert-settings.desktop",
+        "desktop_Icon": "/usr/share/icons/DESERT/apps/scalable/desert-settings.svg",
+        "resolved_image_file": "/usr/share/icons/DESERT/apps/scalable/desert-settings.svg",
+        "actual_icon_load_and_active_launcher_agree": true,
+        "arbitrary_manual_mapping_used": false
+      }
+    ]
+  },
+  "theme_inheritance": [
+    "DESERT-Dark",
+    "DESERT",
+    "hicolor"
+  ],
+  "original_seven_pins_all_resolved": true,
+  "manual_app_icon_table_used": false,
+  "original_Desert_layout_theme_panel_preservation_gate": true,
+  "earlier_rejected_run": 48091003447,
+  "earlier_failure": "Resolver ignored Inherits=; original Software and Settings strict icon checks failed. Failure retained, not relabelled.",
+  "PowerTools_catalogue_entries": 33,
+  "PowerTools_all_features_functional": false,
+  "proven_limits": [
+    "Loaded icon and launcher identity for original Software/Settings only, not all dock pixels/grouping/apps",
+    "Metadata resolution of seven pins is not a real-window test of all seven applications",
+    "Power Tools GUI/preservation is not 33 implemented features or Zorin/Winux Pro parity",
+    "No laptop, boot/login, hardware or SELinux-enforcing acceptance from container/Xvfb"
+  ],
+  "full_parity": false
+}

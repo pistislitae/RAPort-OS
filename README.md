@@ -83,8 +83,11 @@ Katalog mencakup produktivitas, Wine/Bottles, gaming, kreatif, backup, konektivi
 
 ## Bukti aktual dan pengujian
 
-Baseline terbaru sebelum perubahan ikon/add-on: **[48066452784 PASS](https://github.com/pistislitae/RAPort-OS/actions/runs/48066452784)**. Default launcher RPM kandidat Software/Settings/theme memakai 7+1 RPM historis bertanda tangan Fedora45. Search/badge, 10 halaman/panel/theme one-shot, OLE/FPX/MIC imports, 99 external versioned Requires dan install/verify/rollback/reinstall lulus terbatas. Import plugin bukan decoder semua format. Perubahan ikon/add-on berikutnya memerlukan run baru; tidak meminjam gambar/hasil baseline.
+**[48093640913 PASS](https://github.com/pistislitae/RAPort-OS/actions/runs/48093640913)**, source `af6f46b68c0e9eb195d059027c6dc8b1153f6db0`, kandidat5.5.10: 68 anggota bukti privat diautentikasi, tiga frame aktual diperiksa/RGB diverifikasi. Software/Settings asli cocok dengan desktop entry dan ikon aplikasi custom dari parent tema `DESERT`; enam gate identitas/add-on wajib lulus. Tujuh pin asli ter-resolve dari metadata; ini **bukan** bukti pixel/grouping dock atau semua aplikasi. GUI Power Tools dan preservasi DesertOS lulus, **bukan 33 fitur berfungsi**. Run sebelumnya48091003447 gagal dua gate ikon dan tetap dicatat sebagai gagal. [Rincian hasil](docs/application-identity-additive-tools-actual-result.json).
 
+**[Audit APT/DNF48096144968](https://github.com/pistislitae/RAPort-OS/actions/runs/48096144968)** melakukan pencarian aktual66 nama non-Flatpak pada masing-masing distro: **56 ditemukan tepat di repo Fedora45 aktif;10 tidak ditemukan**. Ubuntu26.04 menyimpan policy aktual, bukan dianggap pemetaan ekuivalen. Tidak menginstal aplikasi katalog/menambah repo; Flatpak, fungsi, transaksi UI, keamanan dan legalitas belum lulus. Nama tidak ditemukan bukan bukti tidak tersedia di seluruh repo dunia. [Hasil dan daftar nama yang belum ditemukan](docs/Power-Tools-package-audit-actual-result.json).
+
+Regresi runtime signedRPM/OLE, versioned dependency, aksi Software/Settings/theme dan install/verify/rollback/reinstall tetap lulus pada run48093640913. Import plugin bukan decoder semua format; RPM historis bertanda tangan bukan otomatis current-repository/security acceptance.
 - [Status terbaru](docs/STATUS.md)
 - [Bukti launcher RPM](docs/packaged-default-launchers-actual-result.json)
 - [Ledger fungsi dan blocker](docs/feature-acceptance-ledger.json)

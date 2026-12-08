@@ -1,0 +1,30 @@
+{
+  "run": 48096144968,
+  "source": "a9657e8d96f5d8cdfe4c5230ed5cee2e94269259",
+  "workflow_mode": "powertools; ABI job skipped",
+  "result": "metadata commands completed; NOT functional feature acceptance",
+  "actual_catalogue_entries": 33,
+  "actual_non_Flatpak_names_queried_per_distribution": 66,
+  "Fedora45_exact_names_available_count": 56,
+  "Fedora45_exact_names_not_found_in_enabled_repositories": [
+    "ffmpeg",
+    "firewalld-applet",
+    "gstreamer1-plugins-bad-freeworld",
+    "gstreamer1-plugins-ugly",
+    "kde-connect-cli",
+    "p7zip",
+    "p7zip-plugins",
+    "planify",
+    "steam",
+    "zfs-fuse"
+  ],
+  "Ubuntu26_04_policy_reports_collected": 66,
+  "query_command_errors": 0,
+  "Flatpak_providers_not_tested": true,
+  "all_RPM_names_available_field_caveat": "Only names in the RPM subset; may be vacuously true for Flatpak-only entries. Does not mean all feature requirements are available. Shell/layout remain blocked.",
+  "catalogue_applications_installed": false,
+  "repositories_or_remotes_enabled": false,
+  "security_or_licensing_acceptance": false,
+  "functional_acceptance": false,
+  "full_parity": false
+}

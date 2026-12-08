@@ -2,7 +2,15 @@
 
 **Main `43dc29ae6a8656e744b919567ec6922cac498ff6` dan release tetap dibekukan. Rename RAPort OS belum dilakukan.**
 
-## Hasil paling baru — signed OLE, versioned dependency, regresi launcher lulus
+## Hasil paling baru — ikon aplikasi dan add-on, lulus terbatas
+
+**48093640913 SUCCESS**, source `af6f46b68c0e9eb195d059027c6dc8b1153f6db0`, RPM kandidat5.5.10. Bukti privat68 anggota terautentikasi; tiga frame asli Software/Settings/Power Tools diperiksa manual dan RGB diverifikasi. Semua26 tes fokus +11 aksi original Python +7 Software +11 Settings/theme lulus. Enam gate identitas/add-on wajib semuanya lulus. `DESERT-Dark → DESERT → hicolor` kini diikuti: actual WM_CLASS asli Software/Settings unik dan ikon custom aplikasi termuat cocok desktop entry, tanpa tabel manual. Metadata tujuh pin asli terselesaikan, bukan bukti semua jendela/pixel/grouping dock. Kegagalan dua gate ikon run48091003447 tetap disimpan sebagai kegagalan. Detail: [hasil identitas/add-on](application-identity-additive-tools-actual-result.json).
+
+Power Tools GUI benar-benar tampil memakai tema DesertOS dan gate preservasi lolos. **33 entri katalog bukan33 fitur berfungsi**; shell/layout replacement diblokir. Audit aktual **48096144968 SUCCESS** (source `a9657e8d96f5d8cdfe4c5230ed5cee2e94269259`, mode metadata, job ABI dilewati) mencari66 nama non-Flatpak per distro. Fedora45:56 nama exact tersedia di repo aktif,10 tidak ditemukan; Ubuntu26.04:66 policy dikumpulkan, bukan pemetaan fungsi ekuivalen. Tidak memasang aplikasi katalog, mengaktifkan repo atau menguji Flatpak/fitur. [Hasil audit](Power-Tools-package-audit-actual-result.json).
+
+Suite lokal187 tests/safety195 sourcefiles PASS setelah pembaruan dokumentasi hasil. RPM privat terbaru47,561,647 byte terenkripsi, hash sealed/plain+authenticated decryption lulus; plaintext tidak disimpan. Galeri lokal kini7 lingkup/3 frame aktual run48093640913. **Main/release tetap dibekukan; belum ada instalasi laptop atau klaim100%**. UI PolicyKit, current-repository/security/JPEG8, otomatisasi tema, boot/login, perangkat keras/SELinux dan perilaku referensi penuh tetap terbuka.
+
+## Riwayat baseline — signed OLE, versioned dependency, regresi launcher lulus
 
 **48066452784 SUCCESS**, actual tested source `56ea261d8f01c6acb3a8e847daa536c071e03ec3`. Bukti privat **62 anggota** terautentikasi; dua tangkapan Software/Settings asli diperiksa manual dan RGB diverifikasi. Semua **11 gate Software-original/dependency + 7 Software + 11 Settings/theme + 20 setup/aksi UI PASS**. RPM5.5.8 install/verify/rollback/reinstall lulus; seluruh hash helper asli dan Python sistem tetap utuh.
 
