@@ -72,14 +72,28 @@ def run_visual(probe,allow_restart=False):
         time.sleep(2);local_before=local_files();check('counterfactual_local_menu_visible_before_shell_export',bool(local_before),actual_local_menu=local_before)
         for prop in props:probe.run(['xfconf-query','-c','xsettings','-p',prop,'-s','true'])
         time.sleep(3)
-        if allow_restart:
-            probe.run(['thunar','--quit']);time.sleep(1)
-            probe.spawn(['thunar',str(Path.home())],'Fedora-thunar-shell-menu-true');time.sleep(4)
+        transition={'local_menu_after_live_setting_change':local_files()}
+        if allow_restart and local_files():
+            # Keep the exporter process/DBus connection alive. Killing/restarting
+            # reused the same XID with a different bus name and lost panel tracking.
+            old_windows=probe.thunar_window_ids()
+            probe.spawn(['thunar','--new-window',str(Path.home())],'Fedora-thunar-shell-menu-new-window');time.sleep(3)
+            new_windows=probe.thunar_window_ids()-old_windows
+            transition.update(before_windows=sorted(old_windows),new_windows=sorted(new_windows))
+            if new_windows:
+                for wid in old_windows:probe.run(['wmctrl','-i','-c',wid])
+                time.sleep(1)
+        (probe.out/'shell-menu-window-transition.json').write_text(json.dumps(transition,indent=2))
         code="import gi,json;gi.require_version('Gtk','3.0');from gi.repository import Gtk;s=Gtk.Settings.get_default();print(json.dumps({p:s.get_property(p) for p in ['gtk-shell-shows-menubar','gtk-shell-shows-app-menu']}))"
         q=probe.run(['/usr/bin/python3','-c',code]);(probe.out/'actual-GTK-shell-settings.json').write_text(q.stdout+q.stderr)
         try:settings=json.loads(q.stdout)
         except ValueError:settings={}
         check('actual_shell_shows_menubar_setting_received_by_GTK',q.returncode==0 and settings.get('gtk-shell-shows-menubar') is True and settings.get('gtk-shell-shows-app-menu') is True,settings=settings)
+        focus_thunar(probe)
+        export_properties=[]
+        for wid in probe.thunar_window_ids():
+            p=probe.run(['xprop','-id',wid,'_NET_WM_PID','_GTK_UNIQUE_BUS_NAME','_GTK_MENUBAR_OBJECT_PATH']);export_properties.append(p.stdout+p.stderr)
+        (probe.out/'shell-menu-export-properties-after-change.txt').write_text('\n'.join(export_properties))
         local_after=local_files();check('local_Thunar_menubar_hidden_with_global_menu',bool(local_before) and not local_after,actual_local_menu_after=local_after)
         focus_thunar(probe)
         probe.global_menu_action();state=probe.result.get('global_menu_action',{})

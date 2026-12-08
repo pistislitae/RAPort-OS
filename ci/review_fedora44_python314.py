@@ -16,10 +16,10 @@ def main():
             q=run(base+['search',name]);searches.append({'term':name,'returncode':q.returncode})
         report['actual_DNF_searches_before_any_download']=searches
         if any(q['returncode'] for q in searches):raise RuntimeError('Official release44 search failed; not package absence')
-        info=run(base+['repoquery','--available','--latest-limit=1','--info',*packages]);report['actual_release_RPM_metadata']=info.stdout
+        info=run(base+['repoquery','--available','--latest-limit=1','--arch=x86_64,noarch','--info',*packages]);report['actual_release_RPM_metadata']=info.stdout
         if info.returncode:raise RuntimeError('Release44 metadata query failed')
         with tempfile.TemporaryDirectory(prefix='fedora44-python-static-') as tmp:
-            tmp=Path(tmp);q=run(base+['download','--destdir',str(tmp),'python3-libs'])
+            tmp=Path(tmp);q=run(base+['download','--destdir',str(tmp),'python3-libs.x86_64'])
             if q.returncode:raise RuntimeError('Actual Fedora44 python3-libs download failed')
             rpms=list(tmp.glob('python3-libs-*.rpm'))
             if len(rpms)!=1:raise RuntimeError('Expected exactly one actual python3-libs RPM')
