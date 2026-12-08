@@ -57,3 +57,21 @@ class NativeBackendPackaging(unittest.TestCase):
             helper=(p/'usr/libexec/desert-fedora-package-backend').read_text();self.assertIn('unset PYTHONHOME PYTHONPATH LD_LIBRARY_PATH LD_PRELOAD',helper);self.assertIn('/usr/bin/python3 -I',helper)
             self.assertFalse(r['complete_software_functionality_accepted']);self.assertFalse(r['ubuntu_libraries_used']);self.assertFalse((p/'etc/ld.so.preload').exists())
             hashes=json.loads((meta/'native-software-backend-hashes.json').read_text());self.assertIn('usr/libexec/desert-fedora-package-transaction',hashes)
+
+
+class NativeInitialization(unittest.TestCase):
+    def test_original_init_system_requires_real_native_database_open_not_a_noop(self):
+        import apt_pkg
+        with patch.object(apt_pkg,'query',return_value={'native_rpm_database_opened':True,'installed_package_count':966}) as query:
+            self.assertTrue(apt_pkg.init_system());query.assert_called_once_with('initialize')
+        for value in [{},{'native_rpm_database_opened':False,'installed_package_count':20},{'native_rpm_database_opened':True,'installed_package_count':0}]:
+            with patch.object(apt_pkg,'query',return_value=value),self.assertRaises(RuntimeError):apt_pkg.init_system()
+
+
+class NativeAvailableFormatting(unittest.TestCase):
+    def test_real_dnf_queryformat_has_explicit_record_terminator_and_parseable_separator(self):
+        from types import SimpleNamespace
+        p=SimpleNamespace(stdout='mousepad|0|0.7.0|5.fc45|x86_64|Simple text editor\nThunar|4|4.20.0|1.fc45|x86_64|File manager\n')
+        with patch.object(b,'native_run',return_value=p) as run,patch.dict(sys.modules,{'rpm':SimpleNamespace(labelCompare=lambda a,b:0)}):rows=b.available_candidates()
+        self.assertEqual(rows['mousepad']['version'],'0.7.0-5.fc45');self.assertEqual(rows['Thunar']['version'],'4:4.20.0-1.fc45')
+        args=run.call_args.args[0];fmt=args[-1];self.assertTrue(fmt.endswith('\\n'));self.assertIn('--setopt=cachedir=/var/cache/libdnf5',args)

@@ -7,9 +7,9 @@
   "testing_branch": "testing/original-desert-unfinished",
   "source_checks_are_not_feature_acceptance": true,
   "active_software_experiment": {
-    "run": 47986948914,
-    "source": "d16697bbd7c97334c1ab69f008cab2d815235abe",
-    "outcome": "unknown"
+    "run": 47987522869,
+    "source": "56c9a6920d48b0c42038956896b3340c3c1bcad0",
+    "outcome": "overallFAIL; real DNF six checks and nativeMousepadRPM/API consistency accepted; original Software exits because init_system API not yet implemented, now fixed for retry"
   },
   "behaviors": [
     {
@@ -537,9 +537,11 @@
     },
     {
       "behavior": "Software:native_DNF_install_update_remove",
-      "status": "pending_or_failed_not_accepted",
-      "evidence_runs": [],
-      "scope": "Actual native RPM local-repo transaction fixture pending; not UI/PolicyKit end-to-end acceptance."
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47987522869
+      ],
+      "scope": "Real native DNF install1.0\u2192upgrade2.0\u2192remove synthetic local-repository RPM fixture; native RPM query/epoch comparison and unrelated native packages preserved. NOT original UI/PolicyKit end-to-end or all package types."
     },
     {
       "behavior": "Software:original_UI_install",
@@ -732,6 +734,14 @@
       "status": "pending_or_failed_not_accepted",
       "evidence_runs": [],
       "scope": "Original binaries retained privately for user-authorized evaluation; custom corresponding source/redistribution not cleared. Not a runtime-library compatibility verdict."
+    },
+    {
+      "behavior": "Software:native_API_matches_actual_installed_Mousepad_RPM",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47987522869
+      ],
+      "scope": "Actual native RPM Mousepad0.7.0-5.fc45 equals frontend compatibility API; available catalog query and original UI search did not pass."
     }
   ],
   "excluded_not_original": [

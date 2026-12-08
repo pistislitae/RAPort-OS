@@ -14,6 +14,8 @@ def classify(path,original=False,native_hashes=None):
     name=str(path);key=name.lstrip('/')
     if native_hashes and key in native_hashes:return 'source-built-on-Fedora-runtime-hash-verified'
     if original:
+        if name.startswith('/usr/share/desert-settings/apps-'):return 'original-desktop-variant-ELF-needs-own-native-ABI-and-action-evidence'
+        if name.startswith('/opt/desert-compat/greeter-review/'):return 'original-greeter-review-only-not-enabled-or-runtime-accepted'
         if '/xfce4/panel/plugins/libdesert' in name:return 'original-Desert-desktop-plugin-ELF-reused-not-native-source-rebuild'
         if name.startswith(('/usr/local/bin/','/usr/libexec/desert-original-')):return 'original-desktop-application-or-helper-ELF-reused'
         return 'original-upstream-library-needs-native-Fedora-provider-or-source-build'

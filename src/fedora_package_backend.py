@@ -37,12 +37,12 @@ def available_candidates():
     # Native DNF formatting, no translated package-name guesses or Ubuntu lists.
     # Cache-only: an offline desktop may expose installed metadata without pretending
     # repositories are reachable. A separate refresh is a real native DNF operation.
-    query='%{name}\x1f%{epoch}\x1f%{version}\x1f%{release}\x1f%{arch}\x1f%{summary}'
-    p=native_run(['/usr/bin/dnf5','--cacheonly','repoquery','--available','--latest-limit=1','--queryformat',query],capture_output=True,text=True,timeout=75)
+    query=r'%{name}|%{epoch}|%{version}|%{release}|%{arch}|%{summary}\n'
+    p=native_run(['/usr/bin/dnf5','--cacheonly','--setopt=cachedir=/var/cache/libdnf5','repoquery','--available','--latest-limit=1','--queryformat',query],capture_output=True,text=True,timeout=75)
     result={}
     import rpm
     for line in p.stdout.splitlines():
-        fields=line.split('\x1f')
+        fields=line.split('|',5)
         if len(fields)!=6:continue
         name,epoch,ver,release,arch,summary=fields
         if not NAME.fullmatch(name):continue
@@ -57,7 +57,7 @@ def snapshot():
     installed=installed_snapshot();errors=[]
     try:available=available_candidates()
     except (subprocess.SubprocessError,OSError,RuntimeError) as e:
-        available={};errors.append({'operation':'native DNF cache-only available catalog','error':str(e),'not_accepted':True})
+        available={};errors.append({'operation':'native DNF cache-only available catalog','error':str(e),'native_stderr':str(getattr(e,'stderr',''))[-4000:],'not_accepted':True})
     packages={}
     import rpm
     for name in installed.keys()|available.keys():
@@ -103,7 +103,11 @@ def transaction(args):
 
 def main():
     op=sys.argv[1] if len(sys.argv)>1 else ''
-    if op=='snapshot':result=snapshot()
+    if 'ID=fedora' not in Path('/etc/os-release').read_text():raise RuntimeError('Native Fedora backend requires Fedora userland')
+    if op=='initialize':
+        import rpm
+        installed=installed_snapshot();result={'native_rpm_database_opened':True,'installed_package_count':len(installed),'native_rpm_version':getattr(rpm,'__version__','unknown'),'backend':'Fedora RPM/DNF'}
+    elif op=='snapshot':result=snapshot()
     elif op=='compare':
         import rpm
         if len(sys.argv)!=4:raise ValueError('Two native RPM versions required')

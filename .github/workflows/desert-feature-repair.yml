@@ -54,7 +54,9 @@ jobs:
           COPY compat-overlay/ /var/tmp/original-stage/
           RUN xargs -r dnf -y install < /var/tmp/original-stage/opt/desert-compat/runtime-provides.txt && dnf clean all
           RUN GITHUB_ACTIONS=true python3 /opt/desert-compat/build_original_eval_rpm.py /var/tmp/original-stage && python3 /opt/desert-compat/verify_original_rpm.py && GITHUB_ACTIONS=true python3 /opt/desert-compat/test_native_fedora_backend.py
-          RUN glib-compile-schemas /usr/share/glib-2.0/schemas && rm -rf /var/tmp/original-stage && dnf clean all
+          RUN glib-compile-schemas /usr/share/glib-2.0/schemas && rm -rf /var/tmp/original-stage
+          # Preserve real native Fedora metadata for networkless available-catalog queries.
+          # Runtime image and original assets are never exported to the public build cache.
           EOF
           docker build -t desert-repair-runtime "$RUNNER_TEMP/desert-repair-context"
           docker create --name desert-repair-packages desert-repair-runtime true

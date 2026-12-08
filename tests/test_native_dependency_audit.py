@@ -12,3 +12,7 @@ class HonestDependencyClassification(unittest.TestCase):
     def test_source_built_runtime_must_be_in_verified_native_manifest(self):
         self.assertEqual(classify('/opt/native/libpython.so',False,{'opt/native/libpython.so':'hash'}),'source-built-on-Fedora-runtime-hash-verified')
         self.assertEqual(classify('/usr/lib64/libgtk-3.so.0',False),'resolve-native-RPM-owner')
+
+    def test_original_app_variants_are_not_misclassified_as_generic_ubuntu_runtime(self):
+        self.assertIn('original-desktop-variant',classify('/usr/share/desert-settings/apps-blur/desert-settings',True))
+        self.assertIn('review-only',classify('/opt/desert-compat/greeter-review/bindings/_screensaver.so',True))
