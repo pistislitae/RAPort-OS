@@ -1,3 +1,13 @@
+## Hasil aktual terakhir — Software asli memakai runtime RPM lulus terbatas
+
+**48020788788** (source `23aad6d6256e1a2539b66109a2ff20c5405cf821`) authenticated35members, actualMousepadsearchframe manuallyviewed: **9runtimechecks+7Softwarechecks+7provenance/preservation/originalactionchecks PASS**. 158loadedlibraries semuanya provenance actualRPMFedora; originalSoftwareELF unchanged; no privatebuiltPython/Ubuntuappmenumapped; hostPythonunchanged. Exact interpreter+libs **3.14.4-2.fc44**; GI/Pillow/ephem actualsignedRPM. Previous SSLfailure48019424610 fixed by actual officialFedora45 **openssl3-libs3.5.9-1.fc45**, DNFsearch/provides BEFORE install; SSL4coexists, nohostlibraryreplacement. Previousfailures retained. CurrentFedora45-onlyFALSE (historical44Python), originalUItransactions/PolicyKitFALSE, DEBbadge remains wrong; Glycin innerbubblewrap unavailable warning, no productionsecurityapproval. **Main/releasefrozen/fullparityFALSE/renameDITAHAN**. Publicdetails `docs/original-Software-official-RPM-runtime-actual-result.json`.
+
+Originalglobalmenu combined run48016898673 **7action+6visual+8setupPASS**, authenticated34members/manualframe; applicationUnityexporter excluded from originalconsumerpanel/wrappers. Localhidden+realglobalFileNewWindow+exactrestorePASS. Not allapps/restart/login.
+
+Final local suite **147tests/safety155PASS**. Branding gate remains fail-closed; no rename. Workspace final historical text gzip and old controller archives each SHA/roundtrip verified; all source/secrets/sealedRPM/gallery/pass/fail proofs preserved. Latest budget about119.3MiB, ~8.7MiB headroom to128MiB. Historical raw JSON/text may now end `.gz`; see `github-results/verified-final-historical-text-compaction.json`. No active runtime runs after collection.
+
+### Earlier progress (historical; later results above supersede failures)
+
 ## Hasil terbaru: menu gabungan lulus; keseluruhan belum 100%
 
 - **48016898673**, source `1ee8633d311411f0eeabc352b2195cdc4b0529ad`: original globalmenu + official Fedora Unity exporter **7 aksi + 6 visual/konfigurasi + 8 setup PASS**. Private evidence authenticated34members, actual frame manually viewed. Local menu visible → actual GTK settings → local menubar hidden → original global File→New Window creates real Thunar window → exact restore. Fix: exclude application exporter from original panel/menu-consumer wrappers, applications retain exporter. Original ELFs unchanged. Supersedes combined FAIL48012655518; failure proof retained. NOT all apps/restart/login/autostart acceptance.
