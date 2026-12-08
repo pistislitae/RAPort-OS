@@ -22,7 +22,7 @@ public={}
 for name,r in modes.items():
     public[name]={'status':r['status'],'tests':{n:{'passed':c.get('passed') is True,'execution':c.get('execution','current'),'evidence_run_id':c.get('evidence_run_id')} for n,c in r.get('tests',{}).items()},
       'passed_scoped_checks':sum(c.get('passed') is True for c in r.get('tests',{}).values()),'total_scoped_checks':len(r.get('tests',{})),
-      **assess(r),**assess_remaining(r),**assess_glx_visual(r),'glx_visual_trials':r.get('glx_visual_trials',[]),'remaining_feature_tests':r.get('remaining_feature_tests',{}),'retained_evidence':r.get('retained_evidence'),'execution_mode':r.get('execution_mode','full'),'current_passed_checks':sum(c.get('passed') is True and c.get('execution')!='retained-not-retested' for c in r.get('tests',{}).values()),'full_parity':False}
+      **assess(r),**assess_remaining(r),**assess_glx_visual(r),'glx_visual_trials':r.get('glx_visual_trials',[]),'remaining_feature_tests':r.get('remaining_feature_tests',{}),'retained_remaining_evidence':r.get('retained_remaining_evidence'),'retained_evidence':r.get('retained_evidence'),'execution_mode':r.get('execution_mode','full'),'current_passed_checks':sum(c.get('passed') is True and c.get('execution')!='retained-not-retested' for c in r.get('tests',{}).values()),'full_parity':False}
 # Only chosen full-size scene set is transferred; diagnostics keep logs and genuine crops, not 3x duplicated wallpapers.
 private=root.parent/'selected-private';private.mkdir(exist_ok=True)
 for p in root.glob('container-*.log'):

@@ -51,6 +51,7 @@ COPY ci/feature_acceptance.py /opt/desert-compat/feature_acceptance.py
 COPY ci/validated-baseline.json /opt/desert-compat/validated-baseline.json
 COPY ci/glx_visual_probes.py /opt/desert-compat/glx_visual_probes.py
 COPY ci/glx_visual_acceptance.py /opt/desert-compat/glx_visual_acceptance.py
+COPY ci/remaining-retained-baseline.json /opt/desert-compat/remaining-retained-baseline.json
 COPY ci/remaining_original_probes.py /opt/desert-compat/remaining_original_probes.py
 COPY ci/remaining_acceptance.py /opt/desert-compat/remaining_acceptance.py
 COPY ci/x11_capture_diagnostics.py /opt/desert-compat/x11_capture_diagnostics.py

@@ -704,12 +704,16 @@ def runtime():
             from glx_visual_probes import run_visual
             p.result['execution_mode']='glx-visual-only; functional45checks not rerun'
             run_visual(p)
-        elif os.environ.get('DESERT_TEST_FOCUS')=='remaining-only':
+        elif os.environ.get('DESERT_TEST_FOCUS') in ['remaining-only','tiling-failed-only']:
             from remaining_original_probes import run_remaining
             p.result['execution_mode']='remaining-only; previous45behavior scope not rerun'
-            run_remaining(p)
-        else:p.test_apps();p.video_test()
-        p.result['status']={'remaining-only':'remaining-tests-recorded','glx-visual-only':'glx-visual-tests-recorded'}.get(os.environ.get('DESERT_TEST_FOCUS'),'scoped-functional-tests-recorded')
+            run_remaining(p,failed_only=os.environ.get('DESERT_TEST_FOCUS')=='tiling-failed-only')
+        else:
+            p.test_apps();p.video_test()
+            if os.environ.get('DESERT_TEST_FOCUS')=='glx-only':
+                from glx_visual_probes import run_visual
+                run_visual(p)
+        p.result['status']={'remaining-only':'remaining-tests-recorded','tiling-failed-only':'remaining-tests-recorded','glx-visual-only':'glx-visual-tests-recorded'}.get(os.environ.get('DESERT_TEST_FOCUS'),'scoped-functional-tests-recorded')
     except Exception as e:
         p.result['status']='failed';(p.out/'error.txt').write_text(type(e).__name__+': '+str(e))
         if p.mode=='picom-glx' and 'Black capture rejected' in str(e):

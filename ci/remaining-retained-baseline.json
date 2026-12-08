@@ -1,0 +1,28 @@
+{
+  "helper_hashes": {
+    "cortile": "64212f9fc0cdb48deb54370921fce3ede2552deba327e8a956d7f1793ca1f6a3",
+    "desert-calendar-notifications": "a495718b8a07183bacc4e69f899fd1080b25c8f76bf637787ddb31204226b187",
+    "desert-context-menu": "2fbe06ba1064cbce3e6286854a31cbbeedafe01a0ffdef2479c6387ce6ef1f67",
+    "desert-corners": "479712cb48fcf9bd25dd254b550327cddf689dc04241f201c3f01b331d9922e9",
+    "desert-cursor": "e4eb27ada5ac01a5defdbc23200ed69146a12702f2aab7fefad757ba862fffb8",
+    "desert-dynamic-workspaces": "eab440c0fa963c1c9cd558f37d08002f43001bf276f682c833d13120487505ab",
+    "desert-event": "210db85d9e88da7506212d6f4e4a279efc1984b5f6fe2ba3d37ad3c129353373",
+    "desert-keyboard-layout": "20441307e01c3db1717cdb40861a2e89956587acbf617a3bb930699c3431504e",
+    "desert-picom": "fdd33604b7e354a69558543fa45e145a6b3ce4c66956d7d73c697c852be84472",
+    "desert-settings": "9a9236e552f10bf5f75536726775551e8293b8af6095a459304d3588cb7f24d1",
+    "desert-software": "d882d85c123e9c65f91e1511b50b19133a8d401b8292f443c80d4602296608fc",
+    "desert-templates": "42495ac50c9c920b39f80585420d38e5b1cb8f998b9a18c472ac69032f20b795",
+    "desert-theme-daemon": "c291d979e8fba2af176f72a6299827084334d76591f2250db9c7e7587c950407",
+    "desert-timezone": "7666bdd5de82e53a1cce071e09098f696315f13ca95d6f1fab4879a195f2bcf7",
+    "skippy-xd": "03ed3e57b9615da6c082354c8eaa26d80e109309565c111a902ed32a9cdf9601",
+    "xwinwrap": "65f7c304cbf9f68b4a9a48ade0d1b5a848f30d198fbdfbdc798e0b2d42ea46a7"
+  },
+  "passed_remaining_checks": [
+    "bottom_left_no_daemon_baseline_has_no_overview",
+    "original_bottom_left_corner_opens_xfdashboard",
+    "original_cortile_stays_alive"
+  ],
+  "reason_for_focused_retry": "Two-window fixture lost Thunar client; only geometry/layout/restore remain unaccepted; corner actions must not be retested",
+  "report_sha256": "edb18269d3c990d6aac039d41dc5b9ac0872bf018726e50387a410a2be5927f1",
+  "run_id": 47963587831
+}
