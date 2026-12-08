@@ -177,6 +177,13 @@ class GUIEngineTests(unittest.TestCase):
             manifest = json.loads(z.read('desert-gui-installer-0.2.0/MANIFEST.json'))
             self.assertTrue(manifest['mandatory_Desert'])
             self.assertFalse(manifest['private_original_assets_included'])
+            unpack = self.home / 'unpacked'
+            z.extractall(unpack)
+        extracted = unpack / 'desert-gui-installer-0.2.0'
+        with patch.object(bundle, 'ROOT', extracted):
+            c = self.home / 'rebuilt.zip'
+            bundle.build(c, commit, 48110762556)
+            self.assertEqual(a.read_bytes(), c.read_bytes())
 
     def test_GUI_does_not_load_GI_until_main(self):
         # Importing code/policy tests on a headless system is not a GUI proof.

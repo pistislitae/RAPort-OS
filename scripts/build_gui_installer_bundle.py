@@ -56,7 +56,8 @@ Lisensi integrasi GUI/engine/core: GPL-3.0-or-later. Preflight: MIT.
 Lihat LICENSE-GPL-3.0, LICENSE-MIT dan NOTICE komponen.
 ''').encode()
     contents['LICENSE-GPL-3.0'] = (ROOT / 'src/powertools_addon/LICENSE').read_bytes()
-    contents['LICENSE-MIT'] = (ROOT / 'LICENSE').read_bytes()
+    mit_license = ROOT / 'LICENSE' if (ROOT / 'LICENSE').is_file() else ROOT / 'LICENSE-MIT'
+    contents['LICENSE-MIT'] = mit_license.read_bytes()
     manifest = {'version': '0.2.0', 'source_commit': commit, 'source_workflow_run': int(run),
                 'private_original_assets_included': False, 'mandatory_Desert': True,
                 'DNF_backend': 'DNF5 only', 'full_Pro_parity': False, 'full_Desert_parity': False,
