@@ -29,6 +29,9 @@ def run_original_actions(probe,packaged=False):
     if packaged:
         package_receipt=json.loads(Path('/opt/desert-compat/repository-runtime-packaging.json').read_text())
         check('default_packaged_Software_launcher_used',probe.result.get('actual_Software_launch_command')==['/usr/local/bin/desert-software'] and package_receipt.get('default_launchers_use_verified_Fedora45_signed_RPM_prefix') is True and not Path('/opt/desert-native-python-abi-probe').exists())
+    if packaged:
+        from repository_runtime_supplement import audit_original_actions
+        audit_original_actions(probe)
     audit=probe.out/'original-RPM-badge-adaptation.json';audit=json.loads(audit.read_text()) if audit.is_file() else {}
     visible=[(r,n,b) for _,r,n,b in probe.widgets() if r=='label' and len(b)==4 and min(b[:2])>=0 and min(b[2:])>0]
     changes=audit.get('changes',[])

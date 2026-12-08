@@ -61,3 +61,23 @@ class CandidateRuntimePackaging(unittest.TestCase):
         import os
         with patch.dict(os.environ,{'DESERT_TEST_FOCUS':'repository-packaged-launchers-only'}):
             self.assertFalse(selected('usr/lib64/libappmenu-gtk3-parser.so.0'));self.assertTrue(selected('usr/lib64/xfce4/panel/plugins/libdesertglobalmenu.so'))
+
+class OfficialRPMMetadataDependencyClosure(unittest.TestCase):
+    def test_exact_versioned_external_requirements_are_not_lost_to_SONAME_only(self):
+        report={'package_records':[{'actual_RPM_requires':['libc.so.6(GLIBC_2.43)(64bit)','glibc >= 2.43.9000-11','tzdata','python(abi) = 3.14','python-pip-wheel >= 23.1.2','python3-olefile','rpmlib(FileDigests) <= 4.6.0-1','libpython3.14.so.1.0()(64bit)']}],'supplemental_package_records':[{'metadata':'python3-olefile|0.47-13.fc44|noarch|Fedora Project','official_signature_verified':True,'actual_RPM_requires':['python(abi) = 3.14']}]}
+        self.assertEqual(m.external_metadata_requires(report),{'libc.so.6(GLIBC_2.43)(64bit)','glibc >= 2.43.9000-11','tzdata'})
+        self.assertIn('python-pip-wheel >= 23.1.2',m.external_metadata_requires(report,False))
+        report['supplemental_package_records']=[];self.assertIn('python3-olefile',m.external_metadata_requires(report))
+    def test_unsafe_RPM_requirement_is_rejected(self):
+        for value in ['bad\nRequires: unsafe','bad, unsafe','%unsafe']:
+            with self.assertRaises(RuntimeError):m.external_metadata_requires({'package_records':[{'actual_RPM_requires':[value]}]})
+    def test_supplement_must_match_Python314_not_newer_package_name(self):
+        import inspect,repository_runtime_supplement as r
+        text=inspect.getsource(r.prepare)
+        self.assertIn("'python(abi) = 3.14' not in requires",text)
+        self.assertIn('F45_FINGERPRINT',text);self.assertIn('rpmkeys',text)
+        self.assertIn('scriptlets_executed',text);self.assertIn('Host Python changed',text)
+        self.assertIn('all_image_formats_accepted',text)
+        root=Path(__file__).resolve().parents[1]
+        self.assertIn('apt search python3-olefile',(root/'.github/workflows/desert-feature-repair.yml').read_text())
+        self.assertIn('dnf search python3-olefile',(root/'ci/Dockerfile.desert-repair').read_text())

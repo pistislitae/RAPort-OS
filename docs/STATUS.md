@@ -2,6 +2,16 @@
 
 **Main `43dc29ae6a8656e744b919567ec6922cac498ff6` dan release tetap dibekukan. Rename RAPort OS belum dilakukan.**
 
+## Kemajuan baru — launcher RPM kandidat, bukan lagi direct ELF/env override
+
+**48064203234 SUCCESS**, source `79044cca38a7f60d654248f9cf9903e55ab8c41b`: 61 anggota bukti privat diautentikasi; dua frame asli Software/Settings diperiksa manual. Semua **9 gate Software-original + 7 gate Software + 11 gate Settings/theme + 20 setup/aksi UI** lulus. RPM kandidat5.5.7 install/verify/rollback/reinstall lulus; 2 shared files native dan core Fedora utuh; 23 berkas profil apply/rollback lulus. **Default launcher Software, Settings, theme daemon** di RPM kandidat memakai 7 RPM cohort resmi bertanda tangan Fedora45; private-built Python/GI/Pillow/ephem tidak tersisa dalam payload kandidat. JPEG8 source-built dipisah dan tetap belum diterima. Audit statis: 45 originalELFs, unresolved static dependencies0; ini bukan bukti semua dlopen/perilaku. `docs/packaged-default-launchers-actual-result.json`.
+
+**Tidak berlaku untuk main/release atau seluruh mode eksperimen lama.** Build kandidat saat ini dipilih lewat focus khusus; promosi default lintas seluruh fungsi belum diterima. Katalog/gambar semua format, transaksi UI/PolicyKit, automation, hardware/login/SELinux dan current repository/security tetap terbuka.
+
+Review lanjutan menemukan metadata RPM Pillow memerlukan `python3-olefile`, sedangkan tiga import/JPEG sebelumnya tidak membuktikan plugin FPX/MIC. Koji aktual: `python3-olefile-0.47-14.fc45` memerlukan ABI3.15 (ditolak untuk prefix3.14); candidate carry-over `0.47-13.fc44` memerlukan ABI3.14 dan mempunyai signatureFedora45. Tambahan signedRPM+uji actualOLE/plugin dan preservasi versioned externalRequires sedang disiapkan; belum dianggap PASS sebelum Actions baru. Paket pip-wheel hanya boleh diabaikan bila ensurepip benar-benar tidak dipaketkan.
+
+Target pengguna: laptop Fedora Spin Xfce. Versi terpasang/arsitektur/sesi belum diverifikasi; `scripts/laptop_preflight.py` hanya baca, tanpa root/network/identitas. Tidak ada perubahan laptop. Pemisahan privat/publik mengikuti pilihan pengguna; tidak ada perubahan visibility repo.
+
 ## Bukti GitHub Actions terbaru
 
 | Lingkup | Run | Hasil yang benar-benar diverifikasi |
@@ -14,7 +24,7 @@
 
 ## Batas paket dan keamanan
 
-Uji cohort RPM di atas adalah uji helper asli melalui prefix/env proses yang terisolasi. Integrasi prefix tersebut ke seluruh launcher/default RPM evaluasi, dependency closure paket, dan regresi install/rollback per-fungsi belum diterima; tidak berarti produk main/release sudah bermigrasi penuh.
+Run lama memakai direct ELF/env. Run48064203234 kini membuktikan default launcher di RPM kandidat, berikut install/verify/rollback/reinstall dan Software/Settings/theme scope. Promosi lintas seluruh mode, seluruh fungsi/format, current-repository/security dan main/release belum diterima.
 
 - Core Python kini mempunyai kandidat **build Fedora45 yang benar-benar ditandatangani resmi**, bukan hanya build Fedora44. Namun tetap historis; query NVR tepat pada updates saat uji kosong. Belum current-repository/security approval.
 - Cairo `1.28.0-5.fc44` dan ephem `4.2-7.fc44` adalah build carry-over dengan signature resmi Fedora45. Sufiks release tidak diubah/disamarkan; semua extension harus memerlukan `python(abi) = 3.14`. Ini tidak membuktikan seluruh closure ada di repo Fedora45 saat ini.

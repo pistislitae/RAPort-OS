@@ -1,0 +1,145 @@
+{
+  "run": 48064203234,
+  "source_commit": "79044cca38a7f60d654248f9cf9903e55ab8c41b",
+  "actual_report_SHA256": "d5a840be36772028b76c6dc05b0942424a61e9a16ffe8e9ce7561dc943a05a22",
+  "workflow_conclusion": "success",
+  "authenticated_private_member_count": 61,
+  "actual_frames_manually_viewed": [
+    "19-original-software-mousepad-search.webp",
+    "22-original-settings-official-RPM.webp"
+  ],
+  "Software_strict_checks": {
+    "seven_actual_Fedora_RPM_signatures_verified": true,
+    "actual_RPM_interpreter_and_bindings_function_checks": true,
+    "default_packaged_Software_launcher_used": true,
+    "original_Software_RPM_card_badges_match_actual_native_backend": true,
+    "original_Software_has_no_private_built_or_Ubuntu_appmenu_runtime": true,
+    "all_actually_loaded_Software_libraries_have_verified_Fedora_RPM_provenance": true,
+    "original_Software_ELF_bytes_preserved": true,
+    "original_Software_search_checks_pass": true,
+    "system_Python_preserved_in_original_UI_trial": true
+  },
+  "Software_checks": {
+    "native_available_catalog_loaded_from_real_dnf": true,
+    "native_Flatpak_AppStream_GI_imports": true,
+    "native_cache_matches_actual_mousepad_rpm": true,
+    "original_software_uses_native_python": true,
+    "actual_original_software_title_visible": true,
+    "original_software_search_returns_native_mousepad": true,
+    "original_software_process_stays_alive": true
+  },
+  "Settings_theme_strict_checks": {
+    "original_Settings_ELF_preserved": true,
+    "actual_RPM_runtime_and_stdlib_checks": true,
+    "default_packaged_Settings_launcher_used": true,
+    "original_Settings_actual_RPM_runtime": true,
+    "original_Settings_all_loaded_libraries_have_RPM_provenance": true,
+    "original_Settings_ten_pages_and_actual_panel_actions": true,
+    "original_theme_ELF_preserved": true,
+    "original_theme_actual_RPM_ephem_opened": true,
+    "original_theme_one_shot_changes_all_theme_values": true,
+    "original_theme_values_exactly_restored": true,
+    "system_Python_preserved": true
+  },
+  "current_UI_setup_and_page_action_checks": {
+    "repository_gtk_exporter_module_present": true,
+    "compositor_selection_owned": true,
+    "requested_compositor_alive": true,
+    "isolated_virtual_audio_sink_available": true,
+    "six_original_plugin_hashes_preserved": true,
+    "six_original_plugins_loaded_together": true,
+    "original_helper_hashes_preserved": true,
+    "all_original_dock_pins_have_native_entry_and_original_icon": true,
+    "original_settings_page_home": true,
+    "original_settings_page_wallpapers": true,
+    "original_settings_page_themes": true,
+    "original_settings_page_display": true,
+    "original_settings_page_fonts": true,
+    "original_settings_page_sound": true,
+    "original_settings_page_hot_corners": true,
+    "original_settings_page_panel": true,
+    "original_settings_page_tweaks": true,
+    "original_settings_panel_height_changes_real_xfconf": true,
+    "original_settings_panel_height_restores_through_ui": true,
+    "original_settings_page_video_wallpapers": true
+  },
+  "transaction": {
+    "private_evaluation_only": true,
+    "native_source_rebuild": false,
+    "production_ready": false,
+    "fedora_built_python_dependency_hashes_verified": true,
+    "default_repository_RPM_launcher_packaging_verified": true,
+    "native_python_files_verified": 2623,
+    "native_glx_compatibility_hashes_verified": true,
+    "native_software_backend_hashes_verified": true,
+    "rpm_install_test_passed": true,
+    "rpm_verify_passed": true,
+    "all_original_payload_hashes_preserved": true,
+    "rollback_removed_owned_files": true,
+    "rollback_removed_newly_introduced_owned_files": true,
+    "rollback_preserved_preexisting_shared_files": 2,
+    "rollback_preserved_native_core_hashes": true,
+    "rollback_preserved_preexisting_packages": true,
+    "installed_profile_apply_rollback_passed": true,
+    "profile_original_files_applied": 23,
+    "reinstall_passed": true,
+    "pam_lightdm_or_system_services_enabled": false,
+    "owned_files": 37155
+  },
+  "candidate_runtime_packaging": {
+    "default_launchers_use_verified_Fedora45_signed_RPM_prefix": true,
+    "private_built_Python_GI_Pillow_ephem_payload_removed": true,
+    "original_helpers_unchanged": [
+      "desert-settings",
+      "desert-software",
+      "desert-theme-daemon"
+    ],
+    "legacy_JPEG8_separate_and_unaccepted": [
+      "opt/desert-compat/jpeg8-legacy-evaluation/lib/libjpeg.so.8",
+      "opt/desert-compat/jpeg8-legacy-evaluation/lib/libjpeg.so.8.3.2"
+    ],
+    "JPEG8_official_repository_acceptance": false,
+    "current_repository_security_approval": false,
+    "full_parity": false,
+    "pruned_development_directories": [
+      "opt/desert-repository-python/prefix/usr/lib64/python3.14/ensurepip"
+    ],
+    "native_runtime_regular_files": 2623,
+    "settings_all_actions_accepted": false,
+    "python_dependency_rebuilt_on_fedora": false,
+    "runtime_origin": "actual verified official RPMs"
+  },
+  "remaining_native_dependency_summary": {
+    "verified_historical_official_RPM_prefix_regular_files": 2617,
+    "target": "Fedora45 XFCE X11 existing installation",
+    "private_source_built_ELF_runtime_migration_backlog": [
+      {
+        "path": "/opt/desert-compat/jpeg8-legacy-evaluation/lib/libjpeg.so.8.3.2",
+        "rpm_owner": "desert-original-evaluation|5.5.7-1.fc45|(none)",
+        "classification": "private-source-build-not-actual-Fedora-repository-package",
+        "replacement_or_original_ABI_blocker_open": true
+      },
+      {
+        "path": "/opt/desert-compat/libdesert-glx-software-rebind.so",
+        "rpm_owner": "desert-original-evaluation|5.5.7-1.fc45|(none)",
+        "classification": "private-source-build-not-actual-Fedora-repository-package",
+        "replacement_or_original_ABI_blocker_open": true
+      }
+    ],
+    "actual_Fedora_repository_packages_only_requirement_satisfied": false,
+    "source_build_does_not_count_as_Fedora_repository_provider": true,
+    "original_ELF_count": 45,
+    "native_provider_replacement_backlog": [
+      "/usr/lib64/xfce4/panel/plugins/libdocklike.so",
+      "/usr/lib64/xfce4/panel/plugins/libwckbuttons.so"
+    ],
+    "unresolved_static_dependencies": [],
+    "all_original_upstream_libraries_replaced_with_native_Fedora": false,
+    "all_features_functionally_accepted": false,
+    "not_an_entire_Ubuntu_OS_library_inventory": true,
+    "scope": "All original ELFs packaged by this desktop port, plus actually loaded libraries in current processes. Static dependency resolution is not feature/action acceptance or proof of every dlopen path."
+  },
+  "scope": "Installed candidate RPM DEFAULT Software, Settings and theme launchers. All scoped search/badge/pages/panel/theme-one-shot/provenance checks and RPM install/verify/rollback/reinstall pass. Original helper ELFs unchanged; private-built Python/GI/Pillow/ephem removed from candidate payload. Historical signed RPM prefix is not current-repository/security approval; not all image formats, UI transactions/PolicyKit, automatic themes or physical hardware/login. Legacy evaluation paths outside this focus remain unaccepted.",
+  "full_parity": false,
+  "main_release_modified": false
+}

@@ -19,9 +19,26 @@ def launcher(name):
       'export PYTHONDONTWRITEBYTECODE=1\n'+extra+
       'exec /usr/libexec/desert-original-binaries/'+name+' "$@"\n')
 
+def external_metadata_requires(report,ensurepip_omitted=True):
+    # Keep actual signed RPM versioned-library and non-Python requirements.
+    # Only process-local providers already packaged are omitted from HOST Requires.
+    internal={'python(abi) = 3.14','python3-libs(x86-64) = 3.14.4-2.fc45','python3-cairo(x86-64) >= 1.16.0','python3-gobject-base(x86-64) = 3.56.2-1.fc45'}
+    extra=report.get('supplemental_package_records',[])
+    if any(x.get('metadata')=='python3-olefile|0.47-13.fc44|noarch|Fedora Project' and x.get('official_signature_verified') is True for x in extra):internal.add('python3-olefile')
+    result=set()
+    for row in report.get('package_records',[])+extra:
+        for requirement in row.get('actual_RPM_requires',[]):
+            if '\n' in requirement or '\r' in requirement or ',' in requirement or '%' in requirement:raise RuntimeError('Unsafe actual RPM requirement')
+            if requirement in internal or requirement.startswith(('rpmlib(','libpython3.14.so.1.0(')):continue
+            if ensurepip_omitted and requirement=='python-pip-wheel >= 23.1.2':continue
+            result.add(requirement)
+    return result
+
 def migrate(payload,hashes,root=REPO_ROOT):
     report=json.loads((root/'preparation.json').read_text());records=report.get('package_records',[])
     if report.get('cohort_signing_release')!='45' or report.get('exact_core_RPM_versions_match') is not True or len(records)!=7 or not all(x.get('official_signature_verified') is True and x.get('scriptlets_executed') is False for x in records):raise RuntimeError('Verified Fedora45 signed cohort prerequisite missing')
+    extra=report.get('supplemental_package_records',[])
+    if extra and (len(extra)!=1 or any(x.get('official_signature_verified') is not True or x.get('scriptlets_executed') is not False for x in extra)):raise RuntimeError('Unverified supplemental RPM')
     rows=json.loads(gzip.decompress((root/'reports/actual-RPM-file-hashes.json.gz').read_bytes()));expected={x['path']:x['sha256'] for x in rows}
     source=root/'prefix';target=payload/REPO_ROOT.relative_to('/');target.mkdir(parents=True,exist_ok=True)
     if any(x.is_symlink() for x in source.rglob('*')):raise RuntimeError('Unexpected source-prefix symlink; only verified regular RPM members allowed')
@@ -62,7 +79,7 @@ def migrate(payload,hashes,root=REPO_ROOT):
         entry=payload/'usr/local/bin'/name;entry.write_text(launcher(name));entry.chmod(0o755)
     native_hashes={p.relative_to(payload).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for base in [target,jpeg] for p in base.rglob('*') if p.is_file() and not p.is_symlink()}
     meta=payload/'opt/desert-compat';(meta/'native-python-file-hashes.json').write_text(json.dumps(native_hashes,indent=2))
-    receipt={'default_launchers_use_verified_Fedora45_signed_RPM_prefix':True,'private_built_Python_GI_Pillow_ephem_payload_removed':not old.exists(),'original_helpers_unchanged':list(HELPERS),'actual_RPMs':records,'legacy_JPEG8_separate_and_unaccepted':kept,'JPEG8_official_repository_acceptance':False,'current_repository_security_approval':False,'full_parity':False,'pruned_development_directories':pruned}
+    receipt={'default_launchers_use_verified_Fedora45_signed_RPM_prefix':True,'private_built_Python_GI_Pillow_ephem_payload_removed':not old.exists(),'original_helpers_unchanged':list(HELPERS),'actual_RPMs':records,'supplemental_actual_RPMs':extra,'legacy_JPEG8_separate_and_unaccepted':kept,'JPEG8_official_repository_acceptance':False,'current_repository_security_approval':False,'full_parity':False,'pruned_development_directories':pruned}
     (meta/'repository-runtime-packaging.json').write_text(json.dumps(receipt,indent=2))
     (meta/'native-python-abi-report.json').write_text(json.dumps({'runtime_origin':'verified actual Fedora45-signed RPM bytes, not private source build','native_runtime_size':316592,'runtime_size_matches_original':True,'packaging_receipt':receipt},indent=2))
     needed=set()
@@ -74,4 +91,6 @@ def migrate(payload,hashes,root=REPO_ROOT):
         for name in re.findall(r'\(NEEDED\).*?\[(.*?)\]',result.stdout):
             if not re.fullmatch(r'[A-Za-z0-9_.+-]+\.so(?:\.[0-9]+)*',name):raise RuntimeError('Invalid actual RPM SONAME')
             if not (target/'prefix/usr/lib64'/name).is_file():needed.add(name+'()(64bit)')
+    ensurepip_omitted=not any((target/f'prefix/usr/{lib}/python3.14/ensurepip').exists() for lib in ['lib','lib64'])
+    needed.update(external_metadata_requires(report,ensurepip_omitted))
     return {**receipt,'native_runtime_regular_files':len(native_hashes),'native_runtime_requires':sorted(needed),'settings_all_actions_accepted':False,'python_dependency_rebuilt_on_fedora':False,'runtime_origin':'actual verified official RPMs'}

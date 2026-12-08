@@ -96,3 +96,7 @@ COPY ci/repository_python_original_actions.py /opt/desert-compat/
 COPY src/fedora_software_api/ /project/src/fedora_software_api/
 
 COPY ci/package_repository_runtime.py /opt/desert-compat/
+
+# Public-only signed OLE supplement. Python3.15 packages are NOT mapped into 3.14.
+COPY ci/repository_runtime_supplement.py /opt/desert-compat/
+RUN dnf search python3-olefile && dnf repoquery --requires python3-olefile && GITHUB_ACTIONS=true python3 /opt/desert-compat/repository_runtime_supplement.py /opt/desert-repository-python
