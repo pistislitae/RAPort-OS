@@ -1,0 +1,212 @@
+{
+  "run": 48016898673,
+  "source_commit": "1ee8633d311411f0eeabc352b2195cdc4b0529ad",
+  "feature_status_sha256": "64d032b24e5aa3ab75207601b3bfe0079d5471a5dd50b4c14c9826067a21b385",
+  "private_evidence_authenticated": true,
+  "private_member_count": 34,
+  "actual_frame_manually_viewed": true,
+  "all_repository_exporter_action_checks_passed": true,
+  "all_repository_exporter_visual_checks_passed": true,
+  "action_checks": {
+    "original_ubuntu_appmenu_libraries_absent": {
+      "passed": true,
+      "execution": "current",
+      "detail": {}
+    },
+    "unity_exporter_and_parser_owned_by_actual_Fedora_RPMs": {
+      "passed": true,
+      "execution": "current",
+      "detail": {
+        "rpm_owners": [
+          "unity-gtk3-module|0.0.0+17.04.20170403-25.fc45|Fedora Project",
+          "libunity-gtk3-parser|0.0.0+17.04.20170403-25.fc45|Fedora Project"
+        ]
+      }
+    },
+    "actual_Thunar_loads_Fedora_unity_exporter": {
+      "passed": true,
+      "execution": "current",
+      "detail": {}
+    },
+    "actual_GTK_menu_export_property": {
+      "passed": true,
+      "execution": "current",
+      "detail": {}
+    },
+    "original_globalmenu_File_visible": {
+      "passed": true,
+      "execution": "current",
+      "detail": {}
+    },
+    "original_globalmenu_New_Window_creates_real_Thunar_window": {
+      "passed": true,
+      "execution": "current",
+      "detail": {
+        "actual_action": {
+          "before_windows": [
+            "0x02c00007"
+          ],
+          "new_window_item_found": true,
+          "created_windows": [
+            "0x02c007bb"
+          ]
+        }
+      }
+    },
+    "Thunar_window_state_restored": {
+      "passed": true,
+      "execution": "current",
+      "detail": {
+        "before": [],
+        "after": []
+      }
+    }
+  },
+  "visual_checks": {
+    "original_menu_consumer_does_not_self_export": {
+      "passed": true,
+      "execution": "current",
+      "detail": {
+        "actual_processes": [
+          {
+            "pid": 95,
+            "command": "xfce4-panel",
+            "original_globalmenu_plugin_loaded": false,
+            "application_exporter_loaded": false
+          },
+          {
+            "pid": 139,
+            "command": "/usr/lib64/xfce4/panel/wrapper-2.0",
+            "original_globalmenu_plugin_loaded": true,
+            "application_exporter_loaded": false
+          }
+        ]
+      }
+    },
+    "counterfactual_local_menu_visible_before_shell_export": {
+      "passed": true,
+      "execution": "current",
+      "detail": {
+        "actual_local_menu": [
+          [
+            "menu",
+            "File",
+            [
+              435,
+              247,
+              38,
+              28
+            ]
+          ]
+        ]
+      }
+    },
+    "actual_shell_shows_menubar_setting_received_by_GTK": {
+      "passed": true,
+      "execution": "current",
+      "detail": {
+        "settings": {
+          "gtk-shell-shows-menubar": true,
+          "gtk-shell-shows-app-menu": true
+        }
+      }
+    },
+    "local_Thunar_menubar_hidden_with_global_menu": {
+      "passed": true,
+      "execution": "current",
+      "detail": {
+        "actual_local_menu_after": []
+      }
+    },
+    "global_menu_action_still_works_with_local_menubar_hidden": {
+      "passed": true,
+      "execution": "current",
+      "detail": {
+        "actual_action": {
+          "before_windows": [
+            "0x02c0159f"
+          ],
+          "new_window_item_found": true,
+          "created_windows": [
+            "0x02c01eb3"
+          ]
+        }
+      }
+    },
+    "shell_menu_settings_exactly_restored": {
+      "passed": true,
+      "execution": "current",
+      "detail": {
+        "before": {
+          "/Gtk/ShellShowsMenubar": {
+            "exists": false,
+            "value": ""
+          },
+          "/Gtk/ShellShowsAppMenu": {
+            "exists": false,
+            "value": ""
+          }
+        },
+        "after": {
+          "/Gtk/ShellShowsMenubar": {
+            "exists": false,
+            "value": ""
+          },
+          "/Gtk/ShellShowsAppMenu": {
+            "exists": false,
+            "value": ""
+          }
+        }
+      }
+    }
+  },
+  "setup_checks": {
+    "repository_gtk_exporter_module_present": {
+      "passed": true,
+      "execution": "current",
+      "evidence_run_id": null
+    },
+    "compositor_selection_owned": {
+      "passed": true,
+      "execution": "current",
+      "evidence_run_id": null
+    },
+    "requested_compositor_alive": {
+      "passed": true,
+      "execution": "current",
+      "evidence_run_id": null
+    },
+    "isolated_virtual_audio_sink_available": {
+      "passed": true,
+      "execution": "current",
+      "evidence_run_id": null
+    },
+    "six_original_plugin_hashes_preserved": {
+      "passed": true,
+      "execution": "current",
+      "evidence_run_id": null
+    },
+    "six_original_plugins_loaded_together": {
+      "passed": true,
+      "execution": "current",
+      "evidence_run_id": null
+    },
+    "original_helper_hashes_preserved": {
+      "passed": true,
+      "execution": "current",
+      "evidence_run_id": null
+    },
+    "all_original_dock_pins_have_native_entry_and_original_icon": {
+      "passed": true,
+      "execution": "current",
+      "evidence_run_id": null
+    },
+    "original_global_menu_creates_real_thunar_window": {
+      "passed": true,
+      "execution": "current",
+      "evidence_run_id": null
+    }
+  },
+  "full_parity": false,
+  "scope": "Actual official Fedora unity exporter+original Desert plugin, local GTK3 Thunar actions, counterfactual menubar visible\u2192hidden plus real global File New Window and exact restore. Exclude Unity application exporter from original panel/menu consumer to prevent self-export. Not all GTK/Qt/Electron apps, restart/login/autostart persistence, physical GPU, nor full desktop parity."
+}

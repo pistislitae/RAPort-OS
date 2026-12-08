@@ -838,5 +838,116 @@
     "unity_combined48012655518": "AuthenticatedFAIL4of5visual:actualnativeCtrlNcreatesnewThunarXIDandlocalmenubarhiddenwithbothGTKsettingsTRUE,butoriginalglobalpanelmenu/actionnotavailable;exportpropertyretainsnewGMenuobjectpathandbusname. CombinedfunctionalvisualparityNOTaccepted; needprotocol/sourceanalysis notweakenedchecks.",
     "official_python3144_static_run": 48014474595,
     "official_python3144_static_result": "OfficialKojiPython3.14.4-2.fc44 actualsignedRPMverifiedwithfullpinnedFedora44key; actual_PyRuntime316592MATCHoriginal. OfficialunsignedRPMplusoriginalofficialsigcacheattached,mainheader/payloadpreserved,newsignaturegeneratedFALSE. Notprivatebuild/Ubuntu. HistoricalFedora44notcurrentFedora45repo; security/imports/fullABI/originalUIactionNOTaccepted/nohostinstall."
+  },
+  "latest_verified_official_unity_combined_original_action": {
+    "run": 48016898673,
+    "source_commit": "1ee8633d311411f0eeabc352b2195cdc4b0529ad",
+    "feature_status_sha256": "64d032b24e5aa3ab75207601b3bfe0079d5471a5dd50b4c14c9826067a21b385",
+    "private_evidence_authenticated": true,
+    "private_member_count": 34,
+    "actual_frame_manually_viewed": true,
+    "all_repository_exporter_action_checks_passed": true,
+    "all_repository_exporter_visual_checks_passed": true,
+    "full_parity": false,
+    "scope": "Actual official Fedora unity exporter+original Desert plugin, local GTK3 Thunar actions, counterfactual menubar visible\u2192hidden plus real global File New Window and exact restore. Exclude Unity application exporter from original panel/menu consumer to prevent self-export. Not all GTK/Qt/Electron apps, restart/login/autostart persistence, physical GPU, nor full desktop parity."
+  },
+  "latest_verified_official_RPM_python_prefix_runtime": {
+    "run": 48016895391,
+    "source_commit": "1ee8633d311411f0eeabc352b2195cdc4b0529ad",
+    "runtime_report_sha256": "729a9de63cec54bfc3aac40cde234df111c289d500b2c716be49ea80aed94f06",
+    "checks": {
+      "actual_interpreter_reports_3144": true,
+      "all_three_actual_RPM_imports_pass": true,
+      "all_extension_paths_from_actual_RPM_prefix": true,
+      "actual_libpython_loaded_from_RPM_prefix": true,
+      "JPEG_decode_matches_current_Fedora_reference": true,
+      "ephem_matches_current_Fedora_reference": true,
+      "host_system_Python_preserved": true
+    },
+    "all_repository_RPM_prefix_import_checks_passed": true,
+    "actual_interpreter_version": "3.14.4 (main, Apr 16 2026, 00:00:00) [GCC 16.0.1 20260321 (Red Hat 16.0.1-0)]",
+    "actual_imports": {
+      "GI": {
+        "passed": true,
+        "path": "/review/prefix/usr/lib64/python3.14/site-packages/gi/_gi.cpython-314-x86_64-linux-gnu.so"
+      },
+      "Pillow": {
+        "passed": true,
+        "path": "/review/prefix/usr/lib64/python3.14/site-packages/PIL/_imaging.cpython-314-x86_64-linux-gnu.so",
+        "decoded_RGB_sha256": "ab8cbae94dbf5400996f74d12b6f2b04192f0b1c9fd1ad2d73c0ee4c4fb1f302"
+      },
+      "ephem": {
+        "passed": true,
+        "path": "/review/prefix/usr/lib64/python3.14/site-packages/ephem/_libastro.cpython-314-x86_64-linux-gnu.so",
+        "sun_ra": 4.406908686288024,
+        "sun_dec": -0.3920484935976859
+      }
+    },
+    "package_records": [
+      {
+        "RPM": "python3-3.14.3-2.fc44.x86_64.rpm",
+        "sha256": "7db6a488efe47ee7a811e22ea40f44dfc1b795204a49c5f420e9ff2a2dc959eb",
+        "official_signature_verified": true,
+        "metadata": "python3|3.14.3-2.fc44|x86_64|Fedora Project",
+        "regular_payload_files": 4,
+        "scriptlets_executed": false
+      },
+      {
+        "RPM": "python3-cairo-1.28.0-5.fc44.x86_64.rpm",
+        "sha256": "3274507dd9e771f593ecbb125e3d3b22a2d8adb6ac9abadf98280ea8579a92dd",
+        "official_signature_verified": true,
+        "metadata": "python3-cairo|1.28.0-5.fc44|x86_64|Fedora Project",
+        "regular_payload_files": 12,
+        "scriptlets_executed": false
+      },
+      {
+        "RPM": "python3-ephem-4.2-7.fc44.x86_64.rpm",
+        "sha256": "04c1655ce959068c8e0da2e5a8f529325e3ff7c1d618b3783be293eea1a77c24",
+        "official_signature_verified": true,
+        "metadata": "python3-ephem|4.2-7.fc44|x86_64|Fedora Project",
+        "regular_payload_files": 114,
+        "scriptlets_executed": false
+      },
+      {
+        "RPM": "python3-gobject-3.56.2-1.fc44.x86_64.rpm",
+        "sha256": "b766fb2f0690aa9a6f6f1f2539c91295aaed6c505dfbdb545d9f16c742a58be4",
+        "official_signature_verified": true,
+        "metadata": "python3-gobject|3.56.2-1.fc44|x86_64|Fedora Project",
+        "regular_payload_files": 1,
+        "scriptlets_executed": false
+      },
+      {
+        "RPM": "python3-gobject-base-3.56.2-1.fc44.x86_64.rpm",
+        "sha256": "e3553383160607dd55c11f5c89f490bf3aa6c57af6ba334198f40ffb50538c0f",
+        "official_signature_verified": true,
+        "metadata": "python3-gobject-base|3.56.2-1.fc44|x86_64|Fedora Project",
+        "regular_payload_files": 82,
+        "scriptlets_executed": false
+      },
+      {
+        "RPM": "python3-libs-3.14.4-2.fc44.x86_64.rpm",
+        "sha256": "2c7191fb0fcb042b7e14d07fb8cdeb92d4fd8653396da8e391bbecd75de0c72e",
+        "official_signature_verified": true,
+        "metadata": "python3-libs|3.14.4-2.fc44|x86_64|Fedora Project",
+        "regular_payload_files": 2111,
+        "scriptlets_executed": false
+      },
+      {
+        "RPM": "python3-pillow-12.1.0-2.fc44.x86_64.rpm",
+        "sha256": "5d52b2b9f58c5faa7a1df6c62bbb205567d16cf645fea0567cbdd42bd72a3bef",
+        "official_signature_verified": true,
+        "metadata": "python3-pillow|12.1.0-2.fc44|x86_64|Fedora Project",
+        "regular_payload_files": 305,
+        "scriptlets_executed": false
+      }
+    ],
+    "host_Python_unchanged": true,
+    "source_built_runtime_used": false,
+    "Ubuntu_runtime_used": false,
+    "current_Fedora45_repository_only_compliance": false,
+    "original_UI_actions_accepted": false,
+    "security_approval": false,
+    "full_parity": false,
+    "scope": "Signed historical Fedora44 RPMs in separate process prefix on Fedora45. Actual imports/image/astronomy comparisons to current Fedora packages only; not original Desert behavior or full closure/security/current Fedora45 repo compliance."
   }
 }
