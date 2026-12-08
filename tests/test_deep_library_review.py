@@ -86,3 +86,11 @@ class OfficialReleasePythonResearch(unittest.TestCase):
         self.assertNotIn("'install'",s);self.assertIn("'download'",s);self.assertIn("'search'",s)
         self.assertIn("'--repo=fedora'",s);self.assertIn("'cross_release_packages_installed':False",s)
         self.assertIn("'original_application_accepted':False",s)
+
+class HistoricalOfficialPythonProvenance(unittest.TestCase):
+    def test_no_new_key_bootstrap_no_install_no_current_repo_claim(self):
+        root=Path(__file__).resolve().parents[1];s=(root/'ci/review_official_historical_python.py').read_text()
+        self.assertNotIn("'install'",s);self.assertIn('existing_official_key_RPM_owner',s)
+        self.assertIn("'--dbpath'",s);self.assertIn('Signature.*OK',s)
+        self.assertIn("'Fedora45_repository_only_compliance':False",s)
+        self.assertIn('24*1024**2',s)

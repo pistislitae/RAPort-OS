@@ -141,6 +141,9 @@ jobs:
           persist-credentials: false
       - name: Inspect release44 official Python RPM without cross-release installation
         run: python3 ci/review_fedora44_python314.py artifacts/python314-release-review
+      - name: Inspect signed historical official Python3144 without installation
+        if: always()
+        run: python3 ci/review_official_historical_python.py artifacts/python314-release-review
       - uses: actions/upload-artifact@v4
         if: always()
         with:
