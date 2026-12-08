@@ -32,6 +32,7 @@ jobs:
               dnf repolist > artifacts/repository-library-discovery/fedora-repositories.txt
               python3 ci/repository_package_discovery.py docs/repository-library-discovery-plan.json artifacts/repository-library-discovery
               python3 ci/verify_repository_runtime.py artifacts/repository-library-discovery
+              gzip -9 artifacts/repository-library-discovery/fedora-tooling-search.txt
             '
           else
             docker run --rm -v "$PWD:/project" -w /project ubuntu:26.04 bash -euc '
@@ -39,8 +40,13 @@ jobs:
               apt search python3 > artifacts/repository-library-discovery/ubuntu-tooling-search.txt 2>&1
               apt show python3 >> artifacts/repository-library-discovery/ubuntu-tooling-search.txt 2>&1
               DEBIAN_FRONTEND=noninteractive apt-get -y install python3
+              apt search apt-file >> artifacts/repository-library-discovery/ubuntu-tooling-search.txt 2>&1
+              apt show apt-file >> artifacts/repository-library-discovery/ubuntu-tooling-search.txt 2>&1
+              DEBIAN_FRONTEND=noninteractive apt-get -y install apt-file
+              apt-file update
               apt-cache policy > artifacts/repository-library-discovery/ubuntu-repositories.txt
               python3 ci/repository_package_discovery.py docs/repository-library-discovery-plan.json artifacts/repository-library-discovery
+              gzip -9 artifacts/repository-library-discovery/ubuntu-tooling-search.txt
             '
           fi
       - uses: actions/upload-artifact@v4

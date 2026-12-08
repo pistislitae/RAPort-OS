@@ -50,13 +50,24 @@ def main():
         with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:mappings=list(pool.map(lookup,items))
         # File capabilities can require uncached filelists: fetch normally, serially.
         mappings.extend(lookup((None,c)) for c in plan.get('extra_capabilities',[]) if c.startswith('/'))
+    else:
+        def apt_lookup(soname):
+            row=run(['apt-file','--package-only','--regexp','search','/'+re.escape(soname)+'$'])
+            providers=sorted(set(l.strip() for l in row['stdout'].splitlines() if re.fullmatch(r'[a-z0-9][a-z0-9+.-]+(?::[a-z0-9]+)?',l.strip())))
+            # apt-file documents exit1 for a valid query with no matches.
+            if row['returncode']==1 and not row['stdout'].strip() and not row['stderr'].strip():row['valid_no_provider_result']=True
+            return {'original_required_soname':soname,'searched_term':search_term(soname),'apt_file_returncode':row['returncode'],
+              'actual_Ubuntu_repository_package_providers':providers,
+              'not_original_ISO_installed_package_owner_proof':True}
+        with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+            mappings=list(pool.map(apt_lookup,sorted(set(plan['sonames']+['libpython3.14.so.1.0','libjpeg.so.8']))))
     raw=json.dumps(sorted(logs,key=lambda r:r['argv']),indent=2).encode();z=gzip.compress(raw,9,mtime=0)
     (out/(distro+'-actual-command-outputs.json.gz')).write_bytes(z)
     report={'distribution':distro,'os_release':release,'original_inventory_scope':plan['origin'],
       'original_selected_ELF_count':plan['original_ELF_count'],'original_soname_count':len(plan['sonames']),
       'actual_search_command_count':len(searches),'all_search_commands_executed':all(r['returncode'] is not None for r in searches),
-      'discovery_completed_without_command_errors':all(r['returncode']==0 for r in logs),
-      'command_errors':[{'argv':r['argv'],'returncode':r['returncode'],'stderr':r['stderr'][-2500:]} for r in logs if r['returncode']!=0],
+      'discovery_completed_without_command_errors':all(r['returncode']==0 or r.get('valid_no_provider_result') for r in logs),
+      'command_errors':[{'argv':r['argv'],'returncode':r['returncode'],'stderr':r['stderr'][-2500:]} for r in logs if r['returncode']!=0 and not r.get('valid_no_provider_result')],
       'soname_mappings':mappings,'command_log_sha256':hashlib.sha256(raw).hexdigest(),
       'command_log_gzip_sha256':hashlib.sha256(z).hexdigest(),'packages_installed_by_this_script':False,
       'repository_metadata_not_original_ISO_installed_package_versions':True,'all_requested_Fedora_repository_dependencies_satisfied':False,

@@ -39,3 +39,16 @@ class RepositoryDiscovery(unittest.TestCase):
         self.assertIn("x[4]=='Fedora Project'",s)
         self.assertIn('all_required_modules_import_with_repository_Python314',s)
         self.assertIn('size_match_alone_is_not_original_app_acceptance',s)
+
+    def test_ubuntu_package_owner_candidates_are_queried_by_actual_file_not_guessed_from_fedora_name(self):
+        root=Path(__file__).resolve().parents[1];s=(root/'ci/repository_package_discovery.py').read_text()
+        self.assertIn("['apt-file','--package-only','--regexp','search'",s)
+        self.assertIn('not_original_ISO_installed_package_owner_proof',s)
+        self.assertIn('valid_no_provider_result',s)
+        plan=json.loads((root/'docs/repository-library-discovery-plan.json').read_text())
+        self.assertIn('python3.14dist(pygobject)',plan['extra_capabilities'])
+    def test_base_python_abi_trial_is_selected_from_real_repo_metadata_no_foreign_version_guess(self):
+        root=Path(__file__).resolve().parents[1];s=(root/'ci/verify_repository_runtime.py').read_text()
+        self.assertIn("r[3]=='fedora' and r[4]=='Fedora Project'",s)
+        self.assertIn("['dnf','-y','downgrade',*specs]",s)
+        self.assertIn('actual_Fedora_base_version_ABI_trial',s)
