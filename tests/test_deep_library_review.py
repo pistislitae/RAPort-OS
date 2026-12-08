@@ -107,3 +107,37 @@ class ExistingOfficialSignatureCache(unittest.TestCase):
         self.assertEqual(result[96+len(cached):],body);self.assertEqual(digest,hashlib.sha256(body).hexdigest())
         with self.assertRaises(ValueError):attach_existing_official_signature(b'not an RPM',cached)
         with self.assertRaises(ValueError):attach_existing_official_signature(lead+old+body,b'invalid signature cache')
+
+class ActualRepositoryPrefixRuntime(unittest.TestCase):
+    def test_reference_probe_executes_all_dependency_probes_with_hash_support(self):
+        from repository_python_runtime_review import PROBE
+        compile(PROBE,'actual-runtime-probe','exec')
+        self.assertIn("scope={'r':detail,'hashlib':hashlib}",PROBE)
+    def test_networkless_unprivileged_readonly_runtime_and_narrow_context(self):
+        root=Path(__file__).resolve().parents[1]
+        s=(root/'.github/workflows/component-dependencies.yml').read_text();self.assertIn('--network none --read-only --user 65534:65534',s)
+        ignore=(root/'ci/Dockerfile.repository-python-review.dockerignore').read_text()
+        for name in ['review_official_historical_python.py','inspect_jpeg8_repository_candidate.py','repository_python_runtime_review.py']:self.assertIn('!ci/'+name,ignore)
+        self.assertNotIn('!ci/**',ignore)
+    def test_runtime_never_infers_original_action_or_security_parity_from_imports(self):
+        import inspect,repository_python_runtime_review as m
+        s=inspect.getsource(m.runtime)
+        for field in ['original_UI_actions_accepted','security_approval','full_parity','current_Fedora45_repository_only_compliance']:self.assertIn("'"+field+"':False",s)
+        self.assertIn("if os.getuid()==0:raise",s)
+    def test_preparation_extraction_is_not_host_installation(self):
+        import inspect,repository_python_runtime_review as m
+        s=inspect.getsource(m.prepare);self.assertNotIn("'install'",s);self.assertIn('regular_cpio_files',s)
+        self.assertIn('official_signature_verified',s);self.assertIn('Host Python changed',s)
+
+class GlobalMenuConsumerIsolation(unittest.TestCase):
+    def test_consumer_isolation_is_required_separately_from_application_export(self):
+        from repository_exporter_actions import VISUAL_REQUIRED,assess_visual
+        self.assertIn('original_menu_consumer_does_not_self_export',VISUAL_REQUIRED)
+        root=Path(__file__).resolve().parents[1];s=(root/'ci/desert_feature_repair.py').read_text()
+        self.assertIn("panel_env={**os.environ,'GTK_MODULES':'gail:atk-bridge'}",s)
+        self.assertIn("'panel',env=panel_env",s)
+    def test_protocol_trace_is_observation_not_direct_action_acceptance(self):
+        import inspect,repository_exporter_actions as m
+        s=inspect.getsource(m.trace_menu_export)
+        self.assertIn('org.gtk.Menus.Start',s);self.assertIn('GetMenus',s)
+        self.assertNotIn('Activate',s);self.assertNotIn('passed',s)

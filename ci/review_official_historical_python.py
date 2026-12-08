@@ -84,6 +84,10 @@ def main():
             rpm=tmp/filename;rpm.write_bytes(data);report['RPM_sha256']=hashlib.sha256(data).hexdigest()
             sig=run(['rpmkeys','--dbpath',str(db),'--checksig','--verbose',str(rpm)]);report['signature_verified_against_existing_official_key']=sig.returncode==0 and bool(re.search(r'Signature.*OK',sig.stdout,re.I)) and 'NOKEY' not in sig.stdout+sig.stderr
             if not report['signature_verified_against_existing_official_key']:raise RuntimeError('Historical RPM official signature verification failed')
+            if len(sys.argv)==4 and sys.argv[2]=='--keep-verified-rpm':
+                import shutil
+                keep=Path(sys.argv[3]);keep.mkdir(parents=True,exist_ok=True);shutil.copyfile(rpm,keep/filename)
+                report['verified_RPM_retained_in_disposable_runner_directory']=str(keep/filename)
             q=run(['rpm','-qp','--qf',r'%{NAME}|%{VERSION}-%{RELEASE}|%{ARCH}|%{VENDOR}|%{BUILDHOST}|%{SOURCERPM}\n',str(rpm)]);report['actual_RPM_provenance']=q.stdout
             payload=subprocess.run(['rpm2cpio',str(rpm)],capture_output=True,check=True,timeout=90).stdout
             if len(payload)>160*1024**2:raise RuntimeError('Payload inspection budget exceeded')

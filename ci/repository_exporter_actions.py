@@ -10,7 +10,7 @@ def assess_exporter(result):
     passed=result.get('status')=='repository-exporter-actions-recorded' and SETUP<=set(setup) and all(v.get('passed') is True for v in setup.values()) and REQUIRED<=set(checks) and all(v.get('passed') is True for v in checks.values())
     return {'all_repository_exporter_action_checks_passed':passed,'repository_exporter_limits':['Original six panel ELFs and real File/New Window plus restoration only; not all GTK/Qt/Electron applications or full desktop parity','Other private-built runtimes remain migration gaps; no entire Fedora-repository-only compliance claim']}
 
-VISUAL_REQUIRED={'counterfactual_local_menu_visible_before_shell_export','actual_shell_shows_menubar_setting_received_by_GTK','local_Thunar_menubar_hidden_with_global_menu','global_menu_action_still_works_with_local_menubar_hidden','shell_menu_settings_exactly_restored'}
+VISUAL_REQUIRED={'original_menu_consumer_does_not_self_export','counterfactual_local_menu_visible_before_shell_export','actual_shell_shows_menubar_setting_received_by_GTK','local_Thunar_menubar_hidden_with_global_menu','global_menu_action_still_works_with_local_menubar_hidden','shell_menu_settings_exactly_restored'}
 
 def assess_visual(result):
     checks=result.get('repository_exporter_visual_checks',{})
@@ -64,6 +64,15 @@ def run_visual(probe,allow_restart=False):
     checks={};probe.result['repository_exporter_visual_checks']=checks
     def check(k,v,**details):checks[k]={'passed':bool(v),'execution':'current','detail':details}
     def local_files():return [(r,n,b) for _,r,n,b in probe.widgets() if n.replace('_','')=='File' and r in ['menu item','menu'] and len(b)==4 and b[0]>=0 and b[1]>40 and b[2]>0 and b[3]>0]
+    panel_rows=[]
+    for proc in Path('/proc').glob('[0-9]*'):
+        try:
+            maps=(proc/'maps').read_text();command=(proc/'cmdline').read_bytes().split(b'\0')[0].decode(errors='replace')
+        except OSError:continue
+        if 'libdesertglobalmenu' in maps or Path(command).name=='xfce4-panel':
+            panel_rows.append({'pid':int(proc.name),'command':command,'original_globalmenu_plugin_loaded':'libdesertglobalmenu' in maps,'application_exporter_loaded':'libunity-gtk-module.so' in maps})
+    check('original_menu_consumer_does_not_self_export',any(x['original_globalmenu_plugin_loaded'] for x in panel_rows) and all(not x['application_exporter_loaded'] for x in panel_rows),actual_processes=panel_rows)
+    trace_menu_export(probe,'before-shell-menu-settings')
     props=['/Gtk/ShellShowsMenubar','/Gtk/ShellShowsAppMenu'];before={}
     for prop in props:
         q=probe.run(['xfconf-query','-c','xsettings','-p',prop]);before[prop]={'exists':q.returncode==0,'value':q.stdout.strip()}
@@ -97,6 +106,7 @@ def run_visual(probe,allow_restart=False):
         for wid in probe.thunar_window_ids():
             p=probe.run(['xprop','-id',wid,'_NET_WM_PID','_GTK_UNIQUE_BUS_NAME','_GTK_MENUBAR_OBJECT_PATH']);export_properties.append(p.stdout+p.stderr)
         (probe.out/'shell-menu-export-properties-after-change.txt').write_text('\n'.join(export_properties))
+        trace_menu_export(probe,'after-shell-menu-settings')
         local_after=local_files();check('local_Thunar_menubar_hidden_with_global_menu',bool(local_before) and not local_after,actual_local_menu_after=local_after)
         focus_thunar(probe)
         probe.global_menu_action();state=probe.result.get('global_menu_action',{})
@@ -109,3 +119,20 @@ def run_visual(probe,allow_restart=False):
             probe.run(args+(['-s',state['value']] if state['exists'] else ['--reset']))
             q=probe.run(args);restored[prop]={'exists':q.returncode==0,'value':q.stdout.strip()}
         check('shell_menu_settings_exactly_restored',restored==before,before=before,after=restored)
+
+def trace_menu_export(probe,label):
+    """Observe the actual local DBus menu model, registrar and active X window."""
+    rows=[]
+    for wid in probe.thunar_window_ids():
+        props=probe.run(['xprop','-id',wid,'_GTK_UNIQUE_BUS_NAME','_GTK_MENUBAR_OBJECT_PATH'])
+        bus=re.search(r'_GTK_UNIQUE_BUS_NAME.*=\s*"(:[0-9.]+)"',props.stdout)
+        path=re.search(r'_GTK_MENUBAR_OBJECT_PATH.*=\s*"(/[A-Za-z0-9_/]+)"',props.stdout)
+        row={'window':wid,'actual_properties':props.stdout+props.stderr}
+        if bus and path:
+            for method,args in [('org.freedesktop.DBus.Introspectable.Introspect',[]),('org.gtk.Menus.Start',['[0]'])]:
+                q=probe.run(['gdbus','call','--session','--dest',bus[1],'--object-path',path[1],'--method',method,*args])
+                row[method]={'returncode':q.returncode,'stdout':q.stdout,'stderr':q.stderr}
+        rows.append(row)
+    q=probe.run(['gdbus','call','--session','--dest','com.canonical.AppMenu.Registrar','--object-path','/com/canonical/AppMenu/Registrar','--method','com.canonical.AppMenu.Registrar.GetMenus'])
+    active=probe.run(['xprop','-root','_NET_ACTIVE_WINDOW'])
+    (probe.out/(label+'-actual-menu-protocol.json')).write_text(json.dumps({'windows':rows,'registrar':{'returncode':q.returncode,'stdout':q.stdout,'stderr':q.stderr},'actual_active_X_window':active.stdout+active.stderr},indent=2))

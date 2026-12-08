@@ -5,7 +5,7 @@ on:
       mode:
         description: Component provider probe or actual repository search audit
         type: choice
-        options: [component-probe, repository-library-search, jpeg8-deep-review, python314-release-review]
+        options: [component-probe, repository-library-search, jpeg8-deep-review, python314-release-review, python314-runtime-review]
         default: component-probe
       source_run_id:
         description: 'Completed extraction run containing safe-report.json (not a secret)'
@@ -149,5 +149,42 @@ jobs:
         with:
           name: official-Fedora44-Python314-static-ABI-review
           path: artifacts/python314-release-review/
+          retention-days: 7
+          if-no-files-found: error
+
+  python314-runtime-review:
+    if: inputs.mode == 'python314-runtime-review'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build only official Fedora45 inspection and shared-library environment
+        run: |
+          docker build -f ci/Dockerfile.repository-python-review -t repository-python-review .
+      - name: Verify actual historical official RPM and prepare signed RPM process prefix
+        run: |
+          mkdir -p "$RUNNER_TEMP/repository-python-prefix" artifacts/repository-python-runtime
+          chmod 0777 artifacts/repository-python-runtime
+          docker run --rm -e GITHUB_ACTIONS=true \
+            -v "$RUNNER_TEMP/repository-python-prefix:/review" \
+            -v "$PWD/artifacts/repository-python-runtime:/out" repository-python-review bash -euc '
+              python3 review_official_historical_python.py /out --keep-verified-rpm /review/rpms
+              python3 repository_python_runtime_review.py prepare /review /out
+            '
+      - name: Run actual RPM interpreter and bindings unprivileged networkless read-only
+        run: |
+          docker run --rm --network none --read-only --user 65534:65534 --cap-drop ALL \
+            --security-opt no-new-privileges --memory 2g --cpus 2 --pids-limit 128 \
+            --tmpfs /tmp:rw,nosuid,nodev,size=64m \
+            -v "$RUNNER_TEMP/repository-python-prefix:/review:ro" \
+            -v "$PWD/artifacts/repository-python-runtime:/out" \
+            repository-python-review python3 repository_python_runtime_review.py runtime /review /out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: official-Fedora-RPM-Python314-isolated-runtime-review
+          path: artifacts/repository-python-runtime/
           retention-days: 7
           if-no-files-found: error

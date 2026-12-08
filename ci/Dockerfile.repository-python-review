@@ -1,0 +1,4 @@
+FROM fedora:45
+RUN dnf search python3 git-core rpm-build binutils gnupg2 fedora-gpg-keys python3-gobject python3-pillow python3-ephem gtk3 flatpak-libs appstream && dnf provides /usr/bin/rpm2cpio && dnf -y install python3 git-core rpm-build binutils gnupg2 fedora-gpg-keys python3-gobject python3-pillow python3-ephem gtk3 flatpak-libs appstream /usr/bin/rpm2cpio && dnf clean all
+COPY ci/ /code/
+WORKDIR /code

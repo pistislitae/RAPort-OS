@@ -291,7 +291,15 @@ class Probe:
         self.spawn(['wireplumber'],'wireplumber');self.spawn(['pipewire-pulse'],'pipewire-pulse');time.sleep(1)
         self.audio=self.run(['pactl','load-module','module-null-sink','sink_name=desert_eval','sink_properties=device.description=DesertEval'])
         self.check('isolated_virtual_audio_sink_available',self.audio.returncode==0)
-        self.spawn(['xfdesktop'],'xfdesktop');self.panel=self.spawn(['xfce4-panel','--disable-wm-check'],'panel');time.sleep(7)
+        self.spawn(['xfdesktop'],'xfdesktop')
+        panel_env=None
+        if os.environ.get('DESERT_TEST_FOCUS')=='repository-exporter-actions-only':
+            # The panel CONSUMES exported menus. Do not load the application
+            # exporter into the panel/wrappers themselves: shell menu settings
+            # can otherwise hide/export the original global-menu GtkMenuBar.
+            panel_env={**os.environ,'GTK_MODULES':'gail:atk-bridge'}
+            self.result['config_adjustments'].append('Unity exporter scoped to applications, excluded from original panel/menu-consumer wrappers; no plugin ELF replacement')
+        self.panel=self.spawn(['xfce4-panel','--disable-wm-check'],'panel',env=panel_env);time.sleep(7)
         props=self.run(['xfconf-query','-c','xfce4-desktop','-l']).stdout.splitlines()
         paths={p for p in props if p.endswith('/last-image')}
         monitors=self.run(['xrandr','--query']).stdout
