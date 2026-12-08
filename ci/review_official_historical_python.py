@@ -21,7 +21,7 @@ def main():
         with tempfile.TemporaryDirectory(prefix='official-history-static-') as tmp:
             tmp=Path(tmp);db=tmp/'rpmdb';db.mkdir();run(['rpm','--dbpath',str(db),'--initdb'])
             gpghome=tmp/'gpg';gpghome.mkdir(mode=0o700)
-            candidates=[Path('/etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-44-primary'),Path('/etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-44-x86_64')]
+            candidates=[Path('/usr/share/pki/rpm-gpg/RPM-GPG-KEY-fedora-44-primary'),Path('/etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-44-primary'),Path('/etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-44-x86_64')]
             key=next((p for p in candidates if p.is_file()),None)
             if key is not None:
                 owner=run(['rpm','-qf','--qf','%{NAME}|%{VERSION}-%{RELEASE}|%{VENDOR}',str(key.resolve())]);report['existing_official_key_RPM_owner']=owner.stdout
@@ -41,8 +41,9 @@ def main():
             report['official_full_fingerprint_verified']=True
             q=run(['rpmkeys','--dbpath',str(db),'--import',str(key)])
             if q.returncode:raise RuntimeError('Temporary key import failed')
-            q=run(['rpm','--dbpath',str(db),'-qa','--qf','%{VERSION}\n','gpg-pubkey']);keyids=[x.strip() for x in q.stdout.splitlines() if re.fullmatch('[0-9a-fA-F]{8}',x.strip())]
-            if len(keyids)!=1:raise RuntimeError('Expected one preexisting official key identity')
+            # RPM6 no longer exposes keys as gpg-pubkey packages. Derive the
+            # Koji signing directory from the independently verified full fingerprint.
+            keyids=[fingerprint[-8:].lower()]
             base='https://kojipkgs.fedoraproject.org/packages/python3.14/3.14.4/2.fc44/'
             filename='python3-libs-3.14.4-2.fc44.x86_64.rpm';url=base+'data/signed/'+keyids[0].lower()+'/x86_64/'+filename
             report['official_signed_RPM_URL']=url
