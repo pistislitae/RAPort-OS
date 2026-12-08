@@ -791,10 +791,12 @@
   "repository_package_discovery": {
     "first_run": 47992137326,
     "first_result": "91APT and91DNF actualsearches succeed;80/86capabilities havecandidateproviders,2noSONAMEprovider and4filemetadataqueryerrors (not absence)",
-    "active_run": null,
-    "source": "fe920442a40c8735b4f2859cdb9e18b00570b1b6",
-    "status": "inspectioncompleted; search91APT/91DNF,86capabilityqueries/errors0,82candidateproviders/4unresolved. Actual8FedoraRPMs installpassed; repositoryPython314ABI andGI/Pillow/ephemimportsFAILED. Nextactualbaseversion/version-specificpackagequeries planned. Fullgoalstillfalse.",
+    "active_run": 47993734200,
+    "source": "74925d87f499110b278ff4d80909bf15ad310b0e",
+    "status": "queued; realUbuntu apt-file packageownership candidate queries and Fedorafunctional alternatives, actualresultunknown",
     "full_repository_dependency_compliance": false,
-    "latest_run": 47992755616
+    "latest_run": 47992755616,
+    "latest_abi_trial_run": 47993253906,
+    "latest_abi_trial": "ActualFedora base3.14.7 downgrade also316616 vs original316592; python3.14distGI/Pillow/ephem queries give no providers/errors0"
   }
 }

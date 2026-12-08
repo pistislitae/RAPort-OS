@@ -1,3 +1,13 @@
+## Paket repositori Fedora sebenarnya — hasil pencarian dan uji pemasangan
+
+Run47992755616/47993253906 telah menjalankan `apt search` di Ubuntu26.04 dan `dnf search` di Fedora45 (91query masing-masing pada audit pertama). Provider ditentukan lewat metadata/isi paket, bukan menyamakan nama distro. Delapan RPM Fedora asli dipasang di container disposable setelah search dan verifikasi metadata; tidak ada runtimeUbuntu atau sourcefallback.
+
+**Hambatan nyata:** kedua versi Python3.14 yang tersedia (3.14.10updates dan3.14.7base) memiliki `_PyRuntime`316616byte, sedangkan binaryasli membutuhkan316592. GI/Pillow/ephemRPMFedora bisaimport diPython3.15, tidak di3.14; capability `python3.14dist(...)` belum punya provider dalamrepo yangdiuji. ExactproviderJPEG8/appmenuGTKmodule/parser/wckbuttons juga belum ditemukan. Ini tidak dianggap selesai hanya karena ada paket dengan nama mirip.
+
+Auditlanjutan47993734200 sedang didispatch untuk mapping paketUbuntu nyata melalui `apt-file` berdasarkanSONAME serta alternatif fungsionalFedora (unityGTK/globalmenu/XFCE/skippy). Tidak ada perubahan/release main. Runtimeprivatebuild lama tidak dihitung memenuhi persyaratan paket repositoriFedora, walaupun sebagian fungsi historis lulus.
+
+119tests lokal/safety134sourcefiles lulus; bukan penerimaan runtimebaru. Laporan perperilaku97baris dan assessmentJSON memuat batas bukti. Pointerlama dibawah adalah histori.
+
 ## Koreksi arahan: paket repositori Fedora sebenarnya, bukan sekadar build native
 
 Pengguna menegaskan: telusuri library asal Ubuntu dengan `apt search`, cari padanannya dengan `dnf search` di Fedora, lalu periksa paket/isi/SONAME/API/versi sebelum install. Targetnya **paket yang benar-benar ada di repositori Fedora**. Build sendiri Python/GI/Pillow/JPEG8/ephem dan glueGLX sebelumnya tidak membuktikan persyaratan paket repositori ini; semuanya menjadi backlog migrasi/kompatibilitas, bukan disebut selesai hanya karena dibuild di Fedora. Bukti fungsional lama tetap dibatasi pada runtime yang diuji, tidak otomatis berlaku setelah dependency diganti.

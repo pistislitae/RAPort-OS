@@ -1819,5 +1819,47 @@
       "actual_repository_providers": [],
       "status": "no-provider-in-queried-enabled-repositories-not-substituted"
     }
-  ]
+  ],
+  "latest_abi_trial_run": 47993253906,
+  "actual_Fedora_base_version_ABI_trial": {
+    "exact_real_repository_specs": [
+      "python3.14-3.14.7-1.fc45.x86_64",
+      "python3.14-libs-3.14.7-1.fc45.x86_64"
+    ],
+    "dnf_downgrade_returncode": 0,
+    "not_original_app_acceptance": true,
+    "actual_PyRuntime_size": 316616,
+    "symbol_rows": [
+      "1813: 00000000005ed3e0 0x4d4c8 OBJECT  GLOBAL DEFAULT   29 _PyRuntime"
+    ],
+    "original_size_prerequisite_matches": false,
+    "actual_installed_rpm": "python3.14-3.14.7-1.fc45.x86_64\npython3.14-libs-3.14.7-1.fc45.x86_64\n"
+  },
+  "version_specific_python_module_capability_results": [
+    {
+      "original_required_soname": null,
+      "searched_term": "see-extra-search-terms",
+      "capability": "python3.14dist(pygobject)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [],
+      "status": "no-provider-in-queried-enabled-repositories-not-substituted"
+    },
+    {
+      "original_required_soname": null,
+      "searched_term": "see-extra-search-terms",
+      "capability": "python3.14dist(pillow)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [],
+      "status": "no-provider-in-queried-enabled-repositories-not-substituted"
+    },
+    {
+      "original_required_soname": null,
+      "searched_term": "see-extra-search-terms",
+      "capability": "python3.14dist(ephem)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [],
+      "status": "no-provider-in-queried-enabled-repositories-not-substituted"
+    }
+  ],
+  "latest_abi_trial_runtime_report_sha256": "ba80d05bc7f5fef8c77070027c9ac68757f450a14455b042b28853ce16bb34fd"
 }
