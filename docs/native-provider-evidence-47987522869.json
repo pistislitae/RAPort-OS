@@ -1,0 +1,417 @@
+{
+  "run": 47987522869,
+  "authenticated_private_report_sha256": "c79e38c08b56919966213ea88ba2a9a41ec29dffb788711fec9262a30d0fe1c8",
+  "original_ELF_count": 47,
+  "unique_static_dependencies": [
+    {
+      "soname": "libX11-xcb.so.1",
+      "resolved_path": "/usr/lib64/libX11-xcb.so.1.0.0",
+      "rpm_owner": "libX11-xcb|1.8.13-3.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libX11.so.6",
+      "resolved_path": "/usr/lib64/libX11.so.6.4.0",
+      "rpm_owner": "libX11|1.8.13-3.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 8
+    },
+    {
+      "soname": "libXcomposite.so.1",
+      "resolved_path": "/usr/lib64/libXcomposite.so.1.0.0",
+      "rpm_owner": "libXcomposite|0.4.6-8.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libXdamage.so.1",
+      "resolved_path": "/usr/lib64/libXdamage.so.1.1.0",
+      "rpm_owner": "libXdamage|1.1.6-8.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libXext.so.6",
+      "resolved_path": "/usr/lib64/libXext.so.6.4.0",
+      "rpm_owner": "libXext|1.3.6-6.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 2
+    },
+    {
+      "soname": "libXfixes.so.3",
+      "resolved_path": "/usr/lib64/libXfixes.so.3.1.0",
+      "rpm_owner": "libXfixes|6.0.1-8.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libXft.so.2",
+      "resolved_path": "/usr/lib64/libXft.so.2.3.8",
+      "rpm_owner": "libXft|2.3.8-11.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libXi.so.6",
+      "resolved_path": "/usr/lib64/libXi.so.6.1.0",
+      "rpm_owner": "libXi|1.8.4-1.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libXinerama.so.1",
+      "resolved_path": "/usr/lib64/libXinerama.so.1.0.0",
+      "rpm_owner": "libXinerama|1.1.5-11.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libXrender.so.1",
+      "resolved_path": "/usr/lib64/libXrender.so.1.3.0",
+      "rpm_owner": "libXrender|0.9.12-5.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libXtst.so.6",
+      "resolved_path": "/usr/lib64/libXtst.so.6.1.0",
+      "rpm_owner": "libXtst|1.2.5-5.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libappmenu-gtk3-parser.so.0",
+      "resolved_path": "/usr/lib64/libappmenu-gtk3-parser.so.0",
+      "rpm_owner": "desert-original-evaluation|5.5.6-1.fc45|(none)",
+      "classification": "original-upstream-library-needs-native-Fedora-provider-or-source-build",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libc.so.6",
+      "resolved_path": "/usr/lib64/libc.so.6",
+      "rpm_owner": "glibc|2.44-2.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 45
+    },
+    {
+      "soname": "libcairo.so.2",
+      "resolved_path": "/usr/lib64/libcairo.so.2.11806.6",
+      "rpm_owner": "cairo|1.18.6-1.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 3
+    },
+    {
+      "soname": "libdbus-1.so.3",
+      "resolved_path": "/usr/lib64/libdbus-1.so.3.38.5",
+      "rpm_owner": "dbus-libs|1.16.4-2.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libepoxy.so.0",
+      "resolved_path": "/usr/lib64/libepoxy.so.0.0.0",
+      "rpm_owner": "libepoxy|1.5.10-13.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libev.so.4",
+      "resolved_path": "/usr/lib64/libev.so.4.0.0",
+      "rpm_owner": "libev|4.33-16.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libgcc_s.so.1",
+      "resolved_path": "/usr/lib64/libgcc_s-16-20261029.so.1",
+      "rpm_owner": "libgcc|16.2.1-3.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libgdk-3.so.0",
+      "resolved_path": "/usr/lib64/libgdk-3.so.0.2420.32",
+      "rpm_owner": "gtk3|3.24.52-6.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 30
+    },
+    {
+      "soname": "libgdk_pixbuf-2.0.so.0",
+      "resolved_path": "/usr/lib64/libgdk_pixbuf-2.0.so.0.4400.8",
+      "rpm_owner": "gdk-pixbuf2|2.44.8-3.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 8
+    },
+    {
+      "soname": "libgif.so.7",
+      "resolved_path": "/usr/lib64/libgif.so.7.1.0",
+      "rpm_owner": "giflib|6.1.3-3.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libgio-2.0.so.0",
+      "resolved_path": "/usr/lib64/libgio-2.0.so.0.9000.1",
+      "rpm_owner": "glib2|2.90.1-1.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 10
+    },
+    {
+      "soname": "libglib-2.0.so.0",
+      "resolved_path": "/usr/lib64/libglib-2.0.so.0.9000.1",
+      "rpm_owner": "glib2|2.90.1-1.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 34
+    },
+    {
+      "soname": "libgobject-2.0.so.0",
+      "resolved_path": "/usr/lib64/libgobject-2.0.so.0.9000.1",
+      "rpm_owner": "glib2|2.90.1-1.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 33
+    },
+    {
+      "soname": "libgtk-3.so.0",
+      "resolved_path": "/usr/lib64/libgtk-3.so.0.2420.32",
+      "rpm_owner": "gtk3|3.24.52-6.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 31
+    },
+    {
+      "soname": "libgtk-layer-shell.so.0",
+      "resolved_path": "/usr/lib64/libgtk-layer-shell.so.0.10.1",
+      "rpm_owner": "gtk-layer-shell|0.10.1-2.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libjpeg.so.8",
+      "resolved_path": "/opt/desert-native-python-abi-probe/lib/libjpeg.so.8.3.2",
+      "rpm_owner": "desert-original-evaluation|5.5.6-1.fc45|(none)",
+      "classification": "source-built-on-Fedora-runtime-hash-verified",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libjson-glib-1.0.so.0",
+      "resolved_path": "/usr/lib64/libjson-glib-1.0.so.0.1000.8",
+      "rpm_owner": "json-glib|1.10.8-11.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 7
+    },
+    {
+      "soname": "libm.so.6",
+      "resolved_path": "/usr/lib64/libm.so.6",
+      "rpm_owner": "glibc|2.44-2.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 7
+    },
+    {
+      "soname": "libnotify.so.4",
+      "resolved_path": "/usr/lib64/libnotify.so.4.0.0",
+      "rpm_owner": "libnotify|0.8.9-1.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 7
+    },
+    {
+      "soname": "libpcre2-8.so.0",
+      "resolved_path": "/usr/lib64/libpcre2-8.so.0.16.1",
+      "rpm_owner": "pcre2|10.49-1.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libpixman-1.so.0",
+      "resolved_path": "/usr/lib64/libpixman-1.so.0.46.2",
+      "rpm_owner": "pixman|0.46.2-4.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libpng16.so.16",
+      "resolved_path": "/usr/lib64/libpng16.so.16.59.0",
+      "rpm_owner": "libpng|1.6.59-1.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libpython3.14.so.1.0",
+      "resolved_path": "/opt/desert-native-python-abi-probe/lib/libpython3.14.so.1.0",
+      "rpm_owner": "desert-original-evaluation|5.5.6-1.fc45|(none)",
+      "classification": "source-built-on-Fedora-runtime-hash-verified",
+      "required_by_original_ELF_count": 6
+    },
+    {
+      "soname": "libsoup-2.4.so.1",
+      "resolved_path": "/usr/lib64/libsoup-2.4.so.1.11.2",
+      "rpm_owner": "libsoup|2.74.3-12.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libstdc++.so.6",
+      "resolved_path": "/usr/lib64/libstdc++.so.6.0.36",
+      "rpm_owner": "libstdc++|16.2.1-3.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libwnck-3.so.0",
+      "resolved_path": "/usr/lib64/libwnck-3.so.0.3.0",
+      "rpm_owner": "libwnck3|43.3-8.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 3
+    },
+    {
+      "soname": "libxcb-composite.so.0",
+      "resolved_path": "/usr/lib64/libxcb-composite.so.0.0.0",
+      "rpm_owner": "libxcb|1.17.0-8.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libxcb-damage.so.0",
+      "resolved_path": "/usr/lib64/libxcb-damage.so.0.0.0",
+      "rpm_owner": "libxcb|1.17.0-8.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libxcb-glx.so.0",
+      "resolved_path": "/usr/lib64/libxcb-glx.so.0.0.0",
+      "rpm_owner": "libxcb|1.17.0-8.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libxcb-image.so.0",
+      "resolved_path": "/usr/lib64/libxcb-image.so.0.0.0",
+      "rpm_owner": "xcb-util-image|0.4.1-10.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libxcb-present.so.0",
+      "resolved_path": "/usr/lib64/libxcb-present.so.0.0.0",
+      "rpm_owner": "libxcb|1.17.0-8.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libxcb-randr.so.0",
+      "resolved_path": "/usr/lib64/libxcb-randr.so.0.1.0",
+      "rpm_owner": "libxcb|1.17.0-8.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libxcb-render-util.so.0",
+      "resolved_path": "/usr/lib64/libxcb-render-util.so.0.0.0",
+      "rpm_owner": "xcb-util-renderutil|0.3.10-10.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libxcb-render.so.0",
+      "resolved_path": "/usr/lib64/libxcb-render.so.0.0.0",
+      "rpm_owner": "libxcb|1.17.0-8.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libxcb-shape.so.0",
+      "resolved_path": "/usr/lib64/libxcb-shape.so.0.0.0",
+      "rpm_owner": "libxcb|1.17.0-8.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libxcb-sync.so.1",
+      "resolved_path": "/usr/lib64/libxcb-sync.so.1.0.0",
+      "rpm_owner": "libxcb|1.17.0-8.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libxcb-util.so.1",
+      "resolved_path": "/usr/lib64/libxcb-util.so.1.0.0",
+      "rpm_owner": "xcb-util|0.4.1-10.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libxcb-xfixes.so.0",
+      "resolved_path": "/usr/lib64/libxcb-xfixes.so.0.0.0",
+      "rpm_owner": "libxcb|1.17.0-8.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libxcb.so.1",
+      "resolved_path": "/usr/lib64/libxcb.so.1.1.0",
+      "rpm_owner": "libxcb|1.17.0-8.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libxfce4panel-2.0.so.4",
+      "resolved_path": "/usr/lib64/libxfce4panel-2.0.so.4.0.0",
+      "rpm_owner": "xfce4-panel|4.20.8-4.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 8
+    },
+    {
+      "soname": "libxfce4ui-2.so.0",
+      "resolved_path": "/usr/lib64/libxfce4ui-2.so.0.0.0",
+      "rpm_owner": "libxfce4ui|4.20.2-4.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 2
+    },
+    {
+      "soname": "libxfce4util.so.7",
+      "resolved_path": "/usr/lib64/libxfce4util.so.7.0.0",
+      "rpm_owner": "libxfce4util|4.20.1-4.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 2
+    },
+    {
+      "soname": "libxfce4windowing-0.so.0",
+      "resolved_path": "/usr/lib64/libxfce4windowing-0.so.0.0.0",
+      "rpm_owner": "libxfce4windowing|4.20.7-1.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libxfce4windowingui-0.so.0",
+      "resolved_path": "/usr/lib64/libxfce4windowingui-0.so.0.0.0",
+      "rpm_owner": "libxfce4windowing|4.20.7-1.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libxfconf-0.so.3",
+      "resolved_path": "/usr/lib64/libxfconf-0.so.3.0.0",
+      "rpm_owner": "xfconf|4.20.0-5.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    },
+    {
+      "soname": "libz.so.1",
+      "resolved_path": "/usr/lib64/libz.so.1.3.1.zlib-ng",
+      "rpm_owner": "zlib-ng-compat|2.3.3-6.fc45|Fedora Project",
+      "classification": "resolve-native-RPM-owner",
+      "required_by_original_ELF_count": 1
+    }
+  ],
+  "actual_mapped_library_count": 339,
+  "actual_loaded_native_RPM_Fedora_Project_owned": 328,
+  "upstream_original_runtime_replacement_still_required": [
+    "/usr/lib64/gtk-3.0/modules/libappmenu-gtk-module.so",
+    "/usr/lib64/libappmenu-gtk3-parser.so.0",
+    "/usr/lib64/xfce4/panel/plugins/libdocklike.so",
+    "/usr/lib64/xfce4/panel/plugins/libwckbuttons.so"
+  ],
+  "whole_Ubuntu_ISO_library_audit_complete": false,
+  "all_upstream_runtime_replaced": false,
+  "all_actions_accepted": false
+}
