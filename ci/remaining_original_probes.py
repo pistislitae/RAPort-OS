@@ -63,7 +63,7 @@ def run_remaining(probe):
     no_popup=baseline==initial and not baseline
     check('bottom_left_no_daemon_baseline_has_no_overview',no_popup,before=initial,after=baseline)
     probe.run(['xdotool','mousemove','960','540']);time.sleep(.4)
-    daemon=probe.spawn(['/usr/local/bin/desert-corners'],'remaining-original-corners');time.sleep(2)
+    daemon=probe.spawn(['/usr/local/bin/desert-corners','--daemon'],'remaining-original-corners');time.sleep(2)
     probe.run(['xdotool','mousemove','0','1079']);time.sleep(3);actual=overview_ids()
     passed=no_popup and bool(actual) and daemon.poll() is None
     check('original_bottom_left_corner_opens_xfdashboard',passed,window_ids=actual,daemon_exit_code=daemon.poll(),original_action='xfdashboard')
