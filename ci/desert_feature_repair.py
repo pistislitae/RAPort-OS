@@ -700,12 +700,16 @@ def runtime():
     try:
         p.setup()
         if os.environ.get('DESERT_TEST_FOCUS')=='failed-only':p.failed_only_settings_video()
+        elif os.environ.get('DESERT_TEST_FOCUS')=='glx-visual-only':
+            from glx_visual_probes import run_visual
+            p.result['execution_mode']='glx-visual-only; functional45checks not rerun'
+            run_visual(p)
         elif os.environ.get('DESERT_TEST_FOCUS')=='remaining-only':
             from remaining_original_probes import run_remaining
             p.result['execution_mode']='remaining-only; previous45behavior scope not rerun'
             run_remaining(p)
         else:p.test_apps();p.video_test()
-        p.result['status']='remaining-tests-recorded' if os.environ.get('DESERT_TEST_FOCUS')=='remaining-only' else 'scoped-functional-tests-recorded'
+        p.result['status']={'remaining-only':'remaining-tests-recorded','glx-visual-only':'glx-visual-tests-recorded'}.get(os.environ.get('DESERT_TEST_FOCUS'),'scoped-functional-tests-recorded')
     except Exception as e:
         p.result['status']='failed';(p.out/'error.txt').write_text(type(e).__name__+': '+str(e))
         if p.mode=='picom-glx' and 'Black capture rejected' in str(e):

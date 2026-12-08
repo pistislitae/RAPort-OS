@@ -1,0 +1,13 @@
+{
+  "run_id": 47962691017,
+  "original_functional_contract": {
+    "passed": 45,
+    "required": 45,
+    "missing": 0
+  },
+  "visual_acceptance": false,
+  "defect": "Screenshot10-original-settings-panel still shows Home/Device Information although Atspi and actual xfconf demonstrate Panel action succeeded",
+  "reference_image_not_substituted": true,
+  "raw_capture_review_required": true,
+  "interpretation": "Functional scope passed, GLX dynamic visual rendering remains defective; do not label screenshot as Panel proof or full original UI parity."
+}

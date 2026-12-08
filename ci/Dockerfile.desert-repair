@@ -41,6 +41,7 @@ RUN dnf -y install openh264 gstreamer1-plugin-openh264 gstreamer1-plugins-bad-fr
     rpm -q openh264 gstreamer1-plugin-openh264 && gst-inspect-1.0 openh264dec && gst-inspect-1.0 h264parse && dnf clean all
 
 RUN dnf -y install /usr/bin/glxinfo && dnf clean all
+RUN dnf -y install tesseract tesseract-langpack-eng && dnf clean all
 
 # Public controller/test code is copied last to reuse only the native dependency build.
 COPY scripts /project/scripts
@@ -48,6 +49,8 @@ COPY ci/desert_binary_probe.py /opt/desert-compat/desert_binary_probe.py
 COPY ci/desert_desktop_detail.py /opt/desert-compat/desert_desktop_detail.py
 COPY ci/feature_acceptance.py /opt/desert-compat/feature_acceptance.py
 COPY ci/validated-baseline.json /opt/desert-compat/validated-baseline.json
+COPY ci/glx_visual_probes.py /opt/desert-compat/glx_visual_probes.py
+COPY ci/glx_visual_acceptance.py /opt/desert-compat/glx_visual_acceptance.py
 COPY ci/remaining_original_probes.py /opt/desert-compat/remaining_original_probes.py
 COPY ci/remaining_acceptance.py /opt/desert-compat/remaining_acceptance.py
 COPY ci/x11_capture_diagnostics.py /opt/desert-compat/x11_capture_diagnostics.py

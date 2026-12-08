@@ -5,7 +5,7 @@ on:
       focus:
         description: 'Failed Settings only, or investigate still-failed GLX rendering'
         type: choice
-        options: [failed-only, glx-only, remaining-only]
+        options: [failed-only, glx-only, remaining-only, glx-visual-only]
         default: failed-only
 permissions:
   contents: read
@@ -67,7 +67,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/desert-repair-evidence"
           chmod 0777 "$RUNNER_TEMP/desert-repair-evidence"
           modes="picom-xrender xfwm"
-          if [ "$DESERT_TEST_FOCUS" = glx-only ]; then modes=picom-glx; fi
+          if [ "$DESERT_TEST_FOCUS" = glx-only ] || [ "$DESERT_TEST_FOCUS" = glx-visual-only ]; then modes=picom-glx; fi
           if [ "$DESERT_TEST_FOCUS" = remaining-only ]; then modes=picom-xrender; fi
           for mode in $modes; do
             timeout 420s docker run --rm --name "desert-repair-$mode" --network none --user 1000:1000 --read-only \
@@ -115,6 +115,9 @@ jobs:
           from pathlib import Path
           r=json.loads(Path('artifacts/original-feature-repair/feature-status.json').read_text())
           modes=['picom-glx'] if os.environ['DESERT_TEST_FOCUS']=='glx-only' else ['picom-xrender','xfwm']
+          if os.environ['DESERT_TEST_FOCUS']=='glx-visual-only':
+              assert r['modes']['picom-glx']['all_glx_visual_scoped_checks_passed'], 'GLX actual dynamic frames do not match accessible UI; functional45passes alone are insufficient'
+              modes=[]
           if os.environ['DESERT_TEST_FOCUS']=='remaining-only':
               assert r['modes']['picom-xrender']['all_remaining_scoped_checks_passed'], 'Original remaining-component scope is incomplete; existing45contract not rerun'
               modes=[]
