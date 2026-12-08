@@ -262,3 +262,9 @@ class BadgeReadOnlyDiagnostic(unittest.TestCase):
         root=Path(__file__).resolve().parents[1];s=(root/'ci/Dockerfile.desert-repair').read_text()
         self.assertIn('repository_python_runtime_review.py prepare45',s)
         self.assertNotIn('review_official_historical_python.py /opt/desert-repository-python/reports --keep-verified-rpm',s)
+
+class GIWidgetTraversalLifetime(unittest.TestCase):
+    def test_diagnostic_retains_GI_objects_not_recycled_Python_ids(self):
+        root=Path(__file__).resolve().parents[1];s=(root/'src/fedora_software_api/native_badge_diagnostics.py').read_text();self.assertIn('visited.add(widget)',s);self.assertNotIn('visited.add(id(widget))',s);self.assertIn("'visited_GTK_widgets':len(visited)",s)
+    def test_backend_code_changes_do_not_invalidate_public_RPM_download_layer(self):
+        root=Path(__file__).resolve().parents[1];s=(root/'ci/Dockerfile.desert-repair').read_text();self.assertLess(s.index('repository_python_runtime_review.py prepare45'),s.index('COPY src/fedora_software_api/'))

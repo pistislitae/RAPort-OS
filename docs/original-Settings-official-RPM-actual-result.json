@@ -188,5 +188,7 @@
     "Historical Fedora44 Python/binding RPMs, not current Fedora45-only runtime",
     "Ten Settings page visibility + actual panel-height change/restore + theme one-shot counterfactual only",
     "No automatic solar/location/scheduler/LightDM/Plymouth, physical hardware/login, all Settings actions, production security or full desktop parity acceptance"
-  ]
+  ],
+  "visual_parity_with_original_reference_accepted": false,
+  "actual_frame_observation": "Settings panel is translucent in this XRender capture; no independent original reference pixel/effects comparison acceptance."
 }
