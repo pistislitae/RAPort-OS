@@ -13,6 +13,8 @@ class NativeSoftwareGate(unittest.TestCase):
         r=self.result();r['status']='failed';self.assertFalse(assess_software(r)['all_software_fedora_scoped_checks_passed'])
         r=self.result();r['tests'].pop(next(iter(SETUP)));self.assertFalse(assess_software(r)['all_software_fedora_scoped_checks_passed'])
     def test_native_modules_sources_and_transaction_evidence_are_packaged(self):
-        root=Path(__file__).resolve().parents[1];docker=(root/'ci/Dockerfile.desert-repair').read_text();self.assertIn('COPY src /project/src',docker)
+        root=Path(__file__).resolve().parents[1];docker=(root/'ci/Dockerfile.desert-repair').read_text();self.assertIn('COPY src/fedora_package_backend.py',docker)
+        ignore=(root/'ci/Dockerfile.desert-repair.dockerignore').read_text()
+        for allowed in ['!src/fedora_package_backend.py','!src/fedora_software_api/','!src/fedora_software_api/**']:self.assertIn(allowed,ignore)
         for name in ['package_fedora_backend.py','test_native_fedora_backend.py','software_fedora_probes.py']:self.assertIn('ci/'+name,docker)
         workflow=(root/'.github/workflows/desert-feature-repair.yml').read_text();self.assertIn('all_native_transaction_checks_passed',workflow);self.assertIn('software-fedora-only',workflow)

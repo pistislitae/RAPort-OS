@@ -683,6 +683,12 @@ class Probe:
             self.shot('13-original-settings-video-later','Same original video preview1.3seconds later, no mocked frames')
         if settings.poll() is None:os.killpg(settings.pid,signal.SIGTERM)
     def finish(self):
+        try:
+            from native_dependency_audit import audit
+            closure=audit(self.out/'native-dependency-closure.json')
+            self.result['native_dependency_summary']={k:v for k,v in closure.items() if k not in ['original_ELF_inventory','actual_loaded_libraries_for_this_test_only']}
+        except Exception as e:
+            self.result['native_dependency_summary']={'audit_incomplete':True,'error':type(e).__name__+': '+str(e),'all_original_upstream_libraries_replaced_with_native_Fedora':False}
         self.result['passed_checks']=sum(v['passed'] for v in self.test.values());self.result['checks']=len(self.test)
         self.result.update(assess(self.result))
         self.result['full_parity']=False

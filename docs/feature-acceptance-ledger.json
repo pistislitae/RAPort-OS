@@ -1,0 +1,740 @@
+{
+  "target": "Original DesertOS desktop layer on existing Fedora45 Spin XFCE/X11; no new ISO",
+  "user_directive": "Ubuntu-origin dependencies and distro-specific APIs/actions must be ported to Fedora native RPM/DNF/providers; no Ubuntu runtime libraries; continue every failed/unverified behavior until actual proof",
+  "full_parity": false,
+  "main_release_promotion_allowed": false,
+  "main_frozen_at": "43dc29ae6a8656e744b919567ec6922cac498ff6",
+  "testing_branch": "testing/original-desert-unfinished",
+  "source_checks_are_not_feature_acceptance": true,
+  "active_software_experiment": {
+    "run": 47986948914,
+    "source": "d16697bbd7c97334c1ab69f008cab2d815235abe",
+    "outcome": "unknown"
+  },
+  "behaviors": [
+    {
+      "behavior": "all_original_dock_pins_have_native_entry_and_original_icon",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "app_launcher_foreground_rendered",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "app_launcher_search_matches_original_calculator",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "calculator_2_plus_3_equals_5",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "calendar_event_dialog_open",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "calendar_event_saved_to_original_store",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "calendar_next_year",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "compositor_selection_owned",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "control_center_foreground_rendered",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "date_popup_accessible",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "gtk_menu_exported",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "isolated_virtual_audio_sink_available",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "original_bottom_right_hotcorner_opens_original_launcher",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "original_calendar_visible",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "original_control_center_changes_virtual_sink_volume",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "original_dynamic_workspaces_adds_empty_workspace",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "original_dynamic_workspaces_removes_unused_trailing_workspace",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "original_global_menu_creates_real_thunar_window",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "original_global_menu_file_item_visible",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "original_global_menu_registrar_reachable",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "original_gtk_exporter_module_present",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "original_gtk_exporter_schema_present",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "original_helper_hashes_preserved",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "original_settings_page_display",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "original_settings_page_fonts",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "original_settings_page_home",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "original_settings_page_hot_corners",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "original_settings_page_panel",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "original_settings_page_sound",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "original_settings_page_themes",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "original_settings_page_tweaks",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "original_settings_page_video_wallpapers",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47959209996
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "original_settings_page_wallpapers",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "original_settings_panel_height_changes_real_xfconf",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "original_settings_panel_height_restores_through_ui",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "original_settings_uses_fedora_built_python",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "original_settings_window_visible",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "original_top_left_hotcorner_opens_original_system_menu",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "original_top_right_hotcorner_shows_original_overview",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "original_video_wallpaper_playback",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "requested_compositor_alive",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "six_original_plugin_hashes_preserved",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "six_original_plugins_loaded_together",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "system_menu_foreground_rendered",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "thunar_foreground_rendered",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47852738688
+      ],
+      "scope": "Original UI/action within recorded Fedora45 X11 Xvfb evaluation; 47959209996 had10current+35retained, not a full fresh rerun; native library changes require affected-feature regression",
+      "all_hardware_or_all_actions": false
+    },
+    {
+      "behavior": "bottom_left_no_daemon_baseline_has_no_overview",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47963587831
+      ],
+      "scope": "Original bottom-left action/native Xfdashboard or four actual Cortile geometry/restore checks; only exact recorded checks, not all overview/tiling functions"
+    },
+    {
+      "behavior": "original_bottom_left_corner_opens_xfdashboard",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47963587831
+      ],
+      "scope": "Original bottom-left action/native Xfdashboard or four actual Cortile geometry/restore checks; only exact recorded checks, not all overview/tiling functions"
+    },
+    {
+      "behavior": "original_cortile_layout_keys_change_actual_geometry",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47965291855
+      ],
+      "scope": "Original bottom-left action/native Xfdashboard or four actual Cortile geometry/restore checks; only exact recorded checks, not all overview/tiling functions"
+    },
+    {
+      "behavior": "original_cortile_restore_key_restores_geometry",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47965291855
+      ],
+      "scope": "Original bottom-left action/native Xfdashboard or four actual Cortile geometry/restore checks; only exact recorded checks, not all overview/tiling functions"
+    },
+    {
+      "behavior": "original_cortile_stays_alive",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47965291855
+      ],
+      "scope": "Original bottom-left action/native Xfdashboard or four actual Cortile geometry/restore checks; only exact recorded checks, not all overview/tiling functions"
+    },
+    {
+      "behavior": "original_cortile_tiles_two_native_windows",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47965291855
+      ],
+      "scope": "Original bottom-left action/native Xfdashboard or four actual Cortile geometry/restore checks; only exact recorded checks, not all overview/tiling functions"
+    },
+    {
+      "behavior": "GLX:home_frame_contains_actual_home_heading",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47972103659,
+        47979683266
+      ],
+      "scope": "Original compositor+Fedora-built GLX import-refresh glue; actual Home\u2192Panel content and installed RPM launcher; software llvmpipe only, not all animation/effect/performance/hardware"
+    },
+    {
+      "behavior": "GLX:original_helper_identity_preserved",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47972103659,
+        47979683266
+      ],
+      "scope": "Original compositor+Fedora-built GLX import-refresh glue; actual Home\u2192Panel content and installed RPM launcher; software llvmpipe only, not all animation/effect/performance/hardware"
+    },
+    {
+      "behavior": "GLX:page_pixels_actually_change",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47972103659,
+        47979683266
+      ],
+      "scope": "Original compositor+Fedora-built GLX import-refresh glue; actual Home\u2192Panel content and installed RPM launcher; software llvmpipe only, not all animation/effect/performance/hardware"
+    },
+    {
+      "behavior": "GLX:panel_frame_contains_actual_panel_heading",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47972103659,
+        47979683266
+      ],
+      "scope": "Original compositor+Fedora-built GLX import-refresh glue; actual Home\u2192Panel content and installed RPM launcher; software llvmpipe only, not all animation/effect/performance/hardware"
+    },
+    {
+      "behavior": "original_theme_ui_changes_native_gtk_setting",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47980471851
+      ],
+      "scope": "DESERT-Dark\u2192DESERT\u2192DESERT-Dark via original UI/native xfconf; two passes retained by pinned receipt in subsequent focused tests, not automatically passing the whole failed run"
+    },
+    {
+      "behavior": "original_theme_ui_restores_native_gtk_setting",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47980471851
+      ],
+      "scope": "DESERT-Dark\u2192DESERT\u2192DESERT-Dark via original UI/native xfconf; two passes retained by pinned receipt in subsequent focused tests, not automatically passing the whole failed run"
+    },
+    {
+      "behavior": "native_runtime_dependency_closure",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Inventory every packaged original ELF SONAME and actual loaded library; replace original upstream runtime libraries with native Fedora provider or Fedora source build; custom desktop ELFs remain honestly reused, not source-rebuild claims."
+    },
+    {
+      "behavior": "Software:actual_original_window_and_native_RPM_catalog",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Real RPM/DNF API adapter implemented; pending native runtime/OCR evidence, no libapt/Python-apt Ubuntu runtime."
+    },
+    {
+      "behavior": "Software:search_native_package_from_original_UI",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Search Mousepad via original controls; actual result control+frame OCR and RPM/API version consistency required."
+    },
+    {
+      "behavior": "Software:native_DNF_install_update_remove",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Actual native RPM local-repo transaction fixture pending; not UI/PolicyKit end-to-end acceptance."
+    },
+    {
+      "behavior": "Software:original_UI_install",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Original callback\u2192native validated DNF helper\u2192normal PolicyKit authentication\u2192actual package/RPM state. Not passed by a plan or mock."
+    },
+    {
+      "behavior": "Software:original_UI_remove",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Real native remove and no unrelated Fedora packages removed; privilege and error paths required."
+    },
+    {
+      "behavior": "Software:original_UI_update",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Actual installed version transition and native RPM epoch/version semantics required."
+    },
+    {
+      "behavior": "Software:available_repository_catalog_refresh",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Full native DNF/AppStream available catalog/refresh and offline/error behavior not accepted merely from installed RPM data."
+    },
+    {
+      "behavior": "Software:repository_management",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Original apt source-list/add-repository UI requires real native DNF repository mapping; no writes to /etc/apt or fake success."
+    },
+    {
+      "behavior": "Software:local_package_files",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Original DEB-specific path currently rejected, no disguised conversion or Ubuntu library. Native RPM file workflow still requires original UI compatibility work."
+    },
+    {
+      "behavior": "Software:Flatpak_actions",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Native Flatpak libraries installed for original frontend; user/system search/install/update/remove and rollback evidence missing."
+    },
+    {
+      "behavior": "Software:AppImage_actions",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Original download/permissions/desktop entry/install/remove/library flows not accepted."
+    },
+    {
+      "behavior": "Software:Pacstall_semantics",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Ubuntu-specific Pacstall path unresolved; native Fedora equivalent and real operation evidence required, not installing Ubuntu runtime."
+    },
+    {
+      "behavior": "theme_helper:one_shot_native_actions",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "47983109689 syscalls prove actual original helper loads native ephem, attempts where-am-i, sets native xfconf/gsettings and exits0. Old liveness gate invalid model; new actual action/counterfactual/restoration gate pending, not converting prior failure to green."
+    },
+    {
+      "behavior": "theme_helper:location_provider",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "where-am-i missing in47983109689; native provider/protocol, failure behavior and permission handling unaccepted."
+    },
+    {
+      "behavior": "theme_helper:automatic_day_night",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Native ephem solar fixture passed47982022350, but original helper automatic schedule/location/actual native theme switching not accepted."
+    },
+    {
+      "behavior": "theme_helper:accent_icon_cursor_notifications",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Only GTK selector change/restore passed; accent and other selectors plus persisted native theme-update actions require tests."
+    },
+    {
+      "behavior": "theme_helper:LightDM_integration",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Original helper includes greeter file writes; not authorized as a host-wide write during unprivileged test; package integration/permissions/rollback not accepted."
+    },
+    {
+      "behavior": "wallpaper:choose_apply_restore_image",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Original page visible only; selection/apply/persistence/restore actions not accepted."
+    },
+    {
+      "behavior": "video:Add_mp4",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Original Video page/native exact movie decode passed47959209996; real Add\u2192library/persistence not accepted."
+    },
+    {
+      "behavior": "video:Apply_wallpaper",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Original playback via xwinwrap/mpv bounded proof exists, not full original Video Apply action/persistence."
+    },
+    {
+      "behavior": "video:Stop_wallpaper",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Actual original Stop callback and process/state restoration still unaccepted."
+    },
+    {
+      "behavior": "video:Refresh_remove_library",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Original media library refresh/remove and persisted configuration not accepted."
+    },
+    {
+      "behavior": "video:Plymouth_login",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Original Plymouth/login buttons and boot/greeter video not accepted by movie decode."
+    },
+    {
+      "behavior": "effects:blur_rounding_animations_parity",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Actual GLX content fixed; full visual/effect/layout/performance comparison and all animation behaviors not accepted."
+    },
+    {
+      "behavior": "dock:every_pin_launch_and_action",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Desktop entry/icon resolution accepted only; every original pin/menu/action and focus behavior require evidence."
+    },
+    {
+      "behavior": "overview:all_actions_and_layout",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Corner invocation accepted in bounded scope, not full overview selection/close/workspace actions or exact visuals."
+    },
+    {
+      "behavior": "tiling:all_layouts_multimonitor_persistence",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Four native original Cortile geometry checks passed; all remaining layouts/corners/multimonitor/persistence not accepted."
+    },
+    {
+      "behavior": "weather:live_query_display_location_units_refresh",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Original plugin loaded/hash confirmed; native online weather, error handling, location/unit changes, persistence not accepted."
+    },
+    {
+      "behavior": "ControlCenter:brightness_wifi_bluetooth_real_audio",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Virtual sink volume passed; hardware controls and network state remain unverified."
+    },
+    {
+      "behavior": "calendar:notifications_and_all_event_actions",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Navigation/event save passed; notification daemon/delivery/edit/delete and complete lifecycle still unaccepted."
+    },
+    {
+      "behavior": "settings:display_fonts_sound_hotcorners_tweaks_actions",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Pages visible not proof of every mutation/persistence/native backend action; per-control tests needed beyond accepted panel/GTK selectors."
+    },
+    {
+      "behavior": "autostart:all_original_services_and_restore",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "No blanket acceptance from manual spawning/profile apply; complete original session startup/relogin/rollback still pending."
+    },
+    {
+      "behavior": "session:logout_reboot_shutdown_suspend",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Menu visible only; actual native session/power transitions not accepted."
+    },
+    {
+      "behavior": "install:existing_Fedora45_Spin_boot_and_SELinux",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Container RPM install/hash/rollback passed; actual existing Spin boot/SELinux/login/hardware/session integration not accepted."
+    },
+    {
+      "behavior": "source_rights:redistribution",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Original binaries retained privately for user-authorized evaluation; custom corresponding source/redistribution not cleared. Not a runtime-library compatibility verdict."
+    }
+  ],
+  "excluded_not_original": [
+    "L4ki/Blur-Glassy absent from inspected original inventories; removed, not an unfinished DesertOS requirement"
+  ]
+}

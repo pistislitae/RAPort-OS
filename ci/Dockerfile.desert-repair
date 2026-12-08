@@ -59,8 +59,9 @@ RUN dnf -y install python3-rpm appstream appstream-data flatpak polkit createrep
 
 # Public controller/test code is copied last to reuse only the native dependency build.
 COPY scripts /project/scripts
-COPY src /project/src
-COPY ci/package_fedora_backend.py ci/test_native_fedora_backend.py ci/software_fedora_probes.py /opt/desert-compat/
+COPY src/fedora_package_backend.py /project/src/fedora_package_backend.py
+COPY src/fedora_software_api/ /project/src/fedora_software_api/
+COPY ci/package_fedora_backend.py ci/test_native_fedora_backend.py ci/software_fedora_probes.py ci/native_dependency_audit.py /opt/desert-compat/
 COPY ci/desert_binary_probe.py /opt/desert-compat/desert_binary_probe.py
 COPY ci/desert_desktop_detail.py /opt/desert-compat/desert_desktop_detail.py
 COPY ci/feature_acceptance.py /opt/desert-compat/feature_acceptance.py
