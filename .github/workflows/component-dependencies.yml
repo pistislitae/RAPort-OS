@@ -2,6 +2,11 @@ name: Fedora45 providers for extracted DesertOS components
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: Component provider probe or actual repository search audit
+        type: choice
+        options: [component-probe, repository-library-search]
+        default: component-probe
       source_run_id:
         description: 'Completed extraction run containing safe-report.json (not a secret)'
         required: true
@@ -14,13 +19,16 @@ defaults:
     shell: bash
 jobs:
   dependency-probe:
+    if: inputs.mode != 'repository-library-search'
     runs-on: ubuntu-24.04
     container:
       image: fedora:45
     timeout-minutes: 20
     steps:
       - name: Install Fedora metadata inspection tools
-        run: dnf -y install python3 git-core
+        run: |
+          dnf search python3 git-core
+          dnf -y install python3 git-core
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -38,5 +46,48 @@ jobs:
         with:
           name: fedora45-component-dependency-probe
           path: artifacts/component-dependencies/
+          retention-days: 7
+          if-no-files-found: error
+  search-repository-packages:
+    if: inputs.mode == 'repository-library-search'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        distribution: [ubuntu, fedora]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Search real distribution repositories, never install guessed application dependencies
+        env:
+          DISTRO: ${{ matrix.distribution }}
+        run: |
+          mkdir -p artifacts/repository-library-discovery
+          if [ "$DISTRO" = fedora ]; then
+            docker run --rm -v "$PWD:/project" -w /project fedora:45 bash -euc '
+              dnf -y makecache
+              dnf search python3 > artifacts/repository-library-discovery/fedora-tooling-search.txt 2>&1
+              dnf info python3 >> artifacts/repository-library-discovery/fedora-tooling-search.txt 2>&1
+              dnf -y install python3
+              dnf repolist > artifacts/repository-library-discovery/fedora-repositories.txt
+              python3 ci/repository_package_discovery.py docs/repository-library-discovery-plan.json artifacts/repository-library-discovery
+            '
+          else
+            docker run --rm -v "$PWD:/project" -w /project ubuntu:26.04 bash -euc '
+              apt-get update
+              apt search python3 > artifacts/repository-library-discovery/ubuntu-tooling-search.txt 2>&1
+              apt show python3 >> artifacts/repository-library-discovery/ubuntu-tooling-search.txt 2>&1
+              DEBIAN_FRONTEND=noninteractive apt-get -y install python3
+              apt-cache policy > artifacts/repository-library-discovery/ubuntu-repositories.txt
+              python3 ci/repository_package_discovery.py docs/repository-library-discovery-plan.json artifacts/repository-library-discovery
+            '
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: repository-library-discovery-${{ matrix.distribution }}
+          path: artifacts/repository-library-discovery/
           retention-days: 7
           if-no-files-found: error
