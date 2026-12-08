@@ -130,7 +130,8 @@ def selected_ids(value):
 
 
 class Journal:
-    def __init__(self, directory):
+    def __init__(self, directory, on_output=None):
+        self.on_output = on_output
         self.directory = Path(directory)
         self.directory.mkdir(parents=True, mode=0o700, exist_ok=False)
         self.sequence = 0
@@ -174,6 +175,8 @@ class Journal:
                         key, out = item.data
                         out.write(chunk)
                         out.flush()
+                        if self.on_output is not None:
+                            self.on_output(key, chunk.decode('utf-8', 'replace'))
                         if echo:
                             target = sys.stdout if key == 'stdout' else sys.stderr
                             target.write(chunk.decode('utf-8', 'replace'))

@@ -57,3 +57,35 @@ jobs:
           path: artifacts/laptop-installer-metadata/
           retention-days: 7
           if-no-files-found: error
+
+  gui-and-stored-dnf:
+    if: inputs.audit_laptop_providers == true
+    runs-on: ubuntu-24.04
+    container:
+      image: fedora:45
+    timeout-minutes: 20
+    steps:
+      - name: Native GUI and metadata test tools only
+        run: dnf -y install git-core python3 python3-gobject gtk3 xorg-x11-server-Xvfb dbus-x11 util-linux shadow-utils
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Actual unprivileged stored DNF transaction and native GTK window
+        env:
+          GITHUB_ACTIONS: 'true'
+        run: |
+          useradd -m gui-test
+          mkdir -p artifacts/gui-installer
+          chown gui-test artifacts/gui-installer
+          runuser -u gui-test -- env GITHUB_ACTIONS=true python3 ci/gui_installer_probe.py "$PWD/artifacts/gui-installer"
+          runuser -u gui-test -- xvfb-run -a -s '-screen 0 1280x900x24' dbus-run-session -- python3 scripts/desert_installer_gui.py --smoke --capture "$PWD/artifacts/gui-installer/actual-gui.png"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gui-installer-real-smoke
+          path: |
+            artifacts/gui-installer/*.json
+            artifacts/gui-installer/*.png
+            artifacts/gui-installer/dnf-commands/*
+          retention-days: 7
+          if-no-files-found: error
