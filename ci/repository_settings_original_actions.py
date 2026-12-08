@@ -64,6 +64,9 @@ def run_settings(probe,packaged=False):
         probe.activate_named('Panel');time.sleep(1)
         probe.shot('22-original-settings-official-RPM','Original Settings Panel with official signed Fedora RPM Python; current run actual UI actions, not old screenshots')
         check('original_Settings_ten_pages_and_actual_panel_actions',all(probe.test.get('original_settings_page_'+p,{}).get('passed') is True for p in PAGES) and all(probe.test.get(x,{}).get('passed') is True for x in ['original_settings_panel_height_changes_real_xfconf','original_settings_panel_height_restores_through_ui']),actual_UI_checks={k:v['passed'] for k,v in probe.test.items() if k.startswith('original_settings_')})
+        if packaged:
+            from application_identity_probes import observe
+            observe(probe,app.pid,'original_Settings')
         os.killpg(app.pid,signal.SIGTERM)
     else:check('original_Settings_ten_pages_and_actual_panel_actions',False)
     theme=Path('/usr/libexec/desert-original-binaries/desert-theme-daemon');check('original_theme_ELF_preserved',hashlib.sha256(theme.read_bytes()).hexdigest()==expected['desert-theme-daemon'])

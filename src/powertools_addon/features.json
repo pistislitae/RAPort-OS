@@ -1,0 +1,441 @@
+{
+  "schema": 2,
+  "edition": "Professional Workstation",
+  "note": "Catalogue consumed by RAPort PowerTools. 'check' is the binary used for status detection, 'packages' are Fedora dnf names.",
+  "features": [
+    {
+      "id": "shell",
+      "name": "RAPort Win11 Shell (taskbar, Start, decorations)",
+      "category": "apps",
+      "description": "Original Win11-style XFCE shell: taskbar layout, whisker Start menu, rounded xfwm4 decorations, Mica-dark GTK theme.",
+      "check": "xfce4-panel",
+      "packages": [
+        "xfce4-panel",
+        "xfwm4",
+        "xfce4-whiskermenu-plugin"
+      ],
+      "icon": "preferences-desktop-theme",
+      "tier": "core"
+    },
+    {
+      "id": "wine",
+      "name": "Windows app compatibility (Wine + Winetricks)",
+      "category": "apps",
+      "description": "Run .exe/.msi installers natively; Winux-class legacy app support with a right-click 'Run with Wine' action.",
+      "check": "wine",
+      "packages": [
+        "wine",
+        "winetricks",
+        "cabextract"
+      ],
+      "icon": "wine",
+      "tier": "core"
+    },
+    {
+      "id": "flatpak",
+      "name": "Flatpak + Flathub",
+      "category": "apps",
+      "description": "Sandboxed app store of the Linux desktop, enabled with the Flathub remote.",
+      "check": "flatpak",
+      "packages": [
+        "flatpak"
+      ],
+      "icon": "system-software-install",
+      "tier": "core"
+    },
+    {
+      "id": "onlyoffice",
+      "name": "ONLYOFFICE / LibreOffice productivity",
+      "category": "apps",
+      "description": "LibreOffice in the image + ONLYOFFICE one click from Flathub; both open/save Office and OOXML formats.",
+      "check": "libreoffice",
+      "packages": [
+        "libreoffice",
+        "libreoffice-langpack-en",
+        "org.onlyoffice.desktopeditors"
+      ],
+      "icon": "x-office-document",
+      "tier": "pro"
+    },
+    {
+      "id": "browsers",
+      "name": "Edge / Chrome / Firefox browsers",
+      "category": "apps",
+      "description": "Familiar browsers for people migrating from Windows; Chromium-based defaults available.",
+      "check": "firefox",
+      "packages": [
+        "firefox",
+        "chromium"
+      ],
+      "icon": "web-browser",
+      "tier": "core"
+    },
+    {
+      "id": "archive",
+      "name": "7-Zip / RAR / ZIP archive support",
+      "category": "apps",
+      "description": "Windows-compatible archive handling inside Thunar and the file-roller UI.",
+      "check": "7z",
+      "packages": [
+        "p7zip",
+        "p7zip-plugins",
+        "unrar",
+        "file-roller"
+      ],
+      "icon": "package-x-generic",
+      "tier": "core"
+    },
+    {
+      "id": "onedrive",
+      "name": "OneDrive sync (GUI wrapper)",
+      "category": "apps",
+      "description": "Graphical OneDrive mount/sync built on rclone — the Winux signature feature, without the proprietary client.",
+      "check": "rclone",
+      "packages": [
+        "rclone",
+        "fuse3"
+      ],
+      "icon": "folder-cloud",
+      "tier": "pro"
+    },
+    {
+      "id": "steam",
+      "name": "Steam",
+      "category": "gaming",
+      "description": "Native Steam client with Proton enabled for Windows game titles.",
+      "check": "steam",
+      "packages": [
+        "steam"
+      ],
+      "icon": "steam",
+      "tier": "pro"
+    },
+    {
+      "id": "heroic",
+      "name": "Heroic Games Launcher",
+      "category": "gaming",
+      "description": "Heroic (Epic/GOG/Amazon launcher) from Flathub.",
+      "check": "heroic",
+      "packages": [
+        "com.heroicgameslauncher.hgl"
+      ],
+      "icon": "applications-games",
+      "tier": "pro"
+    },
+    {
+      "id": "mangohud",
+      "name": "MangoHud + Feral GameMode",
+      "category": "gaming",
+      "description": "In-game performance overlay and automatic CPU/GPU governor switching.",
+      "check": "mangohud",
+      "packages": [
+        "mangohud",
+        "gamemode",
+        "goverlay"
+      ],
+      "icon": "utilities-system-monitor",
+      "tier": "pro"
+    },
+    {
+      "id": "codecs",
+      "name": "Full multimedia codecs",
+      "category": "gaming",
+      "description": "H.264/H.265/VP9 playback plus VLC for every Windows media file type.",
+      "check": "vlc",
+      "packages": [
+        "vlc",
+        "ffmpeg",
+        "gstreamer1-plugins-ugly",
+        "gstreamer1-plugins-bad-freeworld"
+      ],
+      "icon": "multimedia-video-player",
+      "tier": "pro"
+    },
+    {
+      "id": "obs",
+      "name": "OBS Studio / creator stack",
+      "category": "gaming",
+      "description": "Screen recording and streaming, plus GIMP and Inkscape for creative work.",
+      "check": "obs",
+      "packages": [
+        "obs-studio",
+        "gimp",
+        "inkscape"
+      ],
+      "icon": "camera-video",
+      "tier": "pro"
+    },
+    {
+      "id": "activedirectory",
+      "name": "Active Directory / domain join",
+      "category": "corporate",
+      "description": "Join a Windows domain with realmd + SSSD, including kerberos ticket support — the Winux 'Pro Edition' AD feature, free.",
+      "check": "realm",
+      "packages": [
+        "realmd",
+        "sssd",
+        "adcli",
+        "krb5-workstation",
+        "oddjob-mkhomedir",
+        "samba-common-tools"
+      ],
+      "icon": "network-workgroup",
+      "tier": "enterprise"
+    },
+    {
+      "id": "firewall",
+      "name": "Firewall (firewalld + GUI)",
+      "category": "corporate",
+      "description": "Zone-based host firewall with a graphical policy editor.",
+      "check": "firewall-cmd",
+      "packages": [
+        "firewalld",
+        "firewall-config",
+        "firewalld-applet"
+      ],
+      "icon": "security-high",
+      "tier": "enterprise"
+    },
+    {
+      "id": "backup",
+      "name": "System snapshots & backups",
+      "category": "corporate",
+      "description": "Timeshift snapshot schedule plus restic/borg for off-box backups.",
+      "check": "timeshift",
+      "packages": [
+        "timeshift",
+        "restic",
+        "borgbackup",
+        "deja-dup"
+      ],
+      "icon": "drive-harddisk",
+      "tier": "enterprise"
+    },
+    {
+      "id": "zfs",
+      "name": "ZFS / Btrfs storage tooling",
+      "category": "corporate",
+      "description": "Copy-on-write filesystem management and snapshots for workstations.",
+      "check": "zfs",
+      "packages": [
+        "zfs-fuse",
+        "btrfs-progs",
+        "snapper"
+      ],
+      "icon": "drive-multidisk",
+      "tier": "enterprise"
+    },
+    {
+      "id": "remoteaccess",
+      "name": "Remote desktop & VPN",
+      "category": "corporate",
+      "description": "RDP server/client, SSH, WireGuard and OpenVPN for managed fleets.",
+      "check": "xrdp",
+      "packages": [
+        "xrdp",
+        "freerdp",
+        "openssh-server",
+        "wireguard-tools",
+        "openvpn"
+      ],
+      "icon": "network-server",
+      "tier": "enterprise"
+    },
+    {
+      "id": "identity",
+      "name": "Hardware security & SSO",
+      "category": "corporate",
+      "description": "TPM2 unlock, FIDO2 keys, smartcard login and enterprise browser SSO.",
+      "check": "tpm2_getrandom",
+      "packages": [
+        "tpm2-tools",
+        "fido2-tools",
+        "pcsc-lite",
+        "opensc"
+      ],
+      "icon": "security-medium",
+      "tier": "enterprise"
+    },
+    {
+      "id": "monitoring",
+      "name": "Fleet monitoring agent",
+      "category": "corporate",
+      "description": "Cockpit web console + Mission Center system monitor from Flathub.",
+      "check": "cockpit-bridge",
+      "packages": [
+        "cockpit",
+        "cockpit-machines",
+        "io.missioncenter.MissionCenter"
+      ],
+      "icon": "utilities-system-monitor",
+      "tier": "enterprise"
+    },
+    {
+      "id": "layouts",
+      "name": "12 desktop layouts (Windows 11 / macOS / Ubuntu / ChromeOS ...)",
+      "category": "apps",
+      "description": "One-click desktop rearrangement: panel edge, centred dock, menu, icon size and window-button side. Re-created from published arrangement specs - the paid 'premium layouts' tier is not needed.",
+      "check": "raport-layout",
+      "packages": [],
+      "icon": "preferences-desktop-display",
+      "tier": "core"
+    },
+    {
+      "id": "phone-connect",
+      "name": "Phone link (KDE Connect / Zorin Connect class)",
+      "category": "apps",
+      "description": "Notifications, file transfer, shared clipboard and remote input between an Android phone and the desktop over the local network.",
+      "check": "kdeconnect-cli",
+      "packages": [
+        "kdeconnectd",
+        "kde-connect-cli"
+      ],
+      "icon": "phone",
+      "tier": "core"
+    },
+    {
+      "id": "videoedit",
+      "name": "Kdenlive video editor",
+      "category": "gaming",
+      "description": "Multi-track video editor with proxy editing and GPU effects - part of the creative suite that ships pre-installed on paid editions.",
+      "check": "kdenlive",
+      "packages": [
+        "kdenlive"
+      ],
+      "icon": "kdenlive",
+      "tier": "optional"
+    },
+    {
+      "id": "photoedit",
+      "name": "GIMP image editor",
+      "category": "gaming",
+      "description": "Photoshop-compatible raster editor; opens PSD, XCF, TIFF and RAW through plugins.",
+      "check": "gimp",
+      "packages": [
+        "gimp"
+      ],
+      "icon": "gimp",
+      "tier": "optional"
+    },
+    {
+      "id": "vector",
+      "name": "Inkscape vector studio",
+      "category": "gaming",
+      "description": "SVG illustration and layout tool, used for logos, icons and print-ready artwork.",
+      "check": "inkscape",
+      "packages": [
+        "inkscape"
+      ],
+      "icon": "inkscape",
+      "tier": "optional"
+    },
+    {
+      "id": "3d",
+      "name": "Blender 3D & animation",
+      "category": "gaming",
+      "description": "Modelling, sculpting, animation, compositing and video sequencer in one package.",
+      "check": "blender",
+      "packages": [
+        "blender"
+      ],
+      "icon": "blender",
+      "tier": "optional"
+    },
+    {
+      "id": "audio",
+      "name": "Ardour digital audio workstation",
+      "category": "gaming",
+      "description": "Multitrack recording and mixing with JACK/ALSA support and LV2 plugins.",
+      "check": "ardour8",
+      "packages": [
+        "ardour8"
+      ],
+      "icon": "multimedia-audio-player",
+      "tier": "optional"
+    },
+    {
+      "id": "tasks",
+      "name": "Planify task manager",
+      "category": "apps",
+      "description": "To-do lists with projects, labels and calendar sync (Nextcloud, Todoist).",
+      "check": "planify",
+      "packages": [
+        "planify"
+      ],
+      "icon": "appointment-soon",
+      "tier": "optional"
+    },
+    {
+      "id": "notes",
+      "name": "Xournal++ handwritten notes",
+      "category": "apps",
+      "description": "Pen input, PDF annotation and note taking for touch screens and tablets.",
+      "check": "xournalpp",
+      "packages": [
+        "xournalpp"
+      ],
+      "icon": "accessories-text-editor",
+      "tier": "optional"
+    },
+    {
+      "id": "deskflow",
+      "name": "Deskflow keyboard/mouse sharing",
+      "category": "remoteaccess",
+      "description": "Share one keyboard and mouse across several computers on the same network (open-source Synergy fork).",
+      "check": "deskflow",
+      "packages": [
+        "deskflow"
+      ],
+      "icon": "input-keyboard",
+      "tier": "optional"
+    },
+    {
+      "id": "netdisplay",
+      "name": "Wireless display receiver",
+      "category": "remoteaccess",
+      "description": "Cast or receive a screen over Miracast/AirPlay-style wireless display protocols.",
+      "check": "gnome-network-displays",
+      "packages": [
+        "gnome-network-displays"
+      ],
+      "icon": "video-display",
+      "tier": "optional"
+    },
+    {
+      "id": "bottles",
+      "name": "Bottles (Windows app sandboxes)",
+      "category": "wine",
+      "description": "Flatpak sandboxes for Windows applications and games, with per-bottle prefix management.",
+      "check": "bottles",
+      "packages": [
+        "com.usebottles.bottles"
+      ],
+      "icon": "applications-utilities",
+      "tier": "optional"
+    },
+    {
+      "id": "android",
+      "name": "Android apps (Waydroid)",
+      "category": "apps",
+      "description": "Run Android applications in a container with Play Store support where licensing allows.",
+      "check": "waydroid",
+      "packages": [
+        "waydroid"
+      ],
+      "icon": "phone",
+      "tier": "optional"
+    },
+    {
+      "id": "downloader",
+      "name": "4K video downloader (yt-dlp)",
+      "category": "apps",
+      "description": "Command-line and GUI downloader for online video/audio with format selection and subtitles.",
+      "check": "yt-dlp",
+      "packages": [
+        "yt-dlp"
+      ],
+      "icon": "go-down",
+      "tier": "optional"
+    }
+  ]
+}

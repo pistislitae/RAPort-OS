@@ -138,6 +138,16 @@ def main():
     if repository_candidate:
         from package_repository_runtime import migrate
         native_status=migrate(payload,hashes)
+        libexec=payload/'usr/libexec';libexec.mkdir(parents=True,exist_ok=True)
+        shutil.copy2('/project/scripts/application_identity.py',libexec/'desert-application-identity.py')
+        identity=payload/'usr/bin/desert-application-identity';identity.parent.mkdir(parents=True,exist_ok=True)
+        identity.write_text('#!/bin/sh\nunset PYTHONHOME PYTHONPATH LD_LIBRARY_PATH LD_PRELOAD\nexec /usr/bin/python3 -I /usr/libexec/desert-application-identity.py "$@"\n');identity.chmod(0o755)
+        addon=payload/'opt/desert-compat/powertools-addon';shutil.copytree('/project/src/powertools_addon',addon,ignore=shutil.ignore_patterns('__pycache__'))
+        entry=payload/'usr/local/bin/desert-power-tools';entry.write_text('#!/bin/sh\nunset PYTHONHOME PYTHONPATH LD_LIBRARY_PATH LD_PRELOAD\nexec /usr/bin/python3 -I /opt/desert-compat/powertools-addon/powertools.py "$@"\n');entry.chmod(0o755)
+        desktop=payload/'usr/share/applications/desert-power-tools.desktop';desktop.parent.mkdir(parents=True,exist_ok=True)
+        desktop.write_text('[Desktop Entry]\nType=Application\nName=Power Tools (DesertOS add-on)\nExec=/usr/local/bin/desert-power-tools\nIcon=preferences-system\nStartupWMClass=desert-power-tools\nCategories=System;Settings;\n')
+        additive=[identity,libexec/'desert-application-identity.py',entry,desktop,*[p for p in addon.rglob('*') if p.is_file()]]
+        (payload/'opt/desert-compat/additive-tools-hashes.json').write_text(json.dumps({p.relative_to(payload).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in additive},indent=2))
 
     from package_glx_bridge import package_bridge
     glx_status=package_bridge(payload,hashes)
@@ -175,7 +185,7 @@ def main():
     (top/'SOURCES/files.list').write_text('\n'.join(files)+'\n')
     requires=sorted(set((source/'opt/desert-compat/runtime-provides.txt').read_text().splitlines())|set(native_status['native_runtime_requires'])|set(glx_status['requires']))
     spec='''Name: desert-original-evaluation
-Version: 5.5.8
+Version: 5.5.9
 Release: 1%{?dist}
 Summary: PRIVATE EVALUATION of original DesertOS components on Fedora; incomplete port
 License: LicenseRef-DesertOS-Private-Evaluation-Unreviewed

@@ -292,6 +292,9 @@ class Probe:
         self.audio=self.run(['pactl','load-module','module-null-sink','sink_name=desert_eval','sink_properties=device.description=DesertEval'])
         self.check('isolated_virtual_audio_sink_available',self.audio.returncode==0)
         self.spawn(['xfdesktop'],'xfdesktop')
+        if os.environ.get('DESERT_TEST_FOCUS')=='repository-packaged-launchers-only':
+            identity=self.run(['/usr/bin/desert-application-identity','--apply','--output',str(self.out/'application-identity-plan.json')],timeout=90)
+            self.check('automatic_application_identity_plan_applied',identity.returncode==0,detail=identity.stderr)
         panel_env=None
         if os.environ.get('DESERT_TEST_FOCUS') in ['repository-exporter-actions-only','repository-python-actions-only','repository-settings-actions-only','repository-packaged-launchers-only']:
             # The panel CONSUMES exported menus. Do not load the application
@@ -332,7 +335,9 @@ class Probe:
             cfg=configparser.ConfigParser();cfg.read(pins)
             for pin in cfg.get('user','pinned',fallback='').split(';'):
                 if not pin:continue
-                desktop=Path('/usr/share/applications')/(pin if pin.endswith('.desktop') else pin+'.desktop')
+                from gi.repository import Gio
+                app=Gio.DesktopAppInfo.new(pin if pin.endswith('.desktop') else pin+'.desktop')
+                desktop=Path(app.get_filename()) if app else Path('/missing-application-identity')
                 ok=desktop.is_file();icon=''
                 if ok:
                     d=configparser.ConfigParser(interpolation=None,strict=False);d.read(desktop)
@@ -729,11 +734,14 @@ def runtime():
             from repository_settings_original_actions import run_settings
             p.result['execution_mode']='Installed RPM DEFAULT Software/Settings/theme launchers; actual official Fedora45-signed prefix; JPEG8 legacy remains unaccepted'
             run_original_actions(p,packaged=True)
+            from application_identity_probes import observe,run_additive_tools
+            observe(p,p.result.get('software_original_process_pid'),'original_Software')
             pid=p.result.get('software_original_process_pid')
             if pid:
                 try:os.killpg(pid,signal.SIGTERM)
                 except ProcessLookupError:pass
             run_settings(p,packaged=True)
+            run_additive_tools(p)
         elif os.environ.get('DESERT_TEST_FOCUS')=='repository-settings-actions-only':
             from repository_settings_original_actions import run_settings
             p.result['execution_mode']='Original Settings and theme one-shot on actual signed Fedora RPM prefix; NOT automatic-theme/current45-only/hardware parity'

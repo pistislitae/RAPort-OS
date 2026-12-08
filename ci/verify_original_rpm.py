@@ -48,6 +48,9 @@ def main():
             assert 'export PYTHONHOME=/opt/desert-repository-python/prefix/usr' in text
             assert 'exec /usr/libexec/desert-original-binaries/'+name+' "$@"' in text
         assert 'DESERT_NATIVE_RPM_BADGES=1' in Path('/usr/local/bin/desert-software').read_text()
+    additive=meta/'additive-tools-hashes.json'
+    if additive.is_file():
+        assert all(digest('/'+name)==sha for name,sha in json.loads(additive.read_text()).items()),'Additive tools changed'
     files=run(['rpm','-ql','desert-original-evaluation']).stdout.splitlines()
     # No source helper/autostart/greeter can run from an RPM scriptlet: this RPM intentionally has none.
     assert not run(['rpm','-q','--scripts','desert-original-evaluation']).stdout.strip()

@@ -10,3 +10,6 @@ src/*
 !src/fedora_software_api/**
 **/__pycache__/
 **/*.pyc
+
+!src/powertools_addon/
+!src/powertools_addon/**
