@@ -18,6 +18,23 @@ python3 laptop_preflight.py
 
 Tidak perlu sudo. Hanya baca, tanpa jaringan, instalasi atau perubahan konfigurasi. Tidak mengambil username/hostname/serial/MAC/IP/UUID. Tinjau JSON sebelum membagikan. Halaman unduhan Fedora tidak membuktikan versi, arsitektur atau sesi yang sedang terpasang.
 
+## Pemasang kandidat laptop dengan log per fitur/paket
+
+**Sekarang ada pemasang kandidat berlog, bukan installer produksi/full-Desert.** [Petunjuk lengkap dan rollback](docs/LAPTOP-CANDIDATE-INSTALLER.md). Laporan laptop yang diberikan pengguna cocok dengan target dasar Fedora45/Xfce/X11/x86_64 dan SELinux Enforcing; GPU/login/aplikasi tetap perlu pengujian nyata.
+
+```sh
+git clone --single-branch --branch testing/original-desert-unfinished https://github.com/pistislitae/RAPort-OS.git
+cd RAPort-OS
+python3 scripts/laptop_installer.py plan --features all
+bash scripts/pasang-kandidat.sh
+```
+
+Jalankan **tanpa sudo**. Skrip pemasang memilih `all`, menampilkan plan, meminta konfirmasi `PASANG KANDIDAT`, lalu DNF meminta autentikasi normal dan persetujuan transaksi. **Tidak ada paket yang dipasang oleh perintah `plan`.** `--features` dapat membatasi pilihan; GUI add-on memakai Python GI/GTK3 native, bukan mengganti Python sistem.
+
+Log lengkap lokal: `~/.local/state/desert-laptop-installer/<RUN-ID>/` — ringkasan `report.txt`, `report.json`, jurnal waktu/argumen/exitcode, stdout/stderr penuh, inventaris dan delta dependency RPM, serta backup file add-on. Flatpak opsional mencatat inventory aplikasi/runtime/remote juga. Yang sudah ada/dipasang/gagal/dibatalkan/belum tersedia/diblokir/tidak dipilih dibedakan. Tidak ada upload log otomatis; periksa informasi sensitif sebelum membagikan.
+
+**Batas penting:** yang dipasang adalah provider fitur yang tersedia dan add-on, bukan otomatis seluruh integrasi33 fitur. Shell/layout dan integrasi administrasi yang belum diuji diblokir. Aset/helper asli tetap privat; tanpa RPM asli privat yang cocok, ini **tidak mentransformasi Fedora menjadi desktop DesertOS penuh**. Tidak ada autostart/profil/theme/panel rewrite. Rollback otomatis hanya file add-on; paket tidak dihapus/downgrade secara buta. Baca petunjuk sebelum memasang.
+
 ## Mencoba add-on tanpa memasang port desktop penuh
 
 Ambil branch yang benar (bukan installer dari repo referensi), lalu periksa kode:
@@ -111,4 +128,4 @@ Tidak ada instalasi laptop yang dijalankan oleh perubahan repo ini. Jangan memas
 
 ## Lisensi
 
-Kode port utama MIT; **komponen `src/powertools_addon` GPL-3.0-or-later / katalog upstream GPL-3.0**, lihat LICENSE/NOTICE di direktori itu. Aset/helper DesertOS asli tidak dianggap MIT atau otomatis boleh didistribusikan; tetap privat sampai haknya jelas.
+Kode port utama MIT; pemasang kandidat `scripts/laptop_installer.py` dan integrasi katalog terkait GPL-3.0-or-later. **Komponen `src/powertools_addon` GPL-3.0-or-later / katalog upstream GPL-3.0**, lihat LICENSE/NOTICE di direktori itu. Aset/helper DesertOS asli tidak dianggap MIT atau otomatis boleh didistribusikan; tetap privat sampai haknya jelas.

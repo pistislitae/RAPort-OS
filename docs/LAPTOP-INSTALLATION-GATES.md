@@ -1,8 +1,8 @@
 # Fedora Spin Xfce laptop — release contract, NOT an installer
 
-**Status: BLOCKED. No laptop installation or branding change authorized by this document.**
+**Final production/full-desktop release: BLOCKED. A separate explicit provider/add-on candidate installer is available with logs; see [candidate instructions](LAPTOP-CANDIDATE-INSTALLER.md). This document does not authorize branding changes or claim complete hardware/feature acceptance.**
 
-The user confirmed Fedora Spin Xfce from the official download site, not the installed release, architecture, session or driver configuration. The one-click target is a reversible transformation of the existing installation, **not an OS reinstall**.
+The supplied laptop preflight now confirms Fedora45/Xfce/X11/x86_64, Python3.15, glibc2.44 and SELinux Enforcing, with an AMD Vega GPU. These facts match the basic candidate target; driver functionality is still unverified. The one-click target is a reversible transformation of the existing installation, **not an OS reinstall**.
 
 ## Step now: read-only target facts
 
@@ -39,11 +39,11 @@ The installer may be one-click to start, but it must not hide authentication pro
 
 | Dimension | Required distinct cases | Current acceptance |
 |---|---|---|
-| Fedora release | Installed release, exact glibc/RPM versions and update path | Fedora45 container candidate only; laptop facts unknown |
+| Fedora release | Installed release, exact glibc/RPM versions and update path | Fedora45 container candidate plus user-supplied laptop target facts match; physical runtime unverified |
 | Architecture | x86_64 and any separately built/verified additional architecture | Original helper compatibility only scoped x86_64; ARM unsupported/unverified |
 | Session | Xfce/X11; any separate Wayland design | X11 container scope only, no Wayland equivalence claim |
 | Graphics | Intel, AMD, NVIDIA, hybrid, llvmpipe; external displays/scaling | llvmpipe/Xvfb bounded tests are not physical driver acceptance |
-| Desktop identity | Native apps, GTK, Qt, Electron, Flatpak, custom app icons and XDG overrides | New automatic resolver has unit tests; actual-window/launcher tests require Actions evidence; not every app |
+| Desktop identity | Native apps, GTK, Qt, Electron, Flatpak, custom app icons and XDG overrides | Automatic resolver unit tests and original Software/Settings actual-window identity passed48093640913; not all apps or dock grouping/pixels |
 | Lifecycle | Login, logout, reboot, suspend/resume, power loss during install | Unverified; requires real boot/install/recovery tests |
 | Security | SELinux enforcing, normal PolicyKit, failed/cancelled authorization, sandbox | Unverified end-to-end; never disable security to get a pass |
 | Device functions | Audio/mic, Wi-Fi, Bluetooth, brightness, hotkeys, touchpad, multi-monitor | Unverified on the user's or other physical laptops |

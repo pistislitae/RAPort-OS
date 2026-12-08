@@ -3,6 +3,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      audit_laptop_providers:
+        description: 'Also query actual Fedora metadata with candidate laptop planner; no app installation'
+        type: boolean
+        default: false
   workflow_call:
 permissions:
   contents: read
@@ -28,3 +33,27 @@ jobs:
           find scripts ci -name '*.sh' -print0 | xargs -0 -n1 bash -n
           python3 scripts/check_repository.py
           python3 -m unittest discover -s tests -v
+
+  laptop-provider-metadata:
+    if: inputs.audit_laptop_providers == true
+    runs-on: ubuntu-24.04
+    container:
+      image: fedora:45
+    timeout-minutes: 20
+    steps:
+      - name: Prepare actual Fedora metadata tooling only
+        run: dnf -y install git-core python3
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Real planner metadata, no catalogue packages or security bypass
+        env:
+          GITHUB_ACTIONS: 'true'
+        run: python3 ci/laptop_installer_metadata_probe.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: laptop-installer-metadata
+          path: artifacts/laptop-installer-metadata/
+          retention-days: 7
+          if-no-files-found: error

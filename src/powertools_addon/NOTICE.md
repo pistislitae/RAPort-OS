@@ -18,3 +18,5 @@ acceptance. Planning is read-only. No silent package installation, repository
 enabling, PAM/firewall/domain/storage modification or service activation.
 
 The integration audit `ci/powertools_package_review.py` is GPL-3.0-or-later too.
+
+Candidate laptop installer `scripts/laptop_installer.py`, its tests and metadata probe import this GPL catalogue/driver integration and are GPL-3.0-or-later. The new add-on wrench SVG is original project artwork under GPL-3.0-or-later; no Zorin/Winux paid asset was copied.
