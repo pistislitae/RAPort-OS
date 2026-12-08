@@ -691,6 +691,8 @@ class Probe:
         if settings.poll() is None:os.killpg(settings.pid,signal.SIGTERM)
     def finish(self):
         try:
+            manifest=Path('/opt/desert-compat/helper-manifest.json')
+            if manifest.is_file():(self.out/'original-helper-static-requirements.json').write_bytes(manifest.read_bytes())
             from native_dependency_audit import audit
             closure=audit(self.out/'native-dependency-closure.json')
             self.result['native_dependency_summary']={k:v for k,v in closure.items() if k not in ['original_ELF_inventory','actual_loaded_libraries_for_this_test_only']}

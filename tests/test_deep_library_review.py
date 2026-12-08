@@ -43,3 +43,21 @@ class SafeStaticRPMExtraction(unittest.TestCase):
         root=Path(__file__).resolve().parents[1];s=(root/'ci/inspect_jpeg8_repository_candidate.py').read_text()
         self.assertIn('source_RPM_sha256_verified',s);self.assertIn('actual_source_RPM_spec_patch_review',s)
         self.assertIn("'original_application_accepted':False",s)
+
+class ExporterVisualContract(unittest.TestCase):
+    def test_missing_visual_evidence_never_inherits_original_action_pass(self):
+        from repository_exporter_actions import assess_visual,VISUAL_REQUIRED
+        r={'status':'repository-exporter-actions-recorded','tests':{k:{'passed':True} for k in SETUP},'repository_exporter_action_checks':{k:{'passed':True} for k in REQUIRED}}
+        self.assertFalse(assess_visual(r)['all_repository_exporter_visual_checks_passed'])
+        r['repository_exporter_visual_checks']={k:{'passed':True} for k in VISUAL_REQUIRED}
+        self.assertTrue(assess_visual(r)['all_repository_exporter_visual_checks_passed'])
+        for key in VISUAL_REQUIRED:
+            r['repository_exporter_visual_checks'][key]['passed']=False
+            self.assertFalse(assess_visual(r)['all_repository_exporter_visual_checks_passed'])
+            r['repository_exporter_visual_checks'][key]['passed']=True
+    def test_software_no_type_to_nowhere_search_success(self):
+        import inspect,software_fedora_probes
+        s=inspect.getsource(software_fedora_probes.run_software)
+        self.assertNotIn("probe.key('ctrl+f')",s)
+        self.assertIn('reveal_original_search',s)
+        self.assertNotIn('entered=True\n    time.sleep',s)

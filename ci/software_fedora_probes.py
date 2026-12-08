@@ -45,14 +45,20 @@ def run_software(probe):
     ocr=probe.run(['tesseract',str(probe.out/'18-original-software-native-fedora.png'),'stdout','--psm','11','-l','eng'],timeout=25)
     (probe.out/'native-software-title-ocr.txt').write_text(ocr.stdout+ocr.stderr)
     check('actual_original_software_title_visible',app.poll() is None and ocr.returncode==0 and 'software' in re.sub('[^a-z]','',ocr.stdout.lower()))
-    # Locate actual original Search control; never draw a search result ourselves.
-    probe.click_named('Search',roles=('button','push button','toggle button','radio button'))
-    widgets=probe.widgets();entries=[(o,r,n,b) for o,r,n,b in widgets if r in ['text','entry'] and len(b)==4 and min(b[:2])>=0 and b[2]>100]
+    # Original header controls are unnamed. Discover the real Search revealer by
+    # observable state transition, never by hard-coded coordinates or fabricated UI.
+    entries,search_trials=reveal_original_search(probe)
+    (probe.out/'native-software-search-activation.json').write_text(json.dumps(search_trials,indent=2))
     entered=False
     for obj,role,name,box in entries:
-        try:obj.get_editable_text_iface().set_text_contents('mousepad');entered=True;break
+        try:
+            if name=='Search' and obj.get_editable_text_iface().set_text_contents('mousepad'):
+                entered=True
+                probe.click(box[0]+box[2]/2,box[1]+box[3]/2)
+                probe.key('Return')
+                break
         except Exception:pass
-    if not entered:probe.key('ctrl+f');probe.run(['xdotool','type','--clearmodifiers','mousepad']);entered=True
+    # No Ctrl+F/type-to-nowhere success fallback: missing visible original entry fails.
     time.sleep(12);probe.shot('19-original-software-mousepad-search','Actual original Software native package search; only accepted if native Mousepad result is visible in this frame')
     ocr=probe.run(['tesseract',str(probe.out/'19-original-software-mousepad-search.png'),'stdout','--psm','11','-l','eng'],timeout=25)
     (probe.out/'native-software-search-ocr.txt').write_text(ocr.stdout+ocr.stderr)
@@ -61,3 +67,24 @@ def run_software(probe):
     result=any(n.strip().lower() in ['mousepad','mousepad text editor'] and r in ['label','button','push button','toggle button','list item'] and len(b)==4 and min(b[:2])>=0 and all(not (e[3][0]<=b[0]<=e[3][0]+e[3][2] and e[3][1]<=b[1]<=e[3][1]+e[3][3]) for e in entries) for _,r,n,b in widgets)
     check('original_software_search_returns_native_mousepad',entered and result and ocr.returncode==0 and 'mousepad' in ocr.stdout.lower(),actual_result_accessible=result)
     check('original_software_process_stays_alive',app.poll() is None,exit_code=app.poll())
+
+def reveal_original_search(probe):
+    def entries():return [(o,r,n,b) for o,r,n,b in probe.widgets() if r in ['text','entry'] and n=='Search' and len(b)==4 and min(b[:2])>=0 and b[2]>80 and b[3]>0]
+    attempts=[]
+    found=entries()
+    if found:return found,attempts
+    probe.click_named('Search',roles=('button','push button','toggle button','radio button'))
+    found=entries()
+    if found:return found,attempts
+    widgets=probe.widgets()
+    frames=[b for _,r,n,b in widgets if r=='frame' and n=='DESERT Software' and len(b)==4 and min(b[:2])>=0]
+    if not frames:return [],[{'error':'actual original Software frame absent'}]
+    frame=frames[0]
+    candidates=[(o,r,n,b) for o,r,n,b in widgets if r=='toggle button' and not n and len(b)==4 and b[2]>0 and b[3]>0 and frame[0]<=b[0]<frame[0]+frame[2] and frame[1]<=b[1]<frame[1]+100]
+    for obj,role,name,box in sorted(candidates,key=lambda x:x[3][0]):
+        probe.click(box[0]+box[2]/2,box[1]+box[3]/2)
+        found=entries();attempts.append({'actual_original_header_toggle_box':box,'visible_original_Search_entry_after_click':bool(found)})
+        if found:return found,attempts
+        # Undo unrelated toggle; keep package operations/privilege prompts unaccepted.
+        probe.click(box[0]+box[2]/2,box[1]+box[3]/2)
+    return [],attempts

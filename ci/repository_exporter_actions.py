@@ -10,6 +10,12 @@ def assess_exporter(result):
     passed=result.get('status')=='repository-exporter-actions-recorded' and SETUP<=set(setup) and all(v.get('passed') is True for v in setup.values()) and REQUIRED<=set(checks) and all(v.get('passed') is True for v in checks.values())
     return {'all_repository_exporter_action_checks_passed':passed,'repository_exporter_limits':['Original six panel ELFs and real File/New Window plus restoration only; not all GTK/Qt/Electron applications or full desktop parity','Other private-built runtimes remain migration gaps; no entire Fedora-repository-only compliance claim']}
 
+VISUAL_REQUIRED={'counterfactual_local_menu_visible_before_shell_export','actual_shell_shows_menubar_setting_received_by_GTK','local_Thunar_menubar_hidden_with_global_menu','global_menu_action_still_works_with_local_menubar_hidden','shell_menu_settings_exactly_restored'}
+
+def assess_visual(result):
+    checks=result.get('repository_exporter_visual_checks',{})
+    return {'all_repository_exporter_visual_checks_passed':assess_exporter(result)['all_repository_exporter_action_checks_passed'] and VISUAL_REQUIRED<=set(checks) and all(x.get('passed') is True for x in checks.values())}
+
 def run_exporter(probe):
     checks={};probe.result['repository_exporter_action_checks']=checks
     def check(name,value,**detail):checks[name]={'passed':bool(value),'execution':'current','detail':detail}
@@ -32,6 +38,7 @@ def run_exporter(probe):
     check('actual_GTK_menu_export_property',any(re.search(r'_GTK_MENUBAR_OBJECT_PATH.*=\s*"/',s) for s in properties))
     widgets=probe.widgets();check('original_globalmenu_File_visible',any(n.replace('_','')=='File' and len(b)==4 and 0<=b[1]<35 and b[0]>=0 for _,_,n,b in widgets))
     try:
+        run_visual(probe)
         probe.global_menu_action()
         state=probe.result.get('global_menu_action',{})
         check('original_globalmenu_New_Window_creates_real_Thunar_window',probe.result.get('tests',{}).get('original_global_menu_creates_real_thunar_window',{}).get('passed') is True,actual_action=state)
@@ -40,3 +47,34 @@ def run_exporter(probe):
         for wid in probe.thunar_window_ids()-baseline:probe.run(['wmctrl','-i','-c',wid])
         time.sleep(1)
         check('Thunar_window_state_restored',probe.thunar_window_ids()==baseline,before=sorted(baseline),after=sorted(probe.thunar_window_ids()))
+
+def run_visual(probe):
+    """Reversible shell contract, not per-app UI removal or fake screenshot editing."""
+    checks={};probe.result['repository_exporter_visual_checks']=checks
+    def check(k,v,**details):checks[k]={'passed':bool(v),'execution':'current','detail':details}
+    def local_files():return [(r,n,b) for _,r,n,b in probe.widgets() if n.replace('_','')=='File' and r in ['menu item','menu'] and len(b)==4 and b[0]>=0 and b[1]>40 and b[2]>0 and b[3]>0]
+    props=['/Gtk/ShellShowsMenubar','/Gtk/ShellShowsAppmenu'];before={}
+    for prop in props:
+        q=probe.run(['xfconf-query','-c','xsettings','-p',prop]);before[prop]={'exists':q.returncode==0,'value':q.stdout.strip()}
+        if q.returncode==0 and q.stdout.strip() not in ['true','false']:raise RuntimeError('Unexpected nonboolean shell setting')
+    try:
+        for prop in props:probe.run(['xfconf-query','-c','xsettings','-p',prop,'--create','-t','bool','-s','false'])
+        time.sleep(2);local_before=local_files();check('counterfactual_local_menu_visible_before_shell_export',bool(local_before),actual_local_menu=local_before)
+        for prop in props:probe.run(['xfconf-query','-c','xsettings','-p',prop,'-s','true'])
+        time.sleep(3)
+        code="import gi,json;gi.require_version('Gtk','3.0');from gi.repository import Gtk;s=Gtk.Settings.get_default();print(json.dumps({p:s.get_property(p) for p in ['gtk-shell-shows-menubar','gtk-shell-shows-app-menu']}))"
+        q=probe.run(['/usr/bin/python3','-c',code]);(probe.out/'actual-GTK-shell-settings.json').write_text(q.stdout+q.stderr)
+        try:settings=json.loads(q.stdout)
+        except ValueError:settings={}
+        check('actual_shell_shows_menubar_setting_received_by_GTK',q.returncode==0 and settings.get('gtk-shell-shows-menubar') is True and settings.get('gtk-shell-shows-app-menu') is True,settings=settings)
+        local_after=local_files();check('local_Thunar_menubar_hidden_with_global_menu',bool(local_before) and not local_after,actual_local_menu_after=local_after)
+        probe.global_menu_action();state=probe.result.get('global_menu_action',{})
+        check('global_menu_action_still_works_with_local_menubar_hidden',not local_after and bool(state.get('created_windows')),actual_action=state)
+        probe.shot('21-original-globalmenu-shell-contract','Actual Fedora Unity exporter with native XFCE shell menu contract; no reconstructed scene; visual parity still requires original reference comparison')
+    finally:
+        restored={}
+        for prop,state in before.items():
+            args=['xfconf-query','-c','xsettings','-p',prop]
+            probe.run(args+(['-s',state['value']] if state['exists'] else ['--reset']))
+            q=probe.run(args);restored[prop]={'exists':q.returncode==0,'value':q.stdout.strip()}
+        check('shell_menu_settings_exactly_restored',restored==before,before=before,after=restored)

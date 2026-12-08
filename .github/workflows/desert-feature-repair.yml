@@ -121,6 +121,7 @@ jobs:
           modes=['picom-glx'] if os.environ['DESERT_TEST_FOCUS']=='glx-only' else ['picom-xrender','xfwm']
           if os.environ['DESERT_TEST_FOCUS']=='repository-exporter-actions-only':
               assert r['modes']['picom-xrender']['all_repository_exporter_action_checks_passed'], 'Actual Fedora exporter original globalmenu action/absence/provenance/restoration incomplete'
+              assert r['modes']['picom-xrender']['all_repository_exporter_visual_checks_passed'], 'Shell menu counterfactual/local hide/original action/exact settings restore incomplete'
               modes=[]
           if os.environ['DESERT_TEST_FOCUS']=='software-fedora-only':
               assert r['modes']['picom-glx']['all_software_fedora_scoped_checks_passed'], 'Original Software native Fedora catalog/search scope not accepted'
