@@ -7,9 +7,9 @@
   "testing_branch": "testing/original-desert-unfinished",
   "source_checks_are_not_feature_acceptance": true,
   "active_software_experiment": {
-    "run": 47989318977,
-    "source": "2431f72906d04542417db475bfe0d91f7170ebfb",
-    "outcome": "overallFAIL authenticated; real DNF available catalog68267 loaded/errors0 and repeated6native transaction checks pass; originalUIexits1 explicitly requests gir1.2-flatpak-1.0; mapped flatpak-libs for next trial"
+    "run": 47990798549,
+    "source": "70d331de035ef070b93002f25149d6f4b4caadee",
+    "outcome": "queued; explicit native flatpak-libs dependency + real nativeGI import/owner and DNFcatalog gates; actual result unknown"
   },
   "behaviors": [
     {
@@ -756,7 +756,7 @@
     "L4ki/Blur-Glassy absent from inspected original inventories; removed, not an unfinished DesertOS requirement"
   ],
   "native_theme_action_experiment": {
-    "status": "dispatched; latest known pending, outcome unknown",
+    "status": "in_progress; actual result unknown",
     "old_failed_gate_runs_unchanged": [
       47982022350,
       47983109689
@@ -764,5 +764,10 @@
     "scope": "Original helper counterfactual real xfconf/gsettings action, native ephem, original ELF, exact state restoration. Does not establish geolocation/solar policy/scheduling/LightDM.",
     "run": 47989941291,
     "source": "17fef8871e92e539f42fcdb46e4a63f32741cd96"
+  },
+  "previous_software_experiment": {
+    "run": 47989318977,
+    "source": "2431f72906d04542417db475bfe0d91f7170ebfb",
+    "outcome": "overallFAIL authenticated; real DNF available catalog68267 loaded/errors0 and repeated6native transaction checks pass; originalUIexits1 explicitly requests gir1.2-flatpak-1.0; mapped flatpak-libs for next trial"
   }
 }
