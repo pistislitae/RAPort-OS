@@ -1,0 +1,34 @@
+{
+  "source_repository": "COPR aflyhorse/libjpeg; community repository NOT official Fedora repositories",
+  "official_Fedora_repository": false,
+  "RPM_installed": false,
+  "RPM_scriptlets_executed": false,
+  "system_repository_config_modified": false,
+  "Ubuntu_runtime_used": false,
+  "original_application_accepted": false,
+  "actual_dnf_search_returncode": 0,
+  "actual_dnf_exact_provider_query_returncode": 0,
+  "RPM_sha256_verified": "e048f1e2cc04b967d73bb41c510c1968b9d780338c4677226566073a17ccce3f",
+  "community_signing_key_fingerprints": [
+    "5F4A7C25B72AE3CD6CEDD7746417CD60FE1EEE04"
+  ],
+  "signature_against_repository_supplied_key_passed": true,
+  "key_trust_limit": "Repository-supplied key verifies integrity, not independent endorsement, official Fedora status or deployment approval.",
+  "rpm_provides": "libjpeg.so.8()(64bit)\nlibjpeg.so.8(LIBJPEG_8.0)(64bit)\nlibjpeg8 = 8d1-4\nlibjpeg8(x86-64) = 8d1-4\n",
+  "rpm_requires": "/sbin/ldconfig\n/sbin/ldconfig\nlibc.so.6()(64bit)\nlibc.so.6(GLIBC_2.14)(64bit)\nlibc.so.6(GLIBC_2.2.5)(64bit)\nlibc.so.6(GLIBC_2.3.4)(64bit)\nlibc.so.6(GLIBC_2.38)(64bit)\nlibc.so.6(GLIBC_2.4)(64bit)\nlibc.so.6(GLIBC_ABI_DT_RELR)(64bit)\nrpmlib(CompressedFileNames) <= 3.0.4-1\nrpmlib(FileDigests) <= 4.6.0-1\nrpmlib(PayloadFilesHavePrefix) <= 4.0-1\nrpmlib(PayloadIsZstd) <= 5.4.18-1\nrtld(GNU_HASH)\n",
+  "rpm_scripts": "postinstall program: /sbin/ldconfig\npostuninstall program: /sbin/ldconfig\n",
+  "status": "static-RPM-inspection-completed-not-original-application-acceptance",
+  "run": 47997249053,
+  "source": "c59c6c82947ac9c4b001b5b6f0c1499dba9db60e",
+  "report_sha256": "f2ca85b56be5a2fcd84fbbb622d5d57f1af1d2c119efd51d48305cdec9a62a94",
+  "library_export_summary": [
+    {
+      "RPM_member": "./usr/lib64/libjpeg.so.8.4.0",
+      "sha256": "369e08afe57c9044a1b7689e79cf8baa1e9dbd7e9f6fb283581ac10e3c95132f",
+      "actual_SONAME8": true,
+      "actual_LIBJPEG_8_0_version_definition": true,
+      "exported_jpeg_symbol_count": 138
+    }
+  ],
+  "provenance_limit": "In Fedora45-targeted community repository; build provenance, security maintenance and equivalence to Ubuntu libjpeg-turbo8 still need review. No official Fedora or original application acceptance claim."
+}

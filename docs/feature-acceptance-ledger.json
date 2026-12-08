@@ -819,6 +819,10 @@
     "unity_exporter_latest_run": 47994869789,
     "unity_exporter_observation": "Actual Fedora unity module/parser RPM install+dlopen pass; NOT original panel globalmenu actions. New isolated original action and restoration gate wired for trial.",
     "jpeg8_observation": "Existing COPR Fedora45 x86_64 libjpeg8-8d1-4 provides libjpeg.so.8 and LIBJPEG_8.0 according to checksum-verified metadata; community/not official; not installed/not signature/ABI/action accepted. No Ubuntu RPM/DEB imported.",
-    "repository_scope_note": "Previously tested default official repositories are not all Fedora-targeted RPM repositories. Community candidates require separate provenance/trust/security review and must not be labeled official Fedora."
+    "repository_scope_note": "Previously tested default official repositories are not all Fedora-targeted RPM repositories. Community candidates require separate provenance/trust/security review and must not be labeled official Fedora.",
+    "jpeg8_static_run": 47997249053,
+    "jpeg8_static_result": "ActualRPM SHAverified/signatureagainstCOPRkeypassed; actualELFSONAME8/versiondefinitionLIBJPEG_8.0/138JPEGexports verified. RPMnotinstalled/scriptletsnotexecuted. Sourcebuildprovenance/security/originalskippydynamicrequirements/decode/action parity remainopen.",
+    "unity_action_run": 47997246111,
+    "unity_action_status": "queued/inprogress; latest actual outcome unknown"
   }
 }

@@ -26,3 +26,20 @@ class ActualExporterGate(unittest.TestCase):
     def test_jpeg_inspector_never_installs_community_rpm_or_executes_library(self):
         root=Path(__file__).resolve().parents[1];s=(root/'ci/inspect_jpeg8_repository_candidate.py').read_text()
         self.assertNotIn("'install'",s);self.assertNotIn('ctypes.CDLL',s);self.assertIn('--checksig',s);self.assertIn('regular_cpio_files',s)
+
+class SafeStaticRPMExtraction(unittest.TestCase):
+    def archive(self,name,mode=0o100644,body=b'example'):
+        name=name.encode()+b'\0';fields=[0,mode,0,0,1,0,len(body),0,0,0,0,len(name),0]
+        data=b'070701'+b''.join(('%08x'%x).encode() for x in fields)+name
+        data+=b'\0'*((-len(data))%4);data+=body;data+=b'\0'*((-len(data))%4)
+        return data
+    def test_static_payload_is_never_extracted_with_paths_or_symlinks(self):
+        from inspect_jpeg8_repository_candidate import regular_cpio_files
+        self.assertEqual(list(regular_cpio_files(self.archive('./usr/lib64/example.so'))),[('./usr/lib64/example.so',b'example')])
+        self.assertEqual(list(regular_cpio_files(self.archive('symlink',0o120777,b'../../escape'))),[])
+        for name in ['/etc/escape','../../escape']:
+            with self.assertRaises(ValueError):list(regular_cpio_files(self.archive(name)))
+    def test_source_patch_and_signature_review_cannot_be_replaced_by_matching_soname(self):
+        root=Path(__file__).resolve().parents[1];s=(root/'ci/inspect_jpeg8_repository_candidate.py').read_text()
+        self.assertIn('source_RPM_sha256_verified',s);self.assertIn('actual_source_RPM_spec_patch_review',s)
+        self.assertIn("'original_application_accepted':False",s)

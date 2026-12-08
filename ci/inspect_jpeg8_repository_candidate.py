@@ -45,6 +45,23 @@ def main():
             signature=run(['rpmkeys','--dbpath',str(db),'--checksig','--verbose',str(rpm)])
             report['signature_against_repository_supplied_key_passed']=imported.returncode==0 and signature.returncode==0
             report['key_trust_limit']='Repository-supplied key verifies integrity, not independent endorsement, official Fedora status or deployment approval.'
+            provenance=run(['rpm','-qp','--qf',r'%{NAME}|%{VERSION}|%{RELEASE}|%{ARCH}|%{BUILDHOST}|%{BUILDTIME}|%{VENDOR}|%{PACKAGER}|%{SOURCERPM}|%{LICENSE}\n',str(rpm)])
+            report['actual_binary_RPM_provenance_fields']=provenance.stdout
+            source=next(x for x in plan['package_candidates'] if x['arch']=='src')
+            srcbytes=download(base+source['location'],4*1024**2)
+            if hashlib.sha256(srcbytes).hexdigest()!=source['checksum']['value']:raise ValueError('SourceRPM metadata checksum mismatch')
+            srpm=tmp/'candidate.src.rpm';srpm.write_bytes(srcbytes)
+            srcsig=run(['rpmkeys','--dbpath',str(db),'--checksig','--verbose',str(srpm)])
+            report['source_RPM_sha256_verified']=hashlib.sha256(srcbytes).hexdigest()
+            report['source_RPM_signature_against_repository_key_passed']=srcsig.returncode==0
+            sourcepayload=subprocess.run(['rpm2cpio',str(srpm)],check=True,capture_output=True,timeout=30).stdout
+            if len(sourcepayload)>16*1024**2:raise RuntimeError('Source RPM payload budget exceeded')
+            source_review=[]
+            for name,body in regular_cpio_files(sourcepayload):
+                if Path(name).suffix in ['.spec','.patch','.map','.ver']:
+                    source_review.append({'name':name,'sha256':hashlib.sha256(body).hexdigest(),'text':body.decode('utf-8',errors='replace')[:100000]})
+            report['actual_source_RPM_spec_patch_review']=source_review
+            report['security_acceptance']='OPEN: source/patch inspection is evidence, not a CVE-free or maintained-package claim'
             for option in ['--provides','--requires','--scripts','--dump']:
                 p=run(['rpm','-qp',option,str(rpm)]);report['rpm_'+option[2:]]=p.stdout
             payload=subprocess.run(['rpm2cpio',str(rpm)],check=True,capture_output=True,timeout=30).stdout
