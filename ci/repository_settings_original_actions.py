@@ -10,7 +10,7 @@ REQUIRED={'original_Settings_ELF_preserved','original_Settings_actual_RPM_runtim
 def assess(result):
     checks=result.get('repository_settings_original_checks',{});setup=result.get('tests',{})
     passed=result.get('status')=='repository-settings-original-actions-recorded' and SETUP<=set(setup) and all(x.get('passed') is True for x in setup.values()) and REQUIRED<=set(checks) and all(x.get('passed') is True for x in checks.values())
-    return {'all_repository_settings_original_action_checks_passed':passed,'repository_settings_scope_limits':['Historical Fedora44 Python/binding RPMs, not current Fedora45-only runtime','Ten Settings page visibility + actual panel-height change/restore + theme one-shot counterfactual only','No automatic solar/location/scheduler/LightDM/Plymouth, physical hardware/login, all Settings actions, production security or full desktop parity acceptance']}
+    return {'all_repository_settings_original_action_checks_passed':passed,'repository_settings_scope_limits':['Historical signed Fedora Python/binding cohort, not current Fedora45-repository-only runtime','Ten Settings page visibility + actual panel-height change/restore + theme one-shot counterfactual only','No automatic solar/location/scheduler/LightDM/Plymouth, physical hardware/login, all Settings actions, production security or full desktop parity acceptance']}
 
 def runtime_env():
     env={k:v for k,v in os.environ.items() if not k.startswith(('PYTHON','LD_'))}

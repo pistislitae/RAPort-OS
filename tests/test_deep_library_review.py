@@ -252,3 +252,13 @@ class Fedora45SignedCohortContract(unittest.TestCase):
         self.assertIn('Extension RPM does not require actual Python3.14 ABI',inspect.getsource(m.prepare))
         self.assertIn('F45_FINGERPRINT',inspect.getsource(m.prepare))
         self.assertIn("'current_Fedora45_repository_only_compliance':False",inspect.getsource(m.runtime))
+
+class BadgeReadOnlyDiagnostic(unittest.TestCase):
+    def test_diagnostics_do_not_fake_a_DEB_label_fix(self):
+        root=Path(__file__).resolve().parents[1];s=(root/'src/fedora_software_api/native_badge_diagnostics.py').read_text()
+        self.assertIn("'labels_changed':0",s);self.assertNotIn('.set_text(',s);self.assertNotIn('.set_markup(',s)
+        self.assertIn("ticks[0]<100",s)
+    def test_cached_original_UI_prefix_uses_Fedora45_signature_cohort(self):
+        root=Path(__file__).resolve().parents[1];s=(root/'ci/Dockerfile.desert-repair').read_text()
+        self.assertIn('repository_python_runtime_review.py prepare45',s)
+        self.assertNotIn('review_official_historical_python.py /opt/desert-repository-python/reports --keep-verified-rpm',s)

@@ -145,4 +145,4 @@ def runtime(root,out):
     if not report['all_repository_RPM_prefix_import_checks_passed']:raise SystemExit(1)
 
 if __name__=='__main__':
-    mode,root,out=sys.argv[1:];(prepare if mode=='prepare' else runtime if mode=='runtime' else None)(Path(root),Path(out))
+    mode,root,out=sys.argv[1:];(lambda a,b:prepare(a,b,'45') if mode=='prepare45' else prepare(a,b) if mode=='prepare' else runtime(a,b) if mode=='runtime' else (_ for _ in ()).throw(ValueError('Unknown mode')))(Path(root),Path(out))

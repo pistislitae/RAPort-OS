@@ -101,7 +101,7 @@ jobs:
         with:
           name: original-desert-feature-repair-evidence
           path: artifacts/original-feature-repair/
-          retention-days: 1
+          retention-days: 7
           compression-level: 0
           if-no-files-found: error
       - uses: actions/upload-artifact@v4

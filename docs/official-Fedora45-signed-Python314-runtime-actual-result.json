@@ -1,0 +1,66 @@
+{
+  "run": 48050535798,
+  "source_commit": "2d1d7782113eccc2fe23f802e633dfb048a065b5",
+  "actual_runtime_report_SHA256": "f53aa98b1a2080c2380e78db059b7b2f06ca77511ee3166aabaf6eedaf05ec0e",
+  "cohort_signing_release": "45",
+  "all_nine_runtime_checks_passed": true,
+  "checks": {
+    "actual_stdlib_ssl_compression_sqlite_ffi_closure": true,
+    "exact_interpreter_and_library_RPM_versions_match": true,
+    "actual_interpreter_reports_3144": true,
+    "all_three_actual_RPM_imports_pass": true,
+    "all_extension_paths_from_actual_RPM_prefix": true,
+    "actual_libpython_loaded_from_RPM_prefix": true,
+    "JPEG_decode_matches_current_Fedora_reference": true,
+    "ephem_matches_current_Fedora_reference": true,
+    "host_system_Python_preserved": true
+  },
+  "actual_RPMs": [
+    {
+      "metadata": "python3|3.14.4-2.fc45|x86_64|Fedora Project",
+      "SHA256": "72b3ac267f82b61fa757497ec600959f26a2dd9dbf5d815c9d76b5fab76722e9",
+      "signature_verified_with_pinned_Fedora45_key": true
+    },
+    {
+      "metadata": "python3-cairo|1.28.0-5.fc44|x86_64|Fedora Project",
+      "SHA256": "c007358d6bef192fe5fbd59cc211b0e20be9b305626f5df149b111f3e5529d3b",
+      "signature_verified_with_pinned_Fedora45_key": true
+    },
+    {
+      "metadata": "python3-ephem|4.2-7.fc44|x86_64|Fedora Project",
+      "SHA256": "19e627f424356a5f9621f10c4cc3fdb2366635e83db124d12751b4fc0da99f0c",
+      "signature_verified_with_pinned_Fedora45_key": true
+    },
+    {
+      "metadata": "python3-gobject|3.56.2-1.fc45|x86_64|Fedora Project",
+      "SHA256": "26e685315958840fa3945718ed38207f2c9b089a25fb4b28c26cf97488472261",
+      "signature_verified_with_pinned_Fedora45_key": true
+    },
+    {
+      "metadata": "python3-gobject-base|3.56.2-1.fc45|x86_64|Fedora Project",
+      "SHA256": "adaecb3bdf855e80189c5245c48cd358c664c8d017cec92fb59c9575d1aa89a7",
+      "signature_verified_with_pinned_Fedora45_key": true
+    },
+    {
+      "metadata": "python3-libs|3.14.4-2.fc45|x86_64|Fedora Project",
+      "SHA256": "e5a12731fb8e8594faf5be8582958c4313ab257a51d8aa472fcdaacdfd3787db",
+      "signature_verified_with_pinned_Fedora45_key": true
+    },
+    {
+      "metadata": "python3-pillow|12.2.0-1.fc45|x86_64|Fedora Project",
+      "SHA256": "e215499fd771d7866940637e78d0bb4c436ed9a4a0d0ed5ef9fabf73acdf5968",
+      "signature_verified_with_pinned_Fedora45_key": true
+    }
+  ],
+  "all_seven_RPMs_Fedora45_signed": true,
+  "core_Python_is_genuine_Fedora45_build": true,
+  "two_carried_builds_have_fc44_release_labels": [
+    "python3-cairo-1.28.0-5.fc44",
+    "python3-ephem-4.2-7.fc44"
+  ],
+  "current_Fedora45_repository_only_compliance": false,
+  "original_UI_actions_accepted_on_this_cohort": false,
+  "production_security_approval": false,
+  "full_parity": false,
+  "scope": "Actual signed historical Fedora45 core Python3.14.4+GI/Pillow and Fedora45-signed carry-over Cairo/ephem. Nine actual runtime tests PASS; still historical, exact NVR absent current updates, not complete current-repository closure/security/original UI equivalence."
+}

@@ -36,7 +36,7 @@ def run_software(probe,python_root=None,launch_original_direct=False):
     try:row=json.loads(q.stdout)
     except ValueError:row={}
     check('native_cache_matches_actual_mousepad_rpm',native.returncode==0 and q.returncode==0 and row.get('installed') is True and row.get('version')==expected and row.get('source')=='native Fedora RPM database',actual_version=expected,api=row)
-    app_env={**os.environ,'DESERT_SETTINGS_DIAGNOSTICS':'1'}
+    app_env={**os.environ,'DESERT_SETTINGS_DIAGNOSTICS':'1','DESERT_NATIVE_BADGE_DIAGNOSTICS':str(probe.out/'original-Software-actual-badge-widgets.json')}
     command=['/usr/local/bin/desert-software']
     if launch_original_direct:
         if not python_root:raise ValueError('Actual RPM process prefix required for direct original launch')

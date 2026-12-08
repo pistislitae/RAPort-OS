@@ -1,0 +1,192 @@
+{
+  "run": 48048583223,
+  "source_commit": "efc0f1950ad341b175600d9068128938a26849ed",
+  "feature_status_SHA256": "dc7fdc6886562fa8c45f90f0e9bec55e91a9be78f6f51eb70edbbfde36de2dec",
+  "private_evidence_authenticated": true,
+  "private_member_count": 44,
+  "actual_Settings_frame_manually_viewed": true,
+  "Actions_generated_current_run_gallery": true,
+  "local_index_updated_automatically": true,
+  "all_repository_settings_original_action_checks_passed": true,
+  "checks": {
+    "original_Settings_ELF_preserved": {
+      "passed": true,
+      "execution": "current",
+      "detail": {}
+    },
+    "actual_RPM_runtime_and_stdlib_checks": {
+      "passed": true,
+      "execution": "current",
+      "detail": {
+        "actual_checks": {
+          "actual_stdlib_ssl_compression_sqlite_ffi_closure": true,
+          "exact_interpreter_and_library_RPM_versions_match": true,
+          "actual_interpreter_reports_3144": true,
+          "all_three_actual_RPM_imports_pass": true,
+          "all_extension_paths_from_actual_RPM_prefix": true,
+          "actual_libpython_loaded_from_RPM_prefix": true,
+          "JPEG_decode_matches_current_Fedora_reference": true,
+          "ephem_matches_current_Fedora_reference": true,
+          "host_system_Python_preserved": true
+        }
+      }
+    },
+    "original_Settings_actual_RPM_runtime": {
+      "passed": true,
+      "execution": "current",
+      "detail": {
+        "exit_code": null
+      }
+    },
+    "original_Settings_all_loaded_libraries_have_RPM_provenance": {
+      "passed": true,
+      "execution": "current",
+      "detail": {
+        "loaded_libraries": 119,
+        "unverified": []
+      }
+    },
+    "original_Settings_ten_pages_and_actual_panel_actions": {
+      "passed": true,
+      "execution": "current",
+      "detail": {
+        "actual_UI_checks": {
+          "original_settings_page_home": true,
+          "original_settings_page_wallpapers": true,
+          "original_settings_page_themes": true,
+          "original_settings_page_display": true,
+          "original_settings_page_fonts": true,
+          "original_settings_page_sound": true,
+          "original_settings_page_hot_corners": true,
+          "original_settings_page_panel": true,
+          "original_settings_page_tweaks": true,
+          "original_settings_panel_height_changes_real_xfconf": true,
+          "original_settings_panel_height_restores_through_ui": true,
+          "original_settings_page_video_wallpapers": true
+        }
+      }
+    },
+    "original_theme_ELF_preserved": {
+      "passed": true,
+      "execution": "current",
+      "detail": {}
+    },
+    "original_theme_actual_RPM_ephem_opened": {
+      "passed": true,
+      "execution": "current",
+      "detail": {
+        "actual_ephem_successful_opens": [
+          "2300  openat(AT_FDCWD, \"/opt/desert-repository-python/prefix/usr/lib64/python3.14/site-packages/ephem/_libastro.cpython-314-x86_64-linux-gnu.so\", O_RDONLY|O_CLOEXEC) = 3"
+        ]
+      }
+    },
+    "original_theme_one_shot_changes_all_theme_values": {
+      "passed": true,
+      "execution": "current",
+      "detail": {
+        "counterfactual_x": {
+          "xsettings:/Net/ThemeName": "DESERT-Dark",
+          "xsettings:/Net/IconThemeName": "DESERT-Dark",
+          "xfwm4:/general/theme": "DESERT-Dark"
+        },
+        "actual_x": {
+          "xsettings:/Net/ThemeName": "DESERT",
+          "xsettings:/Net/IconThemeName": "DESERT",
+          "xfwm4:/general/theme": "DESERT"
+        },
+        "counterfactual_g": {
+          "color-scheme": "prefer-dark",
+          "gtk-theme": "DESERT-Dark",
+          "icon-theme": "DESERT-Dark"
+        },
+        "actual_g": {
+          "color-scheme": "prefer-light",
+          "gtk-theme": "DESERT",
+          "icon-theme": "DESERT"
+        },
+        "not_automatic_theme_acceptance": true
+      }
+    },
+    "original_theme_values_exactly_restored": {
+      "passed": true,
+      "execution": "current",
+      "detail": {}
+    },
+    "system_Python_preserved": {
+      "passed": true,
+      "execution": "current",
+      "detail": {}
+    }
+  },
+  "Settings_UI_checks": {
+    "original_settings_page_home": {
+      "passed": true,
+      "execution": "current",
+      "evidence_run_id": null
+    },
+    "original_settings_page_wallpapers": {
+      "passed": true,
+      "execution": "current",
+      "evidence_run_id": null
+    },
+    "original_settings_page_themes": {
+      "passed": true,
+      "execution": "current",
+      "evidence_run_id": null
+    },
+    "original_settings_page_display": {
+      "passed": true,
+      "execution": "current",
+      "evidence_run_id": null
+    },
+    "original_settings_page_fonts": {
+      "passed": true,
+      "execution": "current",
+      "evidence_run_id": null
+    },
+    "original_settings_page_sound": {
+      "passed": true,
+      "execution": "current",
+      "evidence_run_id": null
+    },
+    "original_settings_page_hot_corners": {
+      "passed": true,
+      "execution": "current",
+      "evidence_run_id": null
+    },
+    "original_settings_page_panel": {
+      "passed": true,
+      "execution": "current",
+      "evidence_run_id": null
+    },
+    "original_settings_page_tweaks": {
+      "passed": true,
+      "execution": "current",
+      "evidence_run_id": null
+    },
+    "original_settings_panel_height_changes_real_xfconf": {
+      "passed": true,
+      "execution": "current",
+      "evidence_run_id": null
+    },
+    "original_settings_panel_height_restores_through_ui": {
+      "passed": true,
+      "execution": "current",
+      "evidence_run_id": null
+    },
+    "original_settings_page_video_wallpapers": {
+      "passed": true,
+      "execution": "current",
+      "evidence_run_id": null
+    }
+  },
+  "original_Settings_loaded_libraries_RPM_provenance_count": 119,
+  "current_Fedora45_repository_only_compliance": false,
+  "automatic_theme_or_hardware_login_accepted": false,
+  "full_parity": false,
+  "limits": [
+    "Historical Fedora44 Python/binding RPMs, not current Fedora45-only runtime",
+    "Ten Settings page visibility + actual panel-height change/restore + theme one-shot counterfactual only",
+    "No automatic solar/location/scheduler/LightDM/Plymouth, physical hardware/login, all Settings actions, production security or full desktop parity acceptance"
+  ]
+}

@@ -10,7 +10,7 @@ REQUIRED={'seven_actual_Fedora_RPM_signatures_verified','actual_RPM_interpreter_
 def assess_original_actions(result):
     checks=result.get('repository_python_original_action_checks',{});setup=result.get('tests',{});software=result.get('software_fedora_checks',{})
     passed=result.get('status')=='repository-python-original-actions-recorded' and SETUP<=set(setup) and all(x.get('passed') is True for x in setup.values()) and REQUIRED<=set(checks) and all(x.get('passed') is True for x in checks.values()) and SOFTWARE_REQUIRED<=set(software) and all(x.get('passed') is True for x in software.values())
-    return {'all_repository_python_original_action_checks_passed':passed,'repository_python_scope_limits':['Actual signed historicalFedora44 RPMs in separate process prefix on Fedora45, NOT current Fedora45-repository-only compatibility or security approval','Original Software window/search only. No UI install/remove/update/PolicyKit, correct RPM badge, theme/settings, hardware/login or full desktop parity acceptance']}
+    return {'all_repository_python_original_action_checks_passed':passed,'repository_python_scope_limits':['Actual historically signed Fedora RPM cohort in separate process prefix on Fedora45; two extensions may be carry-over fc44-labelled builds signed by Fedora45, NOT current Fedora45-repository-only compatibility or security approval','Original Software window/search only. No UI install/remove/update/PolicyKit, correct RPM badge, theme/settings, hardware/login or full desktop parity acceptance']}
 
 def run_original_actions(probe):
     from repository_python_runtime_review import core_snapshot
