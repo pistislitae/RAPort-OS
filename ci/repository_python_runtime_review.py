@@ -87,7 +87,8 @@ def runtime(root,out):
     if os.getuid()==0:raise RuntimeError('Unprivileged isolated runtime required')
     out.mkdir(parents=True,exist_ok=True);before=core_snapshot();prep=json.loads((root/'preparation.json').read_text());prefix=root/'prefix/usr'
     env={k:v for k,v in os.environ.items() if not k.startswith(('PYTHON','LD_'))};env.update(PYTHONHOME=str(prefix),PYTHONPATH=str(prefix/'lib64/python3.14/site-packages')+':'+str(prefix/'lib/python3.14/site-packages'),LD_LIBRARY_PATH=str(prefix/'lib64'),PYTHONDONTWRITEBYTECODE='1',HOME='/tmp')
-    p=subprocess.run([str(prefix/'bin/python3.14'),'-c',PROBE],env=env,capture_output=True,text=True,timeout=60)
+    probe_code=PROBE.replace("'/review/probe-image.jpg'",repr(str(root/'probe-image.jpg')))
+    p=subprocess.run([str(prefix/'bin/python3.14'),'-c',probe_code],env=env,capture_output=True,text=True,timeout=60)
     try:actual=json.loads(p.stdout)
     except ValueError:actual={}
     ref=prep['Fedora45_current_package_reference'];imports=actual.get('imports',{})

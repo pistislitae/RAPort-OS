@@ -141,3 +141,25 @@ class GlobalMenuConsumerIsolation(unittest.TestCase):
         s=inspect.getsource(m.trace_menu_export)
         self.assertIn('org.gtk.Menus.Start',s);self.assertIn('GetMenus',s)
         self.assertNotIn('Activate',s);self.assertNotIn('passed',s)
+
+class OriginalActionsOnActualRPMs(unittest.TestCase):
+    def test_every_provenance_and_original_action_gate_is_mandatory(self):
+        from repository_python_original_actions import assess_original_actions,REQUIRED as RP_REQUIRED,SOFTWARE_REQUIRED as SW_REQUIRED,SETUP as RP_SETUP
+        r={'status':'repository-python-original-actions-recorded','tests':{k:{'passed':True} for k in RP_SETUP},'software_fedora_checks':{k:{'passed':True} for k in SW_REQUIRED},'repository_python_original_action_checks':{k:{'passed':True} for k in RP_REQUIRED}}
+        self.assertTrue(assess_original_actions(r)['all_repository_python_original_action_checks_passed'])
+        for key in RP_REQUIRED:
+            r['repository_python_original_action_checks'][key]['passed']=False
+            self.assertFalse(assess_original_actions(r)['all_repository_python_original_action_checks_passed'])
+            r['repository_python_original_action_checks'][key]['passed']=True
+        r['status']='failed';self.assertFalse(assess_original_actions(r)['all_repository_python_original_action_checks_passed'])
+    def test_new_focus_excludes_old_appmenu_but_preserves_original_plugin(self):
+        with patch.dict(os.environ,{'DESERT_TEST_FOCUS':'repository-python-actions-only'}):
+            self.assertFalse(selected('usr/lib64/libappmenu-gtk3-parser.so.0'))
+            self.assertFalse(selected('usr/lib64/gtk-3.0/modules/libappmenu-gtk-module.so'))
+            self.assertTrue(selected('usr/lib64/xfce4/panel/plugins/libdesertglobalmenu.so'))
+    def test_new_runtime_retains_explicit_scope_limits(self):
+        import inspect,repository_python_original_actions as m
+        s=inspect.getsource(m.run_original_actions)
+        self.assertIn('original_Software_ELF_bytes_preserved',s)
+        self.assertIn('all_actually_loaded_Software_libraries_have_verified_Fedora_RPM_provenance',s)
+        self.assertIn('run_software(probe,python_root=pyroot,launch_original_direct=True)',s)

@@ -10,7 +10,7 @@ def assess_software(result):
     return {'all_software_fedora_scoped_checks_passed':ok and REQUIRED<=set(tests) and all(t.get('passed') is True for t in tests.values()),
       'software_fedora_scope_limits':['Catalog/search/native RPM metadata only plus separately tested native DNF transaction fixture; original UI/PolicyKit install/remove/update NOT accepted yet','Original APT labels, local DEB, Pacstall and repository management remain unresolved; not a replacement UI or Ubuntu runtime']}
 
-def run_software(probe):
+def run_software(probe,python_root=None,launch_original_direct=False):
     tests={};probe.result['software_fedora_checks']=tests
     def check(name,passed,**detail):tests[name]={'passed':bool(passed),'execution':'current','detail':detail}
     # A real system query and the exact frontend API must agree; not just import/loader success.
@@ -22,7 +22,8 @@ def run_software(probe):
     check('native_available_catalog_loaded_from_real_dnf',summary.get('available_catalog_loaded') is True and not summary.get('errors') and summary.get('real_native_package_count',0)>0,actual_native_package_count=summary.get('real_native_package_count'),errors=summary.get('errors'))
     typelib='/usr/lib64/girepository-1.0/Flatpak-1.0.typelib'
     owner=probe.run(['rpm','-qf','--qf','%{NAME}|%{VERSION}-%{RELEASE}|%{VENDOR}',typelib])
-    pyhome='/opt/desert-native-python-abi-probe'
+    pyhome=python_root or '/opt/desert-native-python-abi-probe'
+    expected_python_map=pyhome+('/lib64/libpython3.14' if python_root else '/lib/libpython3.14')
     gi_env={**os.environ,'PYTHONHOME':pyhome,'PYTHONPATH':pyhome+'/lib/python3.14/site-packages:'+pyhome+'/lib64/python3.14/site-packages','LD_LIBRARY_PATH':pyhome+'/lib'}
     gi_code="import gi,json;gi.require_version('Flatpak','1.0');gi.require_version('AppStream','1.0');from gi.repository import Flatpak,AppStream;print(json.dumps({'Flatpak':str(Flatpak),'AppStream':str(AppStream)}))"
     gi=probe.run([pyhome+'/bin/python3.14','-c',gi_code],env=gi_env,timeout=30)
@@ -35,12 +36,21 @@ def run_software(probe):
     try:row=json.loads(q.stdout)
     except ValueError:row={}
     check('native_cache_matches_actual_mousepad_rpm',native.returncode==0 and q.returncode==0 and row.get('installed') is True and row.get('version')==expected and row.get('source')=='native Fedora RPM database',actual_version=expected,api=row)
-    app=probe.spawn(['/usr/local/bin/desert-software'],'software-native-Fedora',env={**os.environ,'DESERT_SETTINGS_DIAGNOSTICS':'1'})
+    app_env={**os.environ,'DESERT_SETTINGS_DIAGNOSTICS':'1'}
+    command=['/usr/local/bin/desert-software']
+    if launch_original_direct:
+        if not python_root:raise ValueError('Actual RPM process prefix required for direct original launch')
+        app_env={k:v for k,v in app_env.items() if not k.startswith(('PYTHON','LD_'))}
+        app_env.update(PYTHONHOME=pyhome,PYTHONPATH='/opt/desert-compat/software-native-api:'+pyhome+'/lib64/python3.14/site-packages:'+pyhome+'/lib/python3.14/site-packages',LD_LIBRARY_PATH=pyhome+'/lib64',DESERT_FEDORA_SOFTWARE_BACKEND='1',PYTHONDONTWRITEBYTECODE='1')
+        command=['/usr/libexec/desert-original-binaries/desert-software']
+    app=probe.spawn(command,'software-native-Fedora',env=app_env)
+    probe.result['software_original_process_pid']=app.pid
     time.sleep(14)
     try:
         mappings=Path('/proc',str(app.pid),'maps').read_text();exe=Path('/proc',str(app.pid),'exe').resolve()
     except OSError:mappings='';exe=Path('/missing')
-    check('original_software_uses_native_python',app.poll() is None and exe==Path('/usr/libexec/desert-original-binaries/desert-software') and '/opt/desert-native-python-abi-probe/lib/libpython3.14' in mappings,exit_code=app.poll())
+    (probe.out/'actual-original-Software-library-maps.txt').write_text(mappings)
+    check('original_software_uses_native_python',app.poll() is None and exe==Path('/usr/libexec/desert-original-binaries/desert-software') and expected_python_map in mappings,exit_code=app.poll())
     probe.shot('18-original-software-native-fedora','Actual original Software on native Fedora backend; diagnostic until actual title/search gates pass')
     ocr=probe.run(['tesseract',str(probe.out/'18-original-software-native-fedora.png'),'stdout','--psm','11','-l','eng'],timeout=25)
     (probe.out/'native-software-title-ocr.txt').write_text(ocr.stdout+ocr.stderr)

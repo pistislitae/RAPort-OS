@@ -5,7 +5,7 @@ on:
       focus:
         description: 'Failed Settings only, or investigate still-failed GLX rendering'
         type: choice
-        options: [failed-only, glx-only, remaining-only, glx-visual-only, tiling-failed-only, native-extra-apps-only, theme-daemon-failed-only, software-fedora-only, theme-native-actions-only, repository-exporter-actions-only]
+        options: [failed-only, glx-only, remaining-only, glx-visual-only, tiling-failed-only, native-extra-apps-only, theme-daemon-failed-only, software-fedora-only, theme-native-actions-only, repository-exporter-actions-only, repository-python-actions-only]
         default: failed-only
 permissions:
   contents: read
@@ -54,6 +54,7 @@ jobs:
           ARG DESERT_TEST_FOCUS
           ENV DESERT_TEST_FOCUS=$DESERT_TEST_FOCUS
           COPY compat-overlay/ /var/tmp/original-stage/
+          RUN if [ "$DESERT_TEST_FOCUS" = repository-python-actions-only ]; then dnf search gnupg2 fedora-gpg-keys python3-ephem && dnf -y install gnupg2 fedora-gpg-keys python3-ephem && python3 /opt/desert-compat/review_official_historical_python.py /opt/desert-repository-python/reports --keep-verified-rpm /opt/desert-repository-python/rpms && python3 /opt/desert-compat/repository_python_runtime_review.py prepare /opt/desert-repository-python /opt/desert-repository-python/reports; fi
           RUN xargs -r dnf -y install < /var/tmp/original-stage/opt/desert-compat/runtime-provides.txt && dnf clean all
           RUN GITHUB_ACTIONS=true python3 /opt/desert-compat/build_original_eval_rpm.py /var/tmp/original-stage && python3 /opt/desert-compat/verify_original_rpm.py && GITHUB_ACTIONS=true python3 /opt/desert-compat/test_native_fedora_backend.py
           RUN glib-compile-schemas /usr/share/glib-2.0/schemas && rm -rf /var/tmp/original-stage
@@ -72,7 +73,7 @@ jobs:
           chmod 0777 "$RUNNER_TEMP/desert-repair-evidence"
           modes="picom-xrender xfwm"
           if [ "$DESERT_TEST_FOCUS" = theme-native-actions-only ] || [ "$DESERT_TEST_FOCUS" = software-fedora-only ] || [ "$DESERT_TEST_FOCUS" = theme-daemon-failed-only ] || [ "$DESERT_TEST_FOCUS" = native-extra-apps-only ] || [ "$DESERT_TEST_FOCUS" = glx-only ] || [ "$DESERT_TEST_FOCUS" = glx-visual-only ]; then modes=picom-glx; fi
-          if [ "$DESERT_TEST_FOCUS" = repository-exporter-actions-only ] || [ "$DESERT_TEST_FOCUS" = remaining-only ] || [ "$DESERT_TEST_FOCUS" = tiling-failed-only ]; then modes=picom-xrender; fi
+          if [ "$DESERT_TEST_FOCUS" = repository-python-actions-only ] || [ "$DESERT_TEST_FOCUS" = repository-exporter-actions-only ] || [ "$DESERT_TEST_FOCUS" = remaining-only ] || [ "$DESERT_TEST_FOCUS" = tiling-failed-only ]; then modes=picom-xrender; fi
           for mode in $modes; do
             timeout 420s docker run --rm --name "desert-repair-$mode" --network none --user 1000:1000 --read-only \
               --cap-drop ALL --security-opt no-new-privileges --pids-limit 1536 --memory 3g --cpus 2 --shm-size 256m \
@@ -119,6 +120,9 @@ jobs:
           from pathlib import Path
           r=json.loads(Path('artifacts/original-feature-repair/feature-status.json').read_text())
           modes=['picom-glx'] if os.environ['DESERT_TEST_FOCUS']=='glx-only' else ['picom-xrender','xfwm']
+          if os.environ['DESERT_TEST_FOCUS']=='repository-python-actions-only':
+              assert r['modes']['picom-xrender']['all_repository_python_original_action_checks_passed'], 'Actual signed Fedora RPM runtime/original Software search/library provenance or preservation incomplete'
+              modes=[]
           if os.environ['DESERT_TEST_FOCUS']=='repository-exporter-actions-only':
               assert r['modes']['picom-xrender']['all_repository_exporter_action_checks_passed'], 'Actual Fedora exporter original globalmenu action/absence/provenance/restoration incomplete'
               assert r['modes']['picom-xrender']['all_repository_exporter_visual_checks_passed'], 'Shell menu counterfactual/local hide/original action/exact settings restore incomplete'

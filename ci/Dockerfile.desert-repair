@@ -81,3 +81,5 @@ COPY ci/package_glx_bridge.py ci/glx-bridge-validated.json /opt/desert-compat/
 COPY ci/build_original_eval_rpm.py /opt/desert-compat/build_original_eval_rpm.py
 COPY ci/verify_original_rpm.py /opt/desert-compat/verify_original_rpm.py
 
+
+COPY ci/review_official_historical_python.py ci/inspect_jpeg8_repository_candidate.py ci/repository_python_runtime_review.py ci/repository_python_original_actions.py /opt/desert-compat/
