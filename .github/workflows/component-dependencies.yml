@@ -5,7 +5,7 @@ on:
       mode:
         description: Component provider probe or actual repository search audit
         type: choice
-        options: [component-probe, repository-library-search, jpeg8-deep-review]
+        options: [component-probe, repository-library-search, jpeg8-deep-review, python314-release-review]
         default: component-probe
       source_run_id:
         description: 'Completed extraction run containing safe-report.json (not a secret)'
@@ -121,5 +121,30 @@ jobs:
         with:
           name: jpeg8-existing-Fedora-community-RPM-research
           path: artifacts/jpeg8-deep-review/
+          retention-days: 7
+          if-no-files-found: error
+
+  python314-release-review:
+    if: inputs.mode == 'python314-release-review'
+    runs-on: ubuntu-24.04
+    container:
+      image: fedora:45
+    timeout-minutes: 15
+    steps:
+      - name: Search and install only native inspection tools
+        run: |
+          dnf search python3 rpm-build binutils git-core
+          dnf provides /usr/bin/rpm2cpio
+          dnf -y install python3 git-core rpm-build binutils /usr/bin/rpm2cpio
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Inspect release44 official Python RPM without cross-release installation
+        run: python3 ci/review_fedora44_python314.py artifacts/python314-release-review
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: official-Fedora44-Python314-static-ABI-review
+          path: artifacts/python314-release-review/
           retention-days: 7
           if-no-files-found: error

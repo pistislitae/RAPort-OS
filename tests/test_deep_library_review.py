@@ -79,3 +79,10 @@ class JpegExactStaticContract(unittest.TestCase):
     def test_empty_original_and_wrong_identity_fail_closed(self):
         from compare_jpeg8_symbol_contract import compare
         a,b=self.sample();self.assertFalse(compare([],b)['static_symbol_contract_satisfied']);a[0]['sha256']='wrong';self.assertFalse(compare(a,b)['static_symbol_contract_satisfied'])
+
+class OfficialReleasePythonResearch(unittest.TestCase):
+    def test_cross_release_research_never_installs_python_or_claims_compatibility(self):
+        root=Path(__file__).resolve().parents[1];s=(root/'ci/review_fedora44_python314.py').read_text()
+        self.assertNotIn("'install'",s);self.assertIn("'download'",s);self.assertIn("'search'",s)
+        self.assertIn("'--repo=fedora'",s);self.assertIn("'cross_release_packages_installed':False",s)
+        self.assertIn("'original_application_accepted':False",s)

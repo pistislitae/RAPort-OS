@@ -7,9 +7,9 @@
   "testing_branch": "testing/original-desert-unfinished",
   "source_checks_are_not_feature_acceptance": true,
   "active_software_experiment": {
-    "run": 47990798549,
-    "source": "70d331de035ef070b93002f25149d6f4b4caadee",
-    "outcome": "failure/authenticated; nativeFedoraFlatpakGI passed and originalUI/title/alive nowpassed and manuallyviewed, originalSearchFAILED (search entry not opened); no repo-onlyruntimecompliance"
+    "run": 48007689617,
+    "source": "5a55bcc722890afe5632e923899aac60ba3918f4",
+    "outcome": "SUCCESS authenticated originalSoftware7gates; actualSearchrevealed viaoriginalunnamedheaderbutton, visibleMousepadresult+OCR+nativeRPM/APIversionagreement. NoUItransaction/repo-onlyacceptance."
   },
   "behaviors": [
     {
@@ -527,15 +527,18 @@
       "behavior": "Software:actual_original_window_and_native_RPM_catalog",
       "status": "accepted_bounded",
       "evidence_runs": [
-        47990798549
+        47990798549,
+        48007689617
       ],
-      "scope": "Authenticated nativeRPMAPI/68267DNFcatalog plus actual original Software title/window/liveness, actual Flatpak/AppStream typelib owned by flatpak-libs FedoraProject; genuineframe manually inspected. UIsearch FAILED. Private-built Python/GI still used; NOT Fedora-repository-only dependency acceptance or UI transaction acceptance."
+      "scope": "Authenticated nativeRPMAPI/68267DNFcatalog plus actual original Software title/window/liveness, actual Flatpak/AppStream typelib owned by flatpak-libs FedoraProject; genuineframe manually inspected. UIsearch FAILED. Private-built Python/GI still used; NOT Fedora-repository-only dependency acceptance or UI transaction acceptance. Search laterpassed48007689617 undernewobservedactualSearchactivation; olderfailureunchanged."
     },
     {
       "behavior": "Software:search_native_package_from_original_UI",
-      "status": "pending_or_failed_not_accepted",
-      "evidence_runs": [],
-      "scope": "Search Mousepad via original controls; actual result control+frame OCR and RPM/API version consistency required."
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        48007689617
+      ],
+      "scope": "Authenticated originalSoftwareSearchactualentry revealedbyoriginalheadertoggle, Mousepadtyped/Return, actualresultaccessible+OCR/manualauthenticframe, realRPM/API version0.7.0-5.fc45 agreement.68267nativeDNFcatalog/errors0. PrivatebuiltPython/GI stillused; DEBbadge stillmisleading; noUIinstall/remove/update/PolicyKit orrepository-onlyacceptance."
     },
     {
       "behavior": "Software:native_DNF_install_update_remove",
@@ -826,6 +829,8 @@
     "unity_action_status": "47997246111 authenticatedPASS:7independentchecks plus8setup andactualaction. Officialunitymodule/parser ownership,actualThunarmaps,D-Busmenu export,originalFile\u2192NewWindow andexactrestore; originalappmenulibsabsent. NarrowThunaractiononly.",
     "unity_visual_open": "Manually reviewed authentic frame: global menu works but Thunar also retains local menubar. Need original reference comparison and Unity shell show/hide menubar semantics before visual100%claim. Qt/Electron/otherGTK untested.",
     "jpeg8_source_review_run": 47998113268,
-    "jpeg8_security_open": "ActualSRPM signature/hash/specinspected. IJG8d1 notturbo; noPatchdirectivesobserved; specchangelog2018/functionalversion2016, binaryCOPRbuildhost20250819; currentsecurity/backports, originalsymbols/decode/overview action stillopen."
+    "jpeg8_security_open": "ActualSRPM signature/hash/specinspected. IJG8d1 notturbo; noPatchdirectivesobserved; specchangelog2018/functionalversion2016, binaryCOPRbuildhost20250819; currentsecurity/backports, originalsymbols/decode/overview action stillopen.",
+    "jpeg8_original_symbol_contract": "Authenticated originalskippy SHAverified:9requiredLIBJPEG_8.0symbols allpresent in actualsignedcandidate138exports. Staticonly; security/decode/overview/officialrepo open.",
+    "unity_visual_trial48007687049": "Failed/authenticated, originals retained. Counterfactual+restorePASS; AppMenu false/menuhide/actionfailed. CorrectedPIDfromactualwindow,caseShellShowsAppMenu,focus+restart trial48009364218inprogress; outcomeunknown."
   }
 }
