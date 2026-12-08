@@ -1,3 +1,13 @@
+## Penyesuaian native Fedora — backend APT sedang dipindahkan ke RPM/DNF
+
+Arahan pengguna dipertegas: library/dependency Ubuntu diekstrak/diinventarisasi untuk dianalisis, lalu dicari provider/ABI/API native Fedora atau dibangun dari source di Fedora bila perlu. **Bukan memasukkan runtime Ubuntu.** Binary/UI DesertOS asli dipertahankan; perintah dan backend khusus distro boleh disesuaikan menjadi native Fedora. Nama paket APT tidak diasumsikan satu-ke-satu sama dengan DNF: fungsi, SONAME/ABI, Python/GI API, path, versi, transaksi dan hak akses harus diuji.
+
+Percobaan5.5.6 sekarang menambahkan adapter API legacy originalSoftware yang membaca **database RPM dan metadata DNF sungguhan**, memakai pembandingan versi librpm, native AppStream/Flatpak, dan meneruskan callback install/remove/update ke helper **DNF5 nyata** dengan autentikasi PolicyKit normal. Modul API bernama `apt` hanya karena import tetap pada binary asli; implementasinya milik port ini, dibatasi ke proses Software, bukan python-apt/libapt Ubuntu. Tidak ada katalog/keberhasilan transaksi palsu, perubahan loader global, autogrant PolicyKit, atau UIpengganti. Operasi DEB/dpkg/repo yang belum ada mapping valid ditolak eksplisit, bukan dinyatakan selesai.
+
+Pengujian berikut wajib: install→update→remove RPMfixture sungguhan melalui DNF pada containerFedora sekali pakai, cocoknya stateRPM native dengan APIfrontend, dan pencarianMousepad lewat UIasli+actualOCR/tangkapan. Fixture transaksi membuktikan backend, bukan end-to-end tombolUI/PolicyKit; seluruh katalog/repos/DEB/Pacstall/AppImage dan aksi installUI tetap terbuka.99unittests lokal dan safety122sourcefileslulus; runtime eksperimen **belum diketahui**. Semua tetapbranchtesting; main/releasefrozen.
+
+Trace47983109689 sudah diautentikasi: **helpertema asli ternyata melakukan native xfconf/gsettings lalu keluar0**, sedangkan `where-am-i` tidak ditemukan. Jadi liveness lama bukan model aksi yang tepat; runlama tetapgagal, tidak diubahgreen. Ada bukti syscall nativewrites, tetapi gate aksi baru perlu menguji counterfactualstate/perubahanaktual/restorasi, bukan exit0semata. Nativeephem sudah nyata lulus. Lokasi/otomatis/LightDM belum lulus.
+
 ## Native ephem berhasil; eksekusi theme-daemon masih ditolak
 
 Run47982022350 **FAILURE**, kode507a54687ed294614f1b1b90a5da8779381dcca8. Build ephem4.2.1 dari source hashlocked di Fedora SUKSES; nativeCPython3.14extension terbangun, solarfixture noon+1.5383rad/midnight−1.5374rad lulus. RPM transaksi/hash/rollback tetap lulus. **Originaltheme-daemon kemudian keluar0 tanpa log**, sehingga gate runtime/liveness tetap GAGAL; exit0 tidak diubah menjadi pass. Dua aksithemeUI47980471851 dipertahankan, tidak diulang; Softwareapt tetap gagal dan tidak direrun tanpa backendfix.

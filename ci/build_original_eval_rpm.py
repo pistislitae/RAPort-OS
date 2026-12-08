@@ -135,6 +135,8 @@ def main():
     native_status=native_settings_runtime(payload,hashes)
     from package_glx_bridge import package_bridge
     glx_status=package_bridge(payload,hashes)
+    from package_fedora_backend import package_backend
+    software_status=package_backend(payload)
     # Builder copy must not masquerade as a preexisting host file in rollback tests.
     Path("/opt/desert-compat/libdesert-glx-software-rebind.so").unlink()
     # Remove the builder-only unowned prefix before RPM install/rollback verification.
@@ -162,7 +164,7 @@ def main():
     (top/'SOURCES/files.list').write_text('\n'.join(files)+'\n')
     requires=sorted(set((source/'opt/desert-compat/runtime-provides.txt').read_text().splitlines())|set(native_status['native_runtime_requires'])|set(glx_status['requires']))
     spec='''Name: desert-original-evaluation
-Version: 5.5.5
+Version: 5.5.6
 Release: 1%{?dist}
 Summary: PRIVATE EVALUATION of original DesertOS components on Fedora; incomplete port
 License: LicenseRef-DesertOS-Private-Evaluation-Unreviewed
@@ -170,7 +172,7 @@ URL: https://github.com/pistislitae/RAPort-OS
 AutoReqProv: no
 %global debug_package %{nil}
 %global __os_install_post %{nil}
-Requires: python3, procps-ng, xfce4-panel, xfwm4, xfdesktop, thunar, gtk3, chromium, xfce4-terminal, mousepad, xfce4-screenshooter, mpv, gstreamer1-plugins-base, gstreamer1-plugins-good, openh264, gstreamer1-plugin-openh264, gstreamer1-plugins-bad-free, mesa-libEGL
+Requires: python3, procps-ng, xfce4-panel, xfwm4, xfdesktop, thunar, gtk3, chromium, xfce4-terminal, mousepad, xfce4-screenshooter, mpv, gstreamer1-plugins-base, gstreamer1-plugins-good, openh264, gstreamer1-plugin-openh264, gstreamer1-plugins-bad-free, mesa-libEGL, dnf5, python3-rpm, appstream, appstream-data, flatpak, polkit
 Requires: '''+', '.join(requires)+'''
 %description
 Original unchanged ISO ELFs and desktop assets for this user's isolated private evaluation.
@@ -190,7 +192,7 @@ cp -a '''+str(payload)+'''/. %{buildroot}/
     for p in (top/'RPMS').rglob('*.rpm'):shutil.copy2(p,out/p.name)
     (out/'packaging-status.json').write_text(json.dumps({'mode':'private original-binary evaluation RPM; not native source rebuild',
       'license_cleared_for_redistribution':False,'production_ready':False,'native_aliases':alias_status,
-      'native_settings_compatibility':native_status,'native_glx_compatibility':glx_status,'original_regular_files':len(hashes),'safe_asset_links':len(links),'core_ubuntu_runtime_libraries_bundled':False},indent=2))
+      'native_settings_compatibility':native_status,'native_glx_compatibility':glx_status,'native_software_backend':software_status,'original_regular_files':len(hashes),'safe_asset_links':len(links),'core_ubuntu_runtime_libraries_bundled':False},indent=2))
     shutil.rmtree(top)
 
 if __name__=='__main__':main()

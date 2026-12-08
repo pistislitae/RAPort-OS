@@ -701,6 +701,10 @@ def runtime():
     try:
         p.setup()
         if os.environ.get('DESERT_TEST_FOCUS')=='failed-only':p.failed_only_settings_video()
+        elif os.environ.get('DESERT_TEST_FOCUS')=='software-fedora-only':
+            from software_fedora_probes import run_software
+            p.result['execution_mode']='software-fedora-only; real RPM/DNF backend and original Software search; no UI package mutation acceptance'
+            run_software(p)
         elif os.environ.get('DESERT_TEST_FOCUS') in ['native-extra-apps-only','theme-daemon-failed-only']:
             from native_extra_apps import run_extra
             p.result['execution_mode']='native-extra-apps-only; accepted scopes not rerun; Software backend NOT accepted'
@@ -718,7 +722,7 @@ def runtime():
             if os.environ.get('DESERT_TEST_FOCUS')=='glx-only':
                 from glx_visual_probes import run_visual
                 run_visual(p)
-        p.result['status']={'remaining-only':'remaining-tests-recorded','tiling-failed-only':'remaining-tests-recorded','glx-visual-only':'glx-visual-tests-recorded','native-extra-apps-only':'extra-app-tests-recorded','theme-daemon-failed-only':'theme-daemon-tests-recorded'}.get(os.environ.get('DESERT_TEST_FOCUS'),'scoped-functional-tests-recorded')
+        p.result['status']={'remaining-only':'remaining-tests-recorded','tiling-failed-only':'remaining-tests-recorded','glx-visual-only':'glx-visual-tests-recorded','native-extra-apps-only':'extra-app-tests-recorded','theme-daemon-failed-only':'theme-daemon-tests-recorded','software-fedora-only':'software-fedora-tests-recorded'}.get(os.environ.get('DESERT_TEST_FOCUS'),'scoped-functional-tests-recorded')
     except Exception as e:
         p.result['status']='failed';(p.out/'error.txt').write_text(type(e).__name__+': '+str(e))
         if p.mode=='picom-glx' and 'Black capture rejected' in str(e):

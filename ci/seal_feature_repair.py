@@ -8,6 +8,7 @@ from feature_acceptance import assess
 from remaining_acceptance import assess_remaining
 from glx_visual_acceptance import assess_glx_visual
 from native_extra_apps import assess_extra,assess_theme_daemon
+from software_fedora_probes import assess_software
 root=Path(os.environ['PROBE_EVIDENCE']);out=Path('artifacts/original-feature-repair');out.mkdir(parents=True,exist_ok=True)
 box=SealedBox(PublicKey(bytes.fromhex(os.environ['RAPORT_REVIEW_PUBLIC_KEY'])))
 modes={}
@@ -23,7 +24,7 @@ public={}
 for name,r in modes.items():
     public[name]={'status':r['status'],'tests':{n:{'passed':c.get('passed') is True,'execution':c.get('execution','current'),'evidence_run_id':c.get('evidence_run_id')} for n,c in r.get('tests',{}).items()},
       'passed_scoped_checks':sum(c.get('passed') is True for c in r.get('tests',{}).values()),'total_scoped_checks':len(r.get('tests',{})),
-      **assess(r),**assess_extra(r),**assess_theme_daemon(r),'retained_extra_evidence':r.get('retained_extra_evidence'),'software_unresolved_not_retested':r.get('software_unresolved_not_retested'),'extra_app_checks':r.get('extra_app_checks',{}),**assess_remaining(r),**assess_glx_visual(r),'glx_visual_trials':r.get('glx_visual_trials',[]),'remaining_feature_tests':r.get('remaining_feature_tests',{}),'retained_remaining_evidence':r.get('retained_remaining_evidence'),'retained_evidence':r.get('retained_evidence'),'execution_mode':r.get('execution_mode','full'),'current_passed_checks':sum(c.get('passed') is True and c.get('execution')!='retained-not-retested' for c in r.get('tests',{}).values()),'full_parity':False}
+      **assess(r),**assess_software(r),'software_fedora_checks':r.get('software_fedora_checks',{}),**assess_extra(r),**assess_theme_daemon(r),'retained_extra_evidence':r.get('retained_extra_evidence'),'software_unresolved_not_retested':r.get('software_unresolved_not_retested'),'extra_app_checks':r.get('extra_app_checks',{}),**assess_remaining(r),**assess_glx_visual(r),'glx_visual_trials':r.get('glx_visual_trials',[]),'remaining_feature_tests':r.get('remaining_feature_tests',{}),'retained_remaining_evidence':r.get('retained_remaining_evidence'),'retained_evidence':r.get('retained_evidence'),'execution_mode':r.get('execution_mode','full'),'current_passed_checks':sum(c.get('passed') is True and c.get('execution')!='retained-not-retested' for c in r.get('tests',{}).values()),'full_parity':False}
 # Only chosen full-size scene set is transferred; diagnostics keep logs and genuine crops, not 3x duplicated wallpapers.
 private=root.parent/'selected-private';private.mkdir(exist_ok=True)
 for p in root.glob('container-*.log'):
@@ -35,6 +36,9 @@ for name,r in modes.items():
         if p.suffix!='.png' or name==mode:(dest/p.name).write_bytes(p.read_bytes())
         elif p.name=='03-control-center.png':
             Image.open(p).crop((1600,0,1920,430)).save(dest/'control-center-genuine-crop.png')
+native_packages=Path(os.environ['RPM_DIRECTORY'])
+for name in ['native-backend-transaction-status.json','native-backend-transaction-log.json']:
+    (private/name).write_bytes((native_packages/name).read_bytes())
 package=private.parent/'feature-repair.tar.gz'
 with tarfile.open(package,'w:gz') as t:t.add(private,arcname='feature-repair')
 if package.stat().st_size>32*1024**2:raise RuntimeError('Chosen detailed evidence exceeds 32MiB cap')
@@ -47,7 +51,7 @@ rpm=rpms[0]
 if rpm.stat().st_size>64*1024**2:raise RuntimeError('Private RPM exceeds 64MiB budget')
 srpm=box.encrypt(rpm.read_bytes());(rpm_out/(rpm.name+'.sealed')).write_bytes(srpm)
 rpm_report={'artifact_name':'private-evaluation-assets','filename':rpm.name+'.sealed','sha256':hashlib.sha256(srpm).hexdigest(),
- 'plain_rpm_sha256':hashlib.sha256(rpm.read_bytes()).hexdigest(),'encrypted':True,'private_evaluation_only':True,'transaction':transaction,'packaging':packaging}
+ 'plain_rpm_sha256':hashlib.sha256(rpm.read_bytes()).hexdigest(),'native_backend_transaction':json.loads((packages/'native-backend-transaction-status.json').read_text()),'encrypted':True,'private_evaluation_only':True,'transaction':transaction,'packaging':packaging}
 (rpm_out/'private-rpm-status.json').write_text(json.dumps(rpm_report,indent=2))
 report={'target':'Fedora45-Spin-XFCE-X11','selected_capture_mode':mode,'modes':public,'full_desertos_parity':False,
  'native_source_rebuild':False,'private_rpm':rpm_report,'sealed_evidence_sha256':hashlib.sha256(s).hexdigest(),

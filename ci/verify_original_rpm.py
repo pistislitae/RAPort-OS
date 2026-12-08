@@ -36,6 +36,8 @@ def main():
     assert digest('/opt/desert-compat/libdesert-glx-software-rebind.so')==bridge_receipt['library_sha256']
     assert digest('/usr/libexec/desert-original-binaries/picom')==bridge_receipt['original_picom_elf_sha256']
     assert Path('/usr/local/bin/picom').read_text().startswith('#!/bin/sh')
+    backend_hashes=json.loads((meta/'native-software-backend-hashes.json').read_text())
+    assert all(digest('/'+name)==sha for name,sha in backend_hashes.items()),'Native backend changed'
     files=run(['rpm','-ql','desert-original-evaluation']).stdout.splitlines()
     # No source helper/autostart/greeter can run from an RPM scriptlet: this RPM intentionally has none.
     assert not run(['rpm','-q','--scripts','desert-original-evaluation']).stdout.strip()
@@ -59,7 +61,7 @@ def main():
     run(['dnf','-y','install',*rpms]);run(['rpm','-V','desert-original-evaluation'])
     report={'private_evaluation_only':True,'native_source_rebuild':False,'production_ready':False,
      'fedora_built_python_dependency_hashes_verified':True,'native_python_files_verified':len(native_hashes),
-     'native_glx_compatibility_hashes_verified':True,'rpm_install_test_passed':True,'rpm_verify_passed':True,'all_original_payload_hashes_preserved':True,
+     'native_glx_compatibility_hashes_verified':True,'native_software_backend_hashes_verified':True,'rpm_install_test_passed':True,'rpm_verify_passed':True,'all_original_payload_hashes_preserved':True,
      'rollback_removed_owned_files':True,'rollback_removed_newly_introduced_owned_files':True,'rollback_preserved_preexisting_shared_files':len(preexisting),'rollback_preserved_native_core_hashes':True,'rollback_preserved_preexisting_packages':True,
      'installed_profile_apply_rollback_passed':True,'profile_original_files_applied':applied['applied_files'],
      'reinstall_passed':True,'pam_lightdm_or_system_services_enabled':False,'owned_files':len(files)}

@@ -54,8 +54,13 @@ RUN gcc -std=gnu11 -shared -fPIC -O2 -Wall -Wextra -Werror -Wl,-z,relro,-z,now \
 COPY ci/build_native_theme_deps.py /opt/desert-compat/build_native_theme_deps.py
 RUN GITHUB_ACTIONS=true python3 /opt/desert-compat/build_native_theme_deps.py
 
+# Native Fedora package APIs and original Software GI dependencies. No python-apt/libapt.
+RUN dnf -y install python3-rpm appstream appstream-data flatpak polkit createrepo_c && dnf clean all
+
 # Public controller/test code is copied last to reuse only the native dependency build.
 COPY scripts /project/scripts
+COPY src /project/src
+COPY ci/package_fedora_backend.py ci/test_native_fedora_backend.py ci/software_fedora_probes.py /opt/desert-compat/
 COPY ci/desert_binary_probe.py /opt/desert-compat/desert_binary_probe.py
 COPY ci/desert_desktop_detail.py /opt/desert-compat/desert_desktop_detail.py
 COPY ci/feature_acceptance.py /opt/desert-compat/feature_acceptance.py

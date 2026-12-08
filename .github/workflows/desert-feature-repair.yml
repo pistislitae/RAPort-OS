@@ -5,7 +5,7 @@ on:
       focus:
         description: 'Failed Settings only, or investigate still-failed GLX rendering'
         type: choice
-        options: [failed-only, glx-only, remaining-only, glx-visual-only, tiling-failed-only, native-extra-apps-only, theme-daemon-failed-only]
+        options: [failed-only, glx-only, remaining-only, glx-visual-only, tiling-failed-only, native-extra-apps-only, theme-daemon-failed-only, software-fedora-only]
         default: failed-only
 permissions:
   contents: read
@@ -53,7 +53,7 @@ jobs:
           FROM desert-repair-base
           COPY compat-overlay/ /var/tmp/original-stage/
           RUN xargs -r dnf -y install < /var/tmp/original-stage/opt/desert-compat/runtime-provides.txt && dnf clean all
-          RUN GITHUB_ACTIONS=true python3 /opt/desert-compat/build_original_eval_rpm.py /var/tmp/original-stage && python3 /opt/desert-compat/verify_original_rpm.py
+          RUN GITHUB_ACTIONS=true python3 /opt/desert-compat/build_original_eval_rpm.py /var/tmp/original-stage && python3 /opt/desert-compat/verify_original_rpm.py && GITHUB_ACTIONS=true python3 /opt/desert-compat/test_native_fedora_backend.py
           RUN glib-compile-schemas /usr/share/glib-2.0/schemas && rm -rf /var/tmp/original-stage && dnf clean all
           EOF
           docker build -t desert-repair-runtime "$RUNNER_TEMP/desert-repair-context"
@@ -67,7 +67,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/desert-repair-evidence"
           chmod 0777 "$RUNNER_TEMP/desert-repair-evidence"
           modes="picom-xrender xfwm"
-          if [ "$DESERT_TEST_FOCUS" = theme-daemon-failed-only ] || [ "$DESERT_TEST_FOCUS" = native-extra-apps-only ] || [ "$DESERT_TEST_FOCUS" = glx-only ] || [ "$DESERT_TEST_FOCUS" = glx-visual-only ]; then modes=picom-glx; fi
+          if [ "$DESERT_TEST_FOCUS" = software-fedora-only ] || [ "$DESERT_TEST_FOCUS" = theme-daemon-failed-only ] || [ "$DESERT_TEST_FOCUS" = native-extra-apps-only ] || [ "$DESERT_TEST_FOCUS" = glx-only ] || [ "$DESERT_TEST_FOCUS" = glx-visual-only ]; then modes=picom-glx; fi
           if [ "$DESERT_TEST_FOCUS" = remaining-only ] || [ "$DESERT_TEST_FOCUS" = tiling-failed-only ]; then modes=picom-xrender; fi
           for mode in $modes; do
             timeout 420s docker run --rm --name "desert-repair-$mode" --network none --user 1000:1000 --read-only \
@@ -115,6 +115,10 @@ jobs:
           from pathlib import Path
           r=json.loads(Path('artifacts/original-feature-repair/feature-status.json').read_text())
           modes=['picom-glx'] if os.environ['DESERT_TEST_FOCUS']=='glx-only' else ['picom-xrender','xfwm']
+          if os.environ['DESERT_TEST_FOCUS']=='software-fedora-only':
+              assert r['modes']['picom-glx']['all_software_fedora_scoped_checks_passed'], 'Original Software native Fedora catalog/search scope not accepted'
+              assert r['private_rpm']['native_backend_transaction']['all_native_transaction_checks_passed'], 'Actual native DNF transactions failed; loader-only not accepted'
+              modes=[]
           if os.environ['DESERT_TEST_FOCUS']=='theme-daemon-failed-only':
               assert r['modes']['picom-glx']['all_theme_daemon_scoped_checks_passed'], 'Original theme daemon native runtime is still incomplete; Software backend remains unresolved, not retested'
               modes=[]
