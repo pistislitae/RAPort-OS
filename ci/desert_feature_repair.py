@@ -626,7 +626,7 @@ class Probe:
         movie=Path('/usr/share/desert-lightdm/themes/desert/img/video/movie.mp4')
         valid=movie.is_file() and movie.stat().st_size==6141570 and sha(movie)=='f3c676c8f486c1bc67f2c24ea5518fdf330db2d016b8a19adadac150d724905a'
         self.result['original_default_movie_hash_verified']=valid
-        codecs=self.run(['rpm','-q','openh264','gstreamer1-plugin-openh264'])
+        codecs=self.run(['rpm','-q','openh264','gstreamer1-plugin-openh264','gstreamer1-plugins-bad-free'])
         (self.out/'native-h264-packages.txt').write_text(codecs.stdout+codecs.stderr)
         decode=self.run(['gst-launch-1.0','-q','filesrc','location='+str(movie),'!','decodebin','!','video/x-raw','!','fakesink','sync=false'],timeout=90)
         (self.out/'exact-original-movie-native-decode.log').write_text(decode.stdout+decode.stderr)
@@ -637,7 +637,7 @@ class Probe:
         widgets=self.widgets()
         labels=[n for _,role,n,b in widgets if role=='label' and len(b)==4 and b[0]>=800 and b[2]>0 and b[3]>0]
         passed=valid and activated and 'Video Wallpapers' in labels and settings.poll() is None
-        self.result['settings_video_focused']={'button_activated':activated,'content_label_visible':'Video Wallpapers' in labels,'process_exit_code':settings.poll(),'exact_original_movie_present':valid}
+        self.result['settings_video_focused']={'button_activated':activated,'content_label_visible':'Video Wallpapers' in labels,'process_exit_code':settings.poll(),'exact_original_movie_present':self.result['original_default_movie_hash_verified'],'native_decode_passed':decode.returncode==0}
         self.check('original_settings_page_video_wallpapers',passed)
         (self.out/'settings-video-accessibility.json').write_text(json.dumps([{'role':r,'name':n,'box':b} for _,r,n,b in widgets],indent=2))
         if passed:

@@ -22,7 +22,7 @@ All binary and source RPMs are unsigned evaluation builds. Validate SHA256SUMS a
 sudo dnf install ./raport-xwinwrap-*.x86_64.rpm ./raport-xfce-addons-*.x86_64.rpm ./raport-xfce-appmenu-*.x86_64.rpm
 ```
 
-Do not use `--nodeps`, disable GPG repository checks, convert Ubuntu binaries or install another release's RPM. These local evaluation RPMs are not signed; upstream Fedora repository signature checks stay enabled. The optional Plasma-data RPM is not needed for XFCE.
+Do not use `--nodeps`, disable GPG repository checks, convert Ubuntu binaries or install another release's RPM. These local evaluation RPMs are not signed; upstream Fedora repository signature checks stay enabled. The external Plasma-data/GTK palette packages have been removed; they are not identified original DesertOS components.
 
 No `%post` changes user settings, login manager, compositor, panel layout or system authentication. Installing these packages does not by itself apply the DesertOS appearance. Existing desktops are not replaced.
 
