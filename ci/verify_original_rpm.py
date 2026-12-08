@@ -31,13 +31,23 @@ def main():
     meta=Path('/opt/desert-compat');hashes=json.loads((meta/'rpm-original-file-hashes.json').read_text())
     assert all(digest('/'+p)==sha for p,sha in hashes.items()),'Original payload changed during packaging'
     native_hashes=json.loads((meta/'native-python-file-hashes.json').read_text())
-    assert all(digest('/'+p)==sha for p,sha in native_hashes.items()),'Native-source dependency hashes changed'
+    assert all(digest('/'+p)==sha for p,sha in native_hashes.items()),'Isolated runtime dependency hashes changed'
     bridge_receipt=json.loads((meta/'native-glx-bridge-receipt.json').read_text())
     assert digest('/opt/desert-compat/libdesert-glx-software-rebind.so')==bridge_receipt['library_sha256']
     assert digest('/usr/libexec/desert-original-binaries/picom')==bridge_receipt['original_picom_elf_sha256']
     assert Path('/usr/local/bin/picom').read_text().startswith('#!/bin/sh')
     backend_hashes=json.loads((meta/'native-software-backend-hashes.json').read_text())
     assert all(digest('/'+name)==sha for name,sha in backend_hashes.items()),'Native backend changed'
+    repository_receipt=meta/'repository-runtime-packaging.json'
+    if repository_receipt.is_file():
+        candidate=json.loads(repository_receipt.read_text())
+        assert candidate['default_launchers_use_verified_Fedora45_signed_RPM_prefix'] is True
+        assert not Path('/opt/desert-native-python-abi-probe').exists(),'Private-built Python remained installed'
+        for name in ['desert-settings','desert-software','desert-theme-daemon']:
+            text=Path('/usr/local/bin',name).read_text()
+            assert 'export PYTHONHOME=/opt/desert-repository-python/prefix/usr' in text
+            assert 'exec /usr/libexec/desert-original-binaries/'+name+' "$@"' in text
+        assert 'DESERT_NATIVE_RPM_BADGES=1' in Path('/usr/local/bin/desert-software').read_text()
     files=run(['rpm','-ql','desert-original-evaluation']).stdout.splitlines()
     # No source helper/autostart/greeter can run from an RPM scriptlet: this RPM intentionally has none.
     assert not run(['rpm','-q','--scripts','desert-original-evaluation']).stdout.strip()
@@ -60,7 +70,7 @@ def main():
     packages_after=set(run(['rpm','-qa']).stdout.splitlines());assert packages_before<=packages_after,'Rollback removed existing Fedora packages'
     run(['dnf','-y','install',*rpms]);run(['rpm','-V','desert-original-evaluation'])
     report={'private_evaluation_only':True,'native_source_rebuild':False,'production_ready':False,
-     'fedora_built_python_dependency_hashes_verified':True,'native_python_files_verified':len(native_hashes),
+     'fedora_built_python_dependency_hashes_verified':True,'default_repository_RPM_launcher_packaging_verified':repository_receipt.is_file(),'native_python_files_verified':len(native_hashes),
      'native_glx_compatibility_hashes_verified':True,'native_software_backend_hashes_verified':True,'rpm_install_test_passed':True,'rpm_verify_passed':True,'all_original_payload_hashes_preserved':True,
      'rollback_removed_owned_files':True,'rollback_removed_newly_introduced_owned_files':True,'rollback_preserved_preexisting_shared_files':len(preexisting),'rollback_preserved_native_core_hashes':True,'rollback_preserved_preexisting_packages':True,
      'installed_profile_apply_rollback_passed':True,'profile_original_files_applied':applied['applied_files'],

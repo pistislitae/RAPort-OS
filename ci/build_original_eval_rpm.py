@@ -12,7 +12,7 @@ ALIASES={'thunar.desktop':['org.xfce.Thunar.desktop','thunar.desktop'],
 
 def selected(path):
     p=Path(path);parts=p.parts
-    if os.environ.get("DESERT_TEST_FOCUS") in ["repository-exporter-actions-only","repository-python-actions-only","repository-settings-actions-only"] and (path.startswith("usr/lib64/libappmenu") or path=="usr/lib64/gtk-3.0/modules/libappmenu-gtk-module.so"):return False
+    if os.environ.get("DESERT_TEST_FOCUS") in ["repository-exporter-actions-only","repository-python-actions-only","repository-settings-actions-only","repository-packaged-launchers-only"] and (path.startswith("usr/lib64/libappmenu") or path=="usr/lib64/gtk-3.0/modules/libappmenu-gtk-module.so"):return False
     if p.name=='icon-theme.cache' or p.suffix=='.cache':return False
     if path.startswith(('opt/desert-compat/','usr/local/bin/','usr/lib64/xfce4/panel/plugins/','usr/share/xfce4/panel/plugins/')):return True
     if path.startswith('usr/lib64/gtk-3.0/modules/') and 'appmenu' in p.name:return True
@@ -134,6 +134,11 @@ def main():
             dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(src,dest)
             hashes[rel]=hashlib.sha256(src.read_bytes()).hexdigest()
     native_status=native_settings_runtime(payload,hashes)
+    repository_candidate=os.environ.get('DESERT_TEST_FOCUS')=='repository-packaged-launchers-only'
+    if repository_candidate:
+        from package_repository_runtime import migrate
+        native_status=migrate(payload,hashes)
+
     from package_glx_bridge import package_bridge
     glx_status=package_bridge(payload,hashes)
     from package_fedora_backend import package_backend
@@ -142,6 +147,11 @@ def main():
     Path("/opt/desert-compat/libdesert-glx-software-rebind.so").unlink()
     # Remove the builder-only unowned prefix before RPM install/rollback verification.
     shutil.rmtree(NATIVE_PREFIX)
+    if repository_candidate:
+        # Remove builder-only unowned prefix before install/rollback, exactly as
+        # for the older private prefix; candidate RPM must own what is tested.
+        shutil.rmtree('/opt/desert-repository-python')
+
     tool=payload/'usr/bin/desert-original-profile';tool.parent.mkdir(parents=True,exist_ok=True)
     shutil.copy2('/project/scripts/original_profile.py',tool);tool.chmod(0o755)
     apps=Path('/usr/share/applications');alias_status={}
@@ -165,7 +175,7 @@ def main():
     (top/'SOURCES/files.list').write_text('\n'.join(files)+'\n')
     requires=sorted(set((source/'opt/desert-compat/runtime-provides.txt').read_text().splitlines())|set(native_status['native_runtime_requires'])|set(glx_status['requires']))
     spec='''Name: desert-original-evaluation
-Version: 5.5.6
+Version: 5.5.7
 Release: 1%{?dist}
 Summary: PRIVATE EVALUATION of original DesertOS components on Fedora; incomplete port
 License: LicenseRef-DesertOS-Private-Evaluation-Unreviewed
@@ -179,7 +189,8 @@ Requires: '''+', '.join(requires)+'''
 Original unchanged ISO ELFs and desktop assets for this user's isolated private evaluation.
 This is binary compatibility packaging, NOT a native-source rebuild, production release,
 license clearance, or a claim of complete DesertOS parity. No PAM/LightDM or system services
-are enabled. No Fedora core runtime libraries are bundled. Corresponding custom source
+are enabled. No Fedora system Python/core libraries are replaced. An explicitly isolated
+Python prefix may be bundled from signature-verified official RPM payloads. Corresponding custom source
 and complete rights are unresolved; keep the RPM encrypted and do not publicly redistribute.
 %prep
 %build

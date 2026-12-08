@@ -5,7 +5,7 @@ on:
       focus:
         description: 'Failed Settings only, or investigate still-failed GLX rendering'
         type: choice
-        options: [failed-only, glx-only, remaining-only, glx-visual-only, tiling-failed-only, native-extra-apps-only, theme-daemon-failed-only, software-fedora-only, theme-native-actions-only, repository-exporter-actions-only, repository-python-actions-only, repository-settings-actions-only]
+        options: [failed-only, glx-only, remaining-only, glx-visual-only, tiling-failed-only, native-extra-apps-only, theme-daemon-failed-only, software-fedora-only, theme-native-actions-only, repository-exporter-actions-only, repository-python-actions-only, repository-settings-actions-only, repository-packaged-launchers-only]
         default: failed-only
 permissions:
   contents: read
@@ -72,7 +72,7 @@ jobs:
           chmod 0777 "$RUNNER_TEMP/desert-repair-evidence"
           modes="picom-xrender xfwm"
           if [ "$DESERT_TEST_FOCUS" = theme-native-actions-only ] || [ "$DESERT_TEST_FOCUS" = software-fedora-only ] || [ "$DESERT_TEST_FOCUS" = theme-daemon-failed-only ] || [ "$DESERT_TEST_FOCUS" = native-extra-apps-only ] || [ "$DESERT_TEST_FOCUS" = glx-only ] || [ "$DESERT_TEST_FOCUS" = glx-visual-only ]; then modes=picom-glx; fi
-          if [ "$DESERT_TEST_FOCUS" = repository-settings-actions-only ] || [ "$DESERT_TEST_FOCUS" = repository-python-actions-only ] || [ "$DESERT_TEST_FOCUS" = repository-exporter-actions-only ] || [ "$DESERT_TEST_FOCUS" = remaining-only ] || [ "$DESERT_TEST_FOCUS" = tiling-failed-only ]; then modes=picom-xrender; fi
+          if [ "$DESERT_TEST_FOCUS" = repository-packaged-launchers-only ] || [ "$DESERT_TEST_FOCUS" = repository-settings-actions-only ] || [ "$DESERT_TEST_FOCUS" = repository-python-actions-only ] || [ "$DESERT_TEST_FOCUS" = repository-exporter-actions-only ] || [ "$DESERT_TEST_FOCUS" = remaining-only ] || [ "$DESERT_TEST_FOCUS" = tiling-failed-only ]; then modes=picom-xrender; fi
           for mode in $modes; do
             timeout 420s docker run --rm --name "desert-repair-$mode" --network none --user 1000:1000 --read-only \
               --cap-drop ALL --security-opt no-new-privileges --pids-limit 1536 --memory 3g --cpus 2 --shm-size 256m \
@@ -120,6 +120,11 @@ jobs:
           from pathlib import Path
           r=json.loads(Path('artifacts/original-feature-repair/feature-status.json').read_text())
           modes=['picom-glx'] if os.environ['DESERT_TEST_FOCUS']=='glx-only' else ['picom-xrender','xfwm']
+          if os.environ['DESERT_TEST_FOCUS']=='repository-packaged-launchers-only':
+              m=r['modes']['picom-xrender']
+              assert m['all_repository_python_original_action_checks_passed'] and m['all_repository_settings_original_action_checks_passed'], 'DEFAULT installed RPM launchers: Software/Settings/theme regression incomplete'
+              assert m['repository_python_original_action_checks']['default_packaged_Software_launcher_used']['passed'] and m['repository_settings_original_checks']['default_packaged_Settings_launcher_used']['passed'], 'Direct ELF/env probe is not packaged launcher acceptance'
+              modes=[]
           if os.environ['DESERT_TEST_FOCUS']=='repository-settings-actions-only':
               assert r['modes']['picom-xrender']['all_repository_settings_original_action_checks_passed'], 'Original Settings RPM provenance/pages/panel actions/theme one-shot/restoration incomplete; no automatic-theme parity claim'
               modes=[]

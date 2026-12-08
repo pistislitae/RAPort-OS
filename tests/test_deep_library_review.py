@@ -162,7 +162,8 @@ class OriginalActionsOnActualRPMs(unittest.TestCase):
         s=inspect.getsource(m.run_original_actions)
         self.assertIn('original_Software_ELF_bytes_preserved',s)
         self.assertIn('all_actually_loaded_Software_libraries_have_verified_Fedora_RPM_provenance',s)
-        self.assertIn('run_software(probe,python_root=pyroot,launch_original_direct=True)',s)
+        self.assertIn('run_software(probe,python_root=pyroot,launch_original_direct=not packaged)',s)
+        self.assertIn('default_packaged_Software_launcher_used',s)
 
 class DisposableDockerPreparationMarker(unittest.TestCase):
     def test_original_UI_trial_passes_explicit_Actions_marker_without_weakening_guard(self):

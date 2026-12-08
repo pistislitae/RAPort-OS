@@ -44,6 +44,9 @@ def run_software(probe,python_root=None,launch_original_direct=False):
         app_env.update(PYTHONHOME=pyhome,PYTHONPATH='/opt/desert-compat/software-native-api:'+pyhome+'/lib64/python3.14/site-packages:'+pyhome+'/lib/python3.14/site-packages',LD_LIBRARY_PATH=pyhome+'/lib64',DESERT_FEDORA_SOFTWARE_BACKEND='1',PYTHONDONTWRITEBYTECODE='1')
         app_env.update(DESERT_NATIVE_RPM_BADGES='1',DESERT_NATIVE_BADGE_AUDIT=str(probe.out/'original-RPM-badge-adaptation.json'))
         command=['/usr/libexec/desert-original-binaries/desert-software']
+    if python_root and not launch_original_direct:
+        app_env.update(DESERT_NATIVE_BADGE_AUDIT=str(probe.out/'original-RPM-badge-adaptation.json'))
+    probe.result['actual_Software_launch_command']=command
     app=probe.spawn(command,'software-native-Fedora',env=app_env)
     probe.result['software_original_process_pid']=app.pid
     time.sleep(14)

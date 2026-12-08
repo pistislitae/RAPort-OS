@@ -9,10 +9,10 @@ REQUIRED={'seven_actual_Fedora_RPM_signatures_verified','actual_RPM_interpreter_
 
 def assess_original_actions(result):
     checks=result.get('repository_python_original_action_checks',{});setup=result.get('tests',{});software=result.get('software_fedora_checks',{})
-    passed=result.get('status')=='repository-python-original-actions-recorded' and SETUP<=set(setup) and all(x.get('passed') is True for x in setup.values()) and REQUIRED<=set(checks) and all(x.get('passed') is True for x in checks.values()) and SOFTWARE_REQUIRED<=set(software) and all(x.get('passed') is True for x in software.values())
-    return {'all_repository_python_original_action_checks_passed':passed,'repository_python_scope_limits':['Actual historically signed Fedora RPM cohort in separate process prefix on Fedora45; two extensions may be carry-over fc44-labelled builds signed by Fedora45, NOT current Fedora45-repository-only compatibility or security approval','Original Software window/search only. No UI install/remove/update/PolicyKit, correct RPM badge, theme/settings, hardware/login or full desktop parity acceptance']}
+    passed=result.get('status') in ['repository-python-original-actions-recorded','repository-packaged-launchers-recorded'] and SETUP<=set(setup) and all(x.get('passed') is True for x in setup.values()) and REQUIRED<=set(checks) and all(x.get('passed') is True for x in checks.values()) and SOFTWARE_REQUIRED<=set(software) and all(x.get('passed') is True for x in software.values())
+    return {'all_repository_python_original_action_checks_passed':passed,'repository_python_scope_limits':['Actual historically signed Fedora RPM cohort in separate process prefix on Fedora45; two extensions may be carry-over fc44-labelled builds signed by Fedora45, NOT current Fedora45-repository-only compatibility or security approval','Original Software window/search only. No UI install/remove/update/PolicyKit, all package dialogs, theme/settings, hardware/login or full desktop parity acceptance']}
 
-def run_original_actions(probe):
+def run_original_actions(probe,packaged=False):
     from repository_python_runtime_review import core_snapshot
     checks={};probe.result['repository_python_original_action_checks']=checks
     def check(name,value,**detail):checks[name]={'passed':bool(value),'execution':'current','detail':detail}
@@ -25,7 +25,10 @@ def run_original_actions(probe):
     check('actual_RPM_interpreter_and_bindings_function_checks',q.returncode==0 and smoke.get('all_repository_RPM_prefix_import_checks_passed') is True,actual_checks=smoke.get('checks'))
     prefix=ROOT/'prefix';pyroot=str(prefix/'usr')
     original=Path('/usr/libexec/desert-original-binaries/desert-software');original_before=hashlib.sha256(original.read_bytes()).hexdigest()
-    run_software(probe,python_root=pyroot,launch_original_direct=True)
+    run_software(probe,python_root=pyroot,launch_original_direct=not packaged)
+    if packaged:
+        package_receipt=json.loads(Path('/opt/desert-compat/repository-runtime-packaging.json').read_text())
+        check('default_packaged_Software_launcher_used',probe.result.get('actual_Software_launch_command')==['/usr/local/bin/desert-software'] and package_receipt.get('default_launchers_use_verified_Fedora45_signed_RPM_prefix') is True and not Path('/opt/desert-native-python-abi-probe').exists())
     audit=probe.out/'original-RPM-badge-adaptation.json';audit=json.loads(audit.read_text()) if audit.is_file() else {}
     visible=[(r,n,b) for _,r,n,b in probe.widgets() if r=='label' and len(b)==4 and min(b[:2])>=0 and min(b[2:])>0]
     changes=audit.get('changes',[])

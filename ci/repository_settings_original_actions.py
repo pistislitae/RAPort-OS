@@ -9,7 +9,7 @@ REQUIRED={'original_Settings_ELF_preserved','original_Settings_actual_RPM_runtim
 
 def assess(result):
     checks=result.get('repository_settings_original_checks',{});setup=result.get('tests',{})
-    passed=result.get('status')=='repository-settings-original-actions-recorded' and SETUP<=set(setup) and all(x.get('passed') is True for x in setup.values()) and REQUIRED<=set(checks) and all(x.get('passed') is True for x in checks.values())
+    passed=result.get('status') in ['repository-settings-original-actions-recorded','repository-packaged-launchers-recorded'] and SETUP<=set(setup) and all(x.get('passed') is True for x in setup.values()) and REQUIRED<=set(checks) and all(x.get('passed') is True for x in checks.values())
     return {'all_repository_settings_original_action_checks_passed':passed,'repository_settings_scope_limits':['Historical signed Fedora Python/binding cohort, not current Fedora45-repository-only runtime','Ten Settings page visibility + actual panel-height change/restore + theme one-shot counterfactual only','No automatic solar/location/scheduler/LightDM/Plymouth, physical hardware/login, all Settings actions, production security or full desktop parity acceptance']}
 
 def runtime_env():
@@ -33,7 +33,7 @@ def audit_loaded(probe,maps):
         result.append(row)
     return result
 
-def run_settings(probe):
+def run_settings(probe,packaged=False):
     before=core_snapshot();checks={};probe.result['repository_settings_original_checks']=checks
     def check(name,value,**detail):checks[name]={'passed':bool(value),'execution':'current','detail':detail}
     helpers=json.loads(Path('/opt/desert-compat/helper-manifest.json').read_text());expected={x['name']:x['sha256'] for x in helpers}
@@ -44,7 +44,11 @@ def run_settings(probe):
     (probe.out/'Settings-RPM-runtime-probe.log').write_text(q.stdout+q.stderr)
     report=dest/'repository-python-prefix-runtime.json';report=json.loads(report.read_text()) if report.is_file() else {}
     check('actual_RPM_runtime_and_stdlib_checks',q.returncode==0 and report.get('all_repository_RPM_prefix_import_checks_passed') is True,actual_checks=report.get('checks'))
-    app=probe.spawn([str(binary)],'original-Settings-actual-RPM',env=runtime_env());time.sleep(6)
+    command=['/usr/local/bin/desert-settings'] if packaged else [str(binary)]
+    env={k:v for k,v in os.environ.items() if not k.startswith(('PYTHON','LD_'))} if packaged else runtime_env()
+    app=probe.spawn(command,'original-Settings-actual-RPM',env=env);time.sleep(6)
+    if packaged:
+        check('default_packaged_Settings_launcher_used',command==['/usr/local/bin/desert-settings'] and not Path('/opt/desert-native-python-abi-probe').exists())
     try:
         maps=Path('/proc',str(app.pid),'maps').read_text()
     except OSError:maps=''
@@ -70,7 +74,7 @@ def run_settings(probe):
     def setg(values):return all([probe.run(['gsettings','set','org.gnome.desktop.interface',k,values[k]]).returncode==0 for k in gkeys])
     bx,bg=readx(),readg()
     def invoke(name):
-        trace=probe.out/(name+'-openat.txt');p=probe.spawn(['strace','-f','-e','trace=openat','-o',str(trace),str(theme)],name,env=runtime_env())
+        trace=probe.out/(name+'-openat.txt');p=probe.spawn(['strace','-f','-e','trace=openat','-o',str(trace),'/usr/local/bin/desert-theme-daemon' if packaged else str(theme)],name,env=env if packaged else runtime_env())
         try:p.wait(timeout=30)
         except Exception:
             os.killpg(p.pid,signal.SIGTERM);p.wait(timeout=5)

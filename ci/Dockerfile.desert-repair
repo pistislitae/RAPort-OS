@@ -94,3 +94,5 @@ COPY ci/repository_settings_original_actions.py /opt/desert-compat/
 
 COPY ci/repository_python_original_actions.py /opt/desert-compat/
 COPY src/fedora_software_api/ /project/src/fedora_software_api/
+
+COPY ci/package_repository_runtime.py /opt/desert-compat/
