@@ -42,23 +42,40 @@ def catalog(roots):
 
 def icon_index(roots):
     result={}
+    def rank(value):
+        f=Path(value);sizes=[int(x) for x in __import__('re').findall(r'(\d+)x\d+',str(f))]
+        return (f.suffix.lower()=='.svg',max(sizes,default=0))
     for root in roots:
-        root=Path(root)
+        root=Path(root);local={}
         if not root.is_dir():continue
         for p in sorted(root.rglob('*')):
             if p.suffix.lower() in {'.png','.svg','.xpm'} and p.is_file():
-                old=result.get(p.stem)
-                def rank(value):
-                    f=Path(value);sizes=[int(x) for x in __import__('re').findall(r'(\d+)x\d+',str(f))]
-                    return (f.suffix.lower()=='.svg',max(sizes,default=0))
-                if old is None or rank(p)>rank(old):result[p.stem]=str(p)
+                old=local.get(p.stem)
+                if old is None or rank(p)>rank(old):local[p.stem]=str(p)
+        # Active/user theme precedes inherited/system theme even if parent has SVG.
+        for key,value in local.items():result.setdefault(key,value)
     return result
+
+def theme_chain(theme,roots):
+    pending=[theme];seen=[]
+    while pending:
+        name=pending.pop(0)
+        if name in seen:continue
+        if Path(name).name!=name or name in {'.','..'}:raise ValueError('Unsafe inherited theme')
+        seen.append(name)
+        if len(seen)>32:raise ValueError('Theme inheritance budget exceeded')
+        index=next((Path(r)/name/'index.theme' for r in roots if (Path(r)/name/'index.theme').is_file()),None)
+        if index:
+            c=configparser.ConfigParser(interpolation=None,strict=False);c.read(index,encoding='utf-8')
+            pending.extend(x.strip() for x in c.get('Icon Theme','Inherits',fallback='').split(',') if x.strip())
+    if 'hicolor' not in seen:seen.append('hicolor')
+    return seen
 
 def choose_icon(entry,custom,native):
     value=entry['icon'];ident=entry['id'][:-8]
     # Respect a valid explicit file chosen by the app/user, not a generic default.
     if value.startswith('/') and Path(value).is_file():return value,'declared-valid-file'
-    for name in [value,ident]:
+    for name in [value,ident,entry.get('exec',''),entry.get('startup_wm_class',''),*entry.get('identity_aliases',[])]:
         if name and name not in GENERIC and name in custom:return custom[name],'custom-theme-exact-application-identity'
     if value not in GENERIC and value in native:return value,'native-application-icon'
     return None,'unresolved-no-generic-substitution'
@@ -92,7 +109,13 @@ def make_plan(home,roots=None,icon_roots=None,theme=None):
             if node is not None:theme=node.get('value',theme)
     if Path(theme).name!=theme or theme in {'.','..'}:raise ValueError('Unsafe icon theme')
     icon_roots=icon_roots or [home/'.local/share/icons',home/'.icons',Path('/usr/local/share/icons'),Path('/usr/share/icons')]
-    custom=icon_index([Path(p)/theme for p in icon_roots]);native=icon_index([Path(root)/name for root in icon_roots for name in ['hicolor','Adwaita','gnome',theme]]+[Path('/usr/share/pixmaps')]);entries=catalog(roots);apps=[];changes={}
+    chain=theme_chain(theme,icon_roots)
+    custom_names=[name for name in chain if name not in {'hicolor','Adwaita','gnome','default'}]
+    custom=icon_index([Path(root)/name for name in custom_names for root in icon_roots])
+    native=icon_index([Path(root)/name for name in chain for root in icon_roots]+[Path('/usr/share/pixmaps')])
+    entries=catalog(roots);apps=[];changes={};aliases={}
+    for ident,row in entries.items():aliases.setdefault(str(Path(row['path']).resolve()),[]).append(ident.removesuffix('.desktop'))
+    for row in entries.values():row['identity_aliases']=aliases[str(Path(row['path']).resolve())]
     for ident,row in entries.items():
         icon,origin=choose_icon(row,custom,native)
         apps.append({'desktop_id':ident,'source':row['path'],'exec_identity':row['exec'],'StartupWMClass':row['startup_wm_class'],'declared_icon':row['icon'],'selected_icon':icon,'icon_source':origin})
@@ -112,7 +135,7 @@ def make_plan(home,roots=None,icon_roots=None,theme=None):
         if before!=after:
             import io
             c.set('user','pinned',';'.join(after)+';');buf=io.StringIO();c.write(buf,space_around_delimiters=False);changes[rc.relative_to(home).as_posix()]=buf.getvalue()
-    return {'schema':1,'theme':theme,'applications':apps,'pins':pins,'changes':changes,'all_pins_resolved':bool(pins) and all(x['resolved'] for x in pins),'generic_default_invented':False,'manual_per_app_mapping':False,'all_live_window_groups_or_icons_accepted':False,'full_parity':False}
+    return {'schema':1,'theme_inheritance':chain,'theme':theme,'applications':apps,'pins':pins,'changes':changes,'all_pins_resolved':bool(pins) and all(x['resolved'] for x in pins),'generic_default_invented':False,'manual_per_app_mapping':False,'all_live_window_groups_or_icons_accepted':False,'full_parity':False}
 
 def safe(home,rel):
     p=Path(rel)

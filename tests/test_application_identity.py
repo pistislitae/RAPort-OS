@@ -50,3 +50,22 @@ class ApplicationIdentity(unittest.TestCase):
         self.assertTrue(assess_identity(r)['all_application_identity_and_additive_tools_scoped_checks_passed'])
         for key in REQUIRED_FOCUS_CHECKS:
             v=r['tests'].pop(key);self.assertFalse(assess_identity(r)['all_application_identity_and_additive_tools_scoped_checks_passed']);r['tests'][key]=v
+
+    def test_theme_inheritance_resolves_custom_parent_and_avoids_cycles(self):
+        with tempfile.TemporaryDirectory() as t:
+            home,apps,icons,pin=self.fixture(Path(t))
+            (icons/'DESERT-Dark/index.theme').write_text('[Icon Theme]\nInherits=ParentTheme\n')
+            (icons/'ParentTheme/scalable/apps').mkdir(parents=True)
+            (icons/'ParentTheme/index.theme').write_text('[Icon Theme]\nInherits=DESERT-Dark,hicolor\n')
+            (icons/'ParentTheme/scalable/apps/native-editor.svg').write_text('<svg/>')
+            # Remove active icon so only the declared parent can satisfy the request.
+            (icons/'DESERT-Dark/scalable/apps/com.example.Editor.svg').unlink()
+            plan=m.make_plan(home,[apps],[icons]);row=next(x for x in plan['applications'] if x['desktop_id']=='com.example.Editor.desktop')
+            self.assertIn('ParentTheme',plan['theme_inheritance']);self.assertIn('/ParentTheme/',row['selected_icon'])
+            self.assertEqual(len(plan['theme_inheritance']),len(set(plan['theme_inheritance'])))
+    def test_active_icon_precedes_inherited_higher_resolution_and_alias_is_real(self):
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t);child=root/'child';parent=root/'parent';child.mkdir();parent.mkdir();(child/'app.png').write_bytes(b'active');(parent/'app.svg').write_text('<svg/>')
+            self.assertEqual(m.icon_index([child,parent])['app'],str(child/'app.png'))
+            row={'id':'com.example.App.desktop','icon':'native-app','exec':'app-executable','startup_wm_class':'','identity_aliases':['legacy-app']}
+            self.assertEqual(m.choose_icon(row,{'legacy-app':'/verified/theme/legacy-app.svg'},{}),('/verified/theme/legacy-app.svg','custom-theme-exact-application-identity'))

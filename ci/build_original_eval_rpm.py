@@ -185,7 +185,7 @@ def main():
     (top/'SOURCES/files.list').write_text('\n'.join(files)+'\n')
     requires=sorted(set((source/'opt/desert-compat/runtime-provides.txt').read_text().splitlines())|set(native_status['native_runtime_requires'])|set(glx_status['requires']))
     spec='''Name: desert-original-evaluation
-Version: 5.5.9
+Version: 5.5.10
 Release: 1%{?dist}
 Summary: PRIVATE EVALUATION of original DesertOS components on Fedora; incomplete port
 License: LicenseRef-DesertOS-Private-Evaluation-Unreviewed

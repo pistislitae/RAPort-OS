@@ -33,3 +33,28 @@ This prints local JSON. It does not use root, request network access, install an
 8. Only after all actual acceptance gates pass, promote reviewed distributable code and offer the user's one-click installer. Keep main/release frozen and the future RAPort OS rename blocked until then.
 
 The installer may be one-click to start, but it must not hide authentication prompts, irreversible changes or failure conditions. Nothing here claims 100% parity or changes the laptop.
+
+
+## Broad-support matrix (requested; not a universal guarantee)
+
+| Dimension | Required distinct cases | Current acceptance |
+|---|---|---|
+| Fedora release | Installed release, exact glibc/RPM versions and update path | Fedora45 container candidate only; laptop facts unknown |
+| Architecture | x86_64 and any separately built/verified additional architecture | Original helper compatibility only scoped x86_64; ARM unsupported/unverified |
+| Session | Xfce/X11; any separate Wayland design | X11 container scope only, no Wayland equivalence claim |
+| Graphics | Intel, AMD, NVIDIA, hybrid, llvmpipe; external displays/scaling | llvmpipe/Xvfb bounded tests are not physical driver acceptance |
+| Desktop identity | Native apps, GTK, Qt, Electron, Flatpak, custom app icons and XDG overrides | New automatic resolver has unit tests; actual-window/launcher tests require Actions evidence; not every app |
+| Lifecycle | Login, logout, reboot, suspend/resume, power loss during install | Unverified; requires real boot/install/recovery tests |
+| Security | SELinux enforcing, normal PolicyKit, failed/cancelled authorization, sandbox | Unverified end-to-end; never disable security to get a pass |
+| Device functions | Audio/mic, Wi-Fi, Bluetooth, brightness, hotkeys, touchpad, multi-monitor | Unverified on the user's or other physical laptops |
+
+A device that has not been tested is **unverified**, not silently supported. Passing one laptop must not become a claim that all laptops pass. New feature packs must not regress original DesertOS behaviors or bypass install/rollback gates.
+
+## Non-installing trials currently available
+
+The source checkout can run the read-only preflight, the Power Tools state/plan
+commands, and the opt-in native GTK add-on GUI. These do not require installing
+the private evaluation RPM and do not transform the desktop. An identity plan
+is read-only by default; applying it is a separate, explicit per-user operation
+with rollback, not a universal desktop installer. Missing Python GI/GTK modules
+must be reported rather than worked around with an unreviewed root installer.

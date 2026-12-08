@@ -1,0 +1,30 @@
+{
+  "requested_repository": "https://github.com/rayfc786/RAPort-OS-2",
+  "pinned_commit": "845a1cfe11ecfc067e7fc322e57ab3f6e2baa14b",
+  "observed_license": "GPL-3.0",
+  "actual_catalogue_feature_count": 33,
+  "imported": [
+    "apps/powertools/features.json",
+    "LICENSE"
+  ],
+  "not_imported": [
+    "original PowerTools Python implementation",
+    "installer/raport-full.sh",
+    "scripts/raport-layout.sh",
+    "themes",
+    "wallpapers",
+    "branding assets",
+    "Zorin OS Pro or Winux Pro proprietary code/assets"
+  ],
+  "independent_driver": "src/powertools_addon/powertools.py",
+  "preservation": "Original DesertOS stays default; shell/layout replacement catalogue entries blocked; installed apps launched via native XDG metadata. Package queries cannot install or enable services.",
+  "upstream_code_review_reasons_not_to_blindly_execute": [
+    "PowerTools full-installer callback invokes pkexec raport-full --yes independently of allow-install flag",
+    "App installer forwards mixed DNF and Flatpak IDs to dnf rather than verifying providers",
+    "Taskbar position callback only restarts panel and logs intent, not proof of setting change",
+    "run helper returns stdout and can hide command errors; binary existence is not functional acceptance"
+  ],
+  "catalogue_is_not_official_Zorin_Winux_parity_proof": true,
+  "all_catalogue_features_installed_or_accepted": false,
+  "full_parity": false
+}

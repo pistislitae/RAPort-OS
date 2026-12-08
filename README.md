@@ -18,12 +18,26 @@ python3 laptop_preflight.py
 
 Tidak perlu sudo. Hanya baca, tanpa jaringan, instalasi atau perubahan konfigurasi. Tidak mengambil username/hostname/serial/MAC/IP/UUID. Tinjau JSON sebelum membagikan. Halaman unduhan Fedora tidak membuktikan versi, arsitektur atau sesi yang sedang terpasang.
 
+## Mencoba add-on tanpa memasang port desktop penuh
+
+Ambil branch yang benar (bukan installer dari repo referensi), lalu periksa kode:
+
+```sh
+git clone --single-branch --branch testing/original-desert-unfinished https://github.com/pistislitae/RAPort-OS.git
+cd RAPort-OS
+python3 scripts/laptop_preflight.py
+python3 src/powertools_addon/powertools.py --state
+python3 src/powertools_addon/powertools.py
+```
+
+GUI terakhir hanya tambahan dan memakai GTK3/tema yang sudah aktif. Memerlukan `gi`/GTK3 native yang sudah terpasang; bila import gagal, berhenti dan kirim pesan error, jangan menjalankan installer root sebagai jalan pintas. Ini **bukan** preview boot/installer penuh dan tidak menjamin semua fitur katalog. Jangan menjalankan `--apply` identitas ikon sebelum meninjau plan dan menyediakan rollback.
+
 ## Ikon Launcher ↔ dock/taskbar ↔ aplikasi terbuka
 
 `application_identity.py` memakai metadata aplikasi XDG yang sama, bukan daftar ikon yang dipilih manual:
 
 1. Hormati desktop entry pengguna dan masking `Hidden=true`.
-2. Ikon custom yang valid dan cocok dengan identitas aplikasi didahulukan.
+2. Ikon custom yang valid dan cocok dengan identitas aplikasi didahulukan, mengikuti `Inherits=` tema aktif (termasuk parent asli), bukan hanya folder tema aktif.
 3. Bila tidak ada custom yang cocok, gunakan `Icon=` bawaan aplikasi dan tema native yang dapat ditemukan.
 4. Canonical desktop ID, `StartupWMClass`, Exec executable dan WM_CLASS aktual dipakai untuk mencocokkan identitas. Match ambigu tidak dipaksa ke aplikasi pertama.
 5. Tidak menciptakan ikon generic/default pengganti jika identitas/ikon belum terselesaikan. Laporkan unresolved untuk diperbaiki.
@@ -59,7 +73,7 @@ Sumber permintaan: [rayfc786/RAPort-OS-2](https://github.com/rayfc786/RAPort-OS-
 ```sh
 python3 src/powertools_addon/powertools.py --state
 python3 src/powertools_addon/powertools.py --plan wine
-# Kueri hanya-baca, butuh koneksi/repo/remote yang memang sudah dipercaya:
+# Kueri tanpa instalasi/perubahan konfigurasi; DNF dapat memperbarui cache metadata. Butuh koneksi/repo/remote yang memang sudah dipercaya:
 python3 src/powertools_addon/powertools.py --query wine
 # GUI add-on memerlukan Python GI/GTK3 native Fedora:
 python3 src/powertools_addon/powertools.py
