@@ -27,6 +27,9 @@ class Cache:
         if result.get('ubuntu_libraries_used') is not False:raise RuntimeError('Native package provenance missing')
         self.native_backend_report={k:v for k,v in result.items() if k!='packages'}
         self._packages={name:Package(row) for name,row in result['packages'].items()}
+        if __import__('os').environ.get('DESERT_NATIVE_RPM_BADGES')=='1':
+            from native_badge_adapter import activate
+            activate(result)
     def __iter__(self):return iter(self._packages.values())
     def __len__(self):return len(self._packages)
     def __contains__(self,name):return name in self._packages

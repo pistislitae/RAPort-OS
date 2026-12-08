@@ -1696,5 +1696,699 @@
       "Glycin warns inner bubblewrap sandbox unavailable in this disposable outer isolated container; no production security acceptance",
       "Other apps/settings/themes, JPEG8 official45 runtime, complete desktop/login/hardware/original-baseline equivalence remain open"
     ]
+  },
+  "latest_Settings_actual_RPM_result": {
+    "run": 48048583223,
+    "source_commit": "efc0f1950ad341b175600d9068128938a26849ed",
+    "feature_status_SHA256": "dc7fdc6886562fa8c45f90f0e9bec55e91a9be78f6f51eb70edbbfde36de2dec",
+    "private_evidence_authenticated": true,
+    "private_member_count": 44,
+    "actual_Settings_frame_manually_viewed": true,
+    "Actions_generated_current_run_gallery": true,
+    "local_index_updated_automatically": true,
+    "all_repository_settings_original_action_checks_passed": true,
+    "checks": {
+      "original_Settings_ELF_preserved": {
+        "passed": true,
+        "execution": "current",
+        "detail": {}
+      },
+      "actual_RPM_runtime_and_stdlib_checks": {
+        "passed": true,
+        "execution": "current",
+        "detail": {
+          "actual_checks": {
+            "actual_stdlib_ssl_compression_sqlite_ffi_closure": true,
+            "exact_interpreter_and_library_RPM_versions_match": true,
+            "actual_interpreter_reports_3144": true,
+            "all_three_actual_RPM_imports_pass": true,
+            "all_extension_paths_from_actual_RPM_prefix": true,
+            "actual_libpython_loaded_from_RPM_prefix": true,
+            "JPEG_decode_matches_current_Fedora_reference": true,
+            "ephem_matches_current_Fedora_reference": true,
+            "host_system_Python_preserved": true
+          }
+        }
+      },
+      "original_Settings_actual_RPM_runtime": {
+        "passed": true,
+        "execution": "current",
+        "detail": {
+          "exit_code": null
+        }
+      },
+      "original_Settings_all_loaded_libraries_have_RPM_provenance": {
+        "passed": true,
+        "execution": "current",
+        "detail": {
+          "loaded_libraries": 119,
+          "unverified": []
+        }
+      },
+      "original_Settings_ten_pages_and_actual_panel_actions": {
+        "passed": true,
+        "execution": "current",
+        "detail": {
+          "actual_UI_checks": {
+            "original_settings_page_home": true,
+            "original_settings_page_wallpapers": true,
+            "original_settings_page_themes": true,
+            "original_settings_page_display": true,
+            "original_settings_page_fonts": true,
+            "original_settings_page_sound": true,
+            "original_settings_page_hot_corners": true,
+            "original_settings_page_panel": true,
+            "original_settings_page_tweaks": true,
+            "original_settings_panel_height_changes_real_xfconf": true,
+            "original_settings_panel_height_restores_through_ui": true,
+            "original_settings_page_video_wallpapers": true
+          }
+        }
+      },
+      "original_theme_ELF_preserved": {
+        "passed": true,
+        "execution": "current",
+        "detail": {}
+      },
+      "original_theme_actual_RPM_ephem_opened": {
+        "passed": true,
+        "execution": "current",
+        "detail": {
+          "actual_ephem_successful_opens": [
+            "2300  openat(AT_FDCWD, \"/opt/desert-repository-python/prefix/usr/lib64/python3.14/site-packages/ephem/_libastro.cpython-314-x86_64-linux-gnu.so\", O_RDONLY|O_CLOEXEC) = 3"
+          ]
+        }
+      },
+      "original_theme_one_shot_changes_all_theme_values": {
+        "passed": true,
+        "execution": "current",
+        "detail": {
+          "counterfactual_x": {
+            "xsettings:/Net/ThemeName": "DESERT-Dark",
+            "xsettings:/Net/IconThemeName": "DESERT-Dark",
+            "xfwm4:/general/theme": "DESERT-Dark"
+          },
+          "actual_x": {
+            "xsettings:/Net/ThemeName": "DESERT",
+            "xsettings:/Net/IconThemeName": "DESERT",
+            "xfwm4:/general/theme": "DESERT"
+          },
+          "counterfactual_g": {
+            "color-scheme": "prefer-dark",
+            "gtk-theme": "DESERT-Dark",
+            "icon-theme": "DESERT-Dark"
+          },
+          "actual_g": {
+            "color-scheme": "prefer-light",
+            "gtk-theme": "DESERT",
+            "icon-theme": "DESERT"
+          },
+          "not_automatic_theme_acceptance": true
+        }
+      },
+      "original_theme_values_exactly_restored": {
+        "passed": true,
+        "execution": "current",
+        "detail": {}
+      },
+      "system_Python_preserved": {
+        "passed": true,
+        "execution": "current",
+        "detail": {}
+      }
+    },
+    "Settings_UI_checks": {
+      "original_settings_page_home": {
+        "passed": true,
+        "execution": "current",
+        "evidence_run_id": null
+      },
+      "original_settings_page_wallpapers": {
+        "passed": true,
+        "execution": "current",
+        "evidence_run_id": null
+      },
+      "original_settings_page_themes": {
+        "passed": true,
+        "execution": "current",
+        "evidence_run_id": null
+      },
+      "original_settings_page_display": {
+        "passed": true,
+        "execution": "current",
+        "evidence_run_id": null
+      },
+      "original_settings_page_fonts": {
+        "passed": true,
+        "execution": "current",
+        "evidence_run_id": null
+      },
+      "original_settings_page_sound": {
+        "passed": true,
+        "execution": "current",
+        "evidence_run_id": null
+      },
+      "original_settings_page_hot_corners": {
+        "passed": true,
+        "execution": "current",
+        "evidence_run_id": null
+      },
+      "original_settings_page_panel": {
+        "passed": true,
+        "execution": "current",
+        "evidence_run_id": null
+      },
+      "original_settings_page_tweaks": {
+        "passed": true,
+        "execution": "current",
+        "evidence_run_id": null
+      },
+      "original_settings_panel_height_changes_real_xfconf": {
+        "passed": true,
+        "execution": "current",
+        "evidence_run_id": null
+      },
+      "original_settings_panel_height_restores_through_ui": {
+        "passed": true,
+        "execution": "current",
+        "evidence_run_id": null
+      },
+      "original_settings_page_video_wallpapers": {
+        "passed": true,
+        "execution": "current",
+        "evidence_run_id": null
+      }
+    },
+    "original_Settings_loaded_libraries_RPM_provenance_count": 119,
+    "current_Fedora45_repository_only_compliance": false,
+    "automatic_theme_or_hardware_login_accepted": false,
+    "full_parity": false,
+    "limits": [
+      "Historical Fedora44 Python/binding RPMs, not current Fedora45-only runtime",
+      "Ten Settings page visibility + actual panel-height change/restore + theme one-shot counterfactual only",
+      "No automatic solar/location/scheduler/LightDM/Plymouth, physical hardware/login, all Settings actions, production security or full desktop parity acceptance"
+    ],
+    "visual_parity_with_original_reference_accepted": false,
+    "actual_frame_observation": "Settings panel is translucent in this XRender capture; no independent original reference pixel/effects comparison acceptance."
+  },
+  "latest_Fedora45_signed_runtime": {
+    "run": 48050535798,
+    "source_commit": "2d1d7782113eccc2fe23f802e633dfb048a065b5",
+    "actual_runtime_report_SHA256": "f53aa98b1a2080c2380e78db059b7b2f06ca77511ee3166aabaf6eedaf05ec0e",
+    "cohort_signing_release": "45",
+    "all_nine_runtime_checks_passed": true,
+    "checks": {
+      "actual_stdlib_ssl_compression_sqlite_ffi_closure": true,
+      "exact_interpreter_and_library_RPM_versions_match": true,
+      "actual_interpreter_reports_3144": true,
+      "all_three_actual_RPM_imports_pass": true,
+      "all_extension_paths_from_actual_RPM_prefix": true,
+      "actual_libpython_loaded_from_RPM_prefix": true,
+      "JPEG_decode_matches_current_Fedora_reference": true,
+      "ephem_matches_current_Fedora_reference": true,
+      "host_system_Python_preserved": true
+    },
+    "actual_RPMs": [
+      {
+        "metadata": "python3|3.14.4-2.fc45|x86_64|Fedora Project",
+        "SHA256": "72b3ac267f82b61fa757497ec600959f26a2dd9dbf5d815c9d76b5fab76722e9",
+        "signature_verified_with_pinned_Fedora45_key": true
+      },
+      {
+        "metadata": "python3-cairo|1.28.0-5.fc44|x86_64|Fedora Project",
+        "SHA256": "c007358d6bef192fe5fbd59cc211b0e20be9b305626f5df149b111f3e5529d3b",
+        "signature_verified_with_pinned_Fedora45_key": true
+      },
+      {
+        "metadata": "python3-ephem|4.2-7.fc44|x86_64|Fedora Project",
+        "SHA256": "19e627f424356a5f9621f10c4cc3fdb2366635e83db124d12751b4fc0da99f0c",
+        "signature_verified_with_pinned_Fedora45_key": true
+      },
+      {
+        "metadata": "python3-gobject|3.56.2-1.fc45|x86_64|Fedora Project",
+        "SHA256": "26e685315958840fa3945718ed38207f2c9b089a25fb4b28c26cf97488472261",
+        "signature_verified_with_pinned_Fedora45_key": true
+      },
+      {
+        "metadata": "python3-gobject-base|3.56.2-1.fc45|x86_64|Fedora Project",
+        "SHA256": "adaecb3bdf855e80189c5245c48cd358c664c8d017cec92fb59c9575d1aa89a7",
+        "signature_verified_with_pinned_Fedora45_key": true
+      },
+      {
+        "metadata": "python3-libs|3.14.4-2.fc45|x86_64|Fedora Project",
+        "SHA256": "e5a12731fb8e8594faf5be8582958c4313ab257a51d8aa472fcdaacdfd3787db",
+        "signature_verified_with_pinned_Fedora45_key": true
+      },
+      {
+        "metadata": "python3-pillow|12.2.0-1.fc45|x86_64|Fedora Project",
+        "SHA256": "e215499fd771d7866940637e78d0bb4c436ed9a4a0d0ed5ef9fabf73acdf5968",
+        "signature_verified_with_pinned_Fedora45_key": true
+      }
+    ],
+    "all_seven_RPMs_Fedora45_signed": true,
+    "core_Python_is_genuine_Fedora45_build": true,
+    "two_carried_builds_have_fc44_release_labels": [
+      "python3-cairo-1.28.0-5.fc44",
+      "python3-ephem-4.2-7.fc44"
+    ],
+    "current_Fedora45_repository_only_compliance": false,
+    "original_UI_actions_accepted_on_this_cohort": false,
+    "production_security_approval": false,
+    "full_parity": false,
+    "scope": "Actual signed historical Fedora45 core Python3.14.4+GI/Pillow and Fedora45-signed carry-over Cairo/ephem. Nine actual runtime tests PASS; still historical, exact NVR absent current updates, not complete current-repository closure/security/original UI equivalence."
+  },
+  "latest_original_Software_Fedora45_cohort": {
+    "run": 48051304942,
+    "source_commit": "e174f16f5a060b39d30500b75349b12e4d8b5638",
+    "feature_status_SHA256": "ccfb1846f53f2ac99414505fa1b807e8e8b05a1f99eb9bd7b8623f0fe53eef12",
+    "private_evidence_authenticated": true,
+    "private_members": 38,
+    "actual_Software_frame_manually_viewed": true,
+    "all_repository_python_original_action_checks_passed": true,
+    "checks": {
+      "seven_actual_Fedora_RPM_signatures_verified": {
+        "passed": true,
+        "execution": "current",
+        "detail": {
+          "actual_RPMs": [
+            {
+              "RPM": "python3-3.14.4-2.fc45.x86_64.rpm",
+              "sha256": "72b3ac267f82b61fa757497ec600959f26a2dd9dbf5d815c9d76b5fab76722e9",
+              "official_signature_verified": true,
+              "metadata": "python3|3.14.4-2.fc45|x86_64|Fedora Project",
+              "actual_RPM_requires": [
+                "libc.so.6()(64bit)",
+                "libc.so.6(GLIBC_2.2.5)(64bit)",
+                "libc.so.6(GLIBC_2.34)(64bit)",
+                "libc.so.6(GLIBC_ABI_DT_RELR)(64bit)",
+                "libpython3.14.so.1.0()(64bit)",
+                "python3-libs(x86-64) = 3.14.4-2.fc45",
+                "rpmlib(CompressedFileNames) <= 3.0.4-1",
+                "rpmlib(FileDigests) <= 4.6.0-1",
+                "rpmlib(PayloadFilesHavePrefix) <= 4.0-1",
+                "rpmlib(PayloadIsZstd) <= 5.4.18-1",
+                "rtld(GNU_HASH)"
+              ],
+              "regular_payload_files": 4,
+              "scriptlets_executed": false
+            },
+            {
+              "RPM": "python3-cairo-1.28.0-5.fc44.x86_64.rpm",
+              "sha256": "c007358d6bef192fe5fbd59cc211b0e20be9b305626f5df149b111f3e5529d3b",
+              "official_signature_verified": true,
+              "metadata": "python3-cairo|1.28.0-5.fc44|x86_64|Fedora Project",
+              "actual_RPM_requires": [
+                "libc.so.6()(64bit)",
+                "libc.so.6(GLIBC_2.14)(64bit)",
+                "libc.so.6(GLIBC_2.2.5)(64bit)",
+                "libc.so.6(GLIBC_2.4)(64bit)",
+                "libc.so.6(GLIBC_ABI_DT_RELR)(64bit)",
+                "libcairo.so.2()(64bit)",
+                "python(abi) = 3.14",
+                "rpmlib(CompressedFileNames) <= 3.0.4-1",
+                "rpmlib(FileDigests) <= 4.6.0-1",
+                "rpmlib(PartialHardlinkSets) <= 4.0.4-1",
+                "rpmlib(PayloadFilesHavePrefix) <= 4.0-1",
+                "rpmlib(PayloadIsZstd) <= 5.4.18-1",
+                "rtld(GNU_HASH)"
+              ],
+              "regular_payload_files": 12,
+              "scriptlets_executed": false
+            },
+            {
+              "RPM": "python3-ephem-4.2-7.fc44.x86_64.rpm",
+              "sha256": "19e627f424356a5f9621f10c4cc3fdb2366635e83db124d12751b4fc0da99f0c",
+              "official_signature_verified": true,
+              "metadata": "python3-ephem|4.2-7.fc44|x86_64|Fedora Project",
+              "actual_RPM_requires": [
+                "glibc >= 2.42.9000-22",
+                "libc.so.6()(64bit)",
+                "libc.so.6(GLIBC_2.14)(64bit)",
+                "libc.so.6(GLIBC_2.2.5)(64bit)",
+                "libc.so.6(GLIBC_2.3)(64bit)",
+                "libc.so.6(GLIBC_2.3.4)(64bit)",
+                "libc.so.6(GLIBC_2.38)(64bit)",
+                "libc.so.6(GLIBC_2.4)(64bit)",
+                "libc.so.6(GLIBC_ABI_DT_RELR)(64bit)",
+                "libm.so.6()(64bit)",
+                "libm.so.6(GLIBC_2.2.5)(64bit)",
+                "libm.so.6(GLIBC_2.29)(64bit)",
+                "libm.so.6(GLIBC_2.38)(64bit)",
+                "libm.so.6(GLIBC_2.43)(64bit)",
+                "python(abi) = 3.14",
+                "rpmlib(CompressedFileNames) <= 3.0.4-1",
+                "rpmlib(FileDigests) <= 4.6.0-1",
+                "rpmlib(PartialHardlinkSets) <= 4.0.4-1",
+                "rpmlib(PayloadFilesHavePrefix) <= 4.0-1",
+                "rpmlib(PayloadIsZstd) <= 5.4.18-1",
+                "rtld(GNU_HASH)"
+              ],
+              "regular_payload_files": 114,
+              "scriptlets_executed": false
+            },
+            {
+              "RPM": "python3-gobject-3.56.2-1.fc45.x86_64.rpm",
+              "sha256": "26e685315958840fa3945718ed38207f2c9b089a25fb4b28c26cf97488472261",
+              "official_signature_verified": true,
+              "metadata": "python3-gobject|3.56.2-1.fc45|x86_64|Fedora Project",
+              "actual_RPM_requires": [
+                "libc.so.6()(64bit)",
+                "libc.so.6(GLIBC_2.2.5)(64bit)",
+                "libc.so.6(GLIBC_2.4)(64bit)",
+                "libc.so.6(GLIBC_ABI_DT_RELR)(64bit)",
+                "libcairo-gobject.so.2()(64bit)",
+                "libcairo.so.2()(64bit)",
+                "libgobject-2.0.so.0()(64bit)",
+                "python(abi) = 3.14",
+                "python3-cairo(x86-64) >= 1.16.0",
+                "python3-gobject-base(x86-64) = 3.56.2-1.fc45",
+                "rpmlib(CompressedFileNames) <= 3.0.4-1",
+                "rpmlib(FileDigests) <= 4.6.0-1",
+                "rpmlib(PayloadFilesHavePrefix) <= 4.0-1",
+                "rpmlib(PayloadIsZstd) <= 5.4.18-1",
+                "rtld(GNU_HASH)"
+              ],
+              "regular_payload_files": 1,
+              "scriptlets_executed": false
+            },
+            {
+              "RPM": "python3-gobject-base-3.56.2-1.fc45.x86_64.rpm",
+              "sha256": "adaecb3bdf855e80189c5245c48cd358c664c8d017cec92fb59c9575d1aa89a7",
+              "official_signature_verified": true,
+              "metadata": "python3-gobject-base|3.56.2-1.fc45|x86_64|Fedora Project",
+              "actual_RPM_requires": [
+                "libc.so.6()(64bit)",
+                "libc.so.6(GLIBC_2.14)(64bit)",
+                "libc.so.6(GLIBC_2.2.5)(64bit)",
+                "libc.so.6(GLIBC_2.3.4)(64bit)",
+                "libc.so.6(GLIBC_2.4)(64bit)",
+                "libc.so.6(GLIBC_ABI_DT_RELR)(64bit)",
+                "libffi.so.8()(64bit)",
+                "libffi.so.8(LIBFFI_BASE_8.0)(64bit)",
+                "libgirepository-2.0.so.0()(64bit)",
+                "libglib-2.0.so.0()(64bit)",
+                "libgobject-2.0.so.0()(64bit)",
+                "python(abi) = 3.14",
+                "rpmlib(CompressedFileNames) <= 3.0.4-1",
+                "rpmlib(FileDigests) <= 4.6.0-1",
+                "rpmlib(PartialHardlinkSets) <= 4.0.4-1",
+                "rpmlib(PayloadFilesHavePrefix) <= 4.0-1",
+                "rpmlib(PayloadIsZstd) <= 5.4.18-1",
+                "rtld(GNU_HASH)"
+              ],
+              "regular_payload_files": 82,
+              "scriptlets_executed": false
+            },
+            {
+              "RPM": "python3-libs-3.14.4-2.fc45.x86_64.rpm",
+              "sha256": "e5a12731fb8e8594faf5be8582958c4313ab257a51d8aa472fcdaacdfd3787db",
+              "official_signature_verified": true,
+              "metadata": "python3-libs|3.14.4-2.fc45|x86_64|Fedora Project",
+              "actual_RPM_requires": [
+                "/usr/bin/sh",
+                "glibc >= 2.43.9000-11",
+                "libbz2.so.1()(64bit)",
+                "libc.so.6()(64bit)",
+                "libc.so.6(GLIBC_2.10)(64bit)",
+                "libc.so.6(GLIBC_2.13)(64bit)",
+                "libc.so.6(GLIBC_2.14)(64bit)",
+                "libc.so.6(GLIBC_2.15)(64bit)",
+                "libc.so.6(GLIBC_2.16)(64bit)",
+                "libc.so.6(GLIBC_2.17)(64bit)",
+                "libc.so.6(GLIBC_2.2.5)(64bit)",
+                "libc.so.6(GLIBC_2.25)(64bit)",
+                "libc.so.6(GLIBC_2.26)(64bit)",
+                "libc.so.6(GLIBC_2.27)(64bit)",
+                "libc.so.6(GLIBC_2.28)(64bit)",
+                "libc.so.6(GLIBC_2.3)(64bit)",
+                "libc.so.6(GLIBC_2.3.2)(64bit)",
+                "libc.so.6(GLIBC_2.3.4)(64bit)",
+                "libc.so.6(GLIBC_2.32)(64bit)",
+                "libc.so.6(GLIBC_2.33)(64bit)",
+                "libc.so.6(GLIBC_2.34)(64bit)",
+                "libc.so.6(GLIBC_2.38)(64bit)",
+                "libc.so.6(GLIBC_2.4)(64bit)",
+                "libc.so.6(GLIBC_2.42)(64bit)",
+                "libc.so.6(GLIBC_2.5)(64bit)",
+                "libc.so.6(GLIBC_2.6)(64bit)",
+                "libc.so.6(GLIBC_2.7)(64bit)",
+                "libc.so.6(GLIBC_2.8)(64bit)",
+                "libc.so.6(GLIBC_2.9)(64bit)",
+                "libc.so.6(GLIBC_ABI_DT_RELR)(64bit)",
+                "libc.so.6(GLIBC_ABI_GNU2_TLS)(64bit)",
+                "libcrypto.so.3()(64bit)",
+                "libcrypto.so.3(OPENSSL_3.0.0)(64bit)",
+                "libcrypto.so.3(OPENSSL_3.3.0)(64bit)",
+                "libcrypto.so.3(OPENSSL_3.4.0)(64bit)",
+                "libexpat.so.1()(64bit)",
+                "libexpat.so.1(LIBEXPAT_1.0.0)(64bit)",
+                "libexpat.so.1(LIBEXPAT_1.1.0)(64bit)",
+                "libexpat.so.1(LIBEXPAT_1.95.0)(64bit)",
+                "libexpat.so.1(LIBEXPAT_1.95.3)(64bit)",
+                "libexpat.so.1(LIBEXPAT_1.95.4)(64bit)",
+                "libexpat.so.1(LIBEXPAT_1.95.5)(64bit)",
+                "libexpat.so.1(LIBEXPAT_1.95.6)(64bit)",
+                "libexpat.so.1(LIBEXPAT_1.95.8)(64bit)",
+                "libexpat.so.1(LIBEXPAT_2.1.0)(64bit)",
+                "libexpat.so.1(LIBEXPAT_2.6.0)(64bit)",
+                "libexpat.so.1(LIBEXPAT_2.7.2)(64bit)",
+                "libffi.so.8()(64bit)",
+                "libffi.so.8(LIBFFI_BASE_8.0)(64bit)",
+                "libffi.so.8(LIBFFI_CLOSURE_8.0)(64bit)",
+                "libffi.so.8(LIBFFI_COMPLEX_8.0)(64bit)",
+                "libgdbm.so.6()(64bit)",
+                "libgdbm_compat.so.4()(64bit)",
+                "liblzma.so.5()(64bit)",
+                "liblzma.so.5(XZ_5.0)(64bit)",
+                "libm.so.6()(64bit)",
+                "libm.so.6(GLIBC_2.2.5)(64bit)",
+                "libm.so.6(GLIBC_2.29)(64bit)",
+                "libm.so.6(GLIBC_2.35)(64bit)",
+                "libm.so.6(GLIBC_2.38)(64bit)",
+                "libm.so.6(GLIBC_2.44)(64bit)",
+                "libmpdec.so.4()(64bit)",
+                "libncursesw.so.6()(64bit)",
+                "libpanelw.so.6()(64bit)",
+                "libpython3.14.so.1.0()(64bit)",
+                "libreadline.so.8()(64bit)",
+                "libsqlite3.so.0()(64bit)",
+                "libssl.so.3()(64bit)",
+                "libssl.so.3(OPENSSL_3.0.0)(64bit)",
+                "libssl.so.3(OPENSSL_3.3.0)(64bit)",
+                "libtinfo.so.6()(64bit)",
+                "libuuid.so.1()(64bit)",
+                "libuuid.so.1(UUID_2.20)(64bit)",
+                "libz.so.1()(64bit)",
+                "libz.so.1(ZLIB_1.2.0)(64bit)",
+                "libzstd.so.1()(64bit)",
+                "python-pip-wheel >= 23.1.2",
+                "rpmlib(CompressedFileNames) <= 3.0.4-1",
+                "rpmlib(FileDigests) <= 4.6.0-1",
+                "rpmlib(PartialHardlinkSets) <= 4.0.4-1",
+                "rpmlib(PayloadFilesHavePrefix) <= 4.0-1",
+                "rpmlib(PayloadIsZstd) <= 5.4.18-1",
+                "rpmlib(RichDependencies) <= 4.12.0-1",
+                "rtld(GNU_HASH)",
+                "tzdata"
+              ],
+              "regular_payload_files": 2111,
+              "scriptlets_executed": false
+            },
+            {
+              "RPM": "python3-pillow-12.2.0-1.fc45.x86_64.rpm",
+              "sha256": "e215499fd771d7866940637e78d0bb4c436ed9a4a0d0ed5ef9fabf73acdf5968",
+              "official_signature_verified": true,
+              "metadata": "python3-pillow|12.2.0-1.fc45|x86_64|Fedora Project",
+              "actual_RPM_requires": [
+                "libc.so.6()(64bit)",
+                "libc.so.6(GLIBC_2.11)(64bit)",
+                "libc.so.6(GLIBC_2.14)(64bit)",
+                "libc.so.6(GLIBC_2.2.5)(64bit)",
+                "libc.so.6(GLIBC_2.3.4)(64bit)",
+                "libc.so.6(GLIBC_2.4)(64bit)",
+                "libc.so.6(GLIBC_ABI_DT_RELR)(64bit)",
+                "libfreetype.so.6()(64bit)",
+                "libimagequant.so.0()(64bit)",
+                "libjpeg.so.62()(64bit)",
+                "libjpeg.so.62(LIBJPEG_6.2)(64bit)",
+                "liblcms2.so.2()(64bit)",
+                "libm.so.6()(64bit)",
+                "libm.so.6(GLIBC_2.27)(64bit)",
+                "libm.so.6(GLIBC_2.29)(64bit)",
+                "libm.so.6(GLIBC_2.38)(64bit)",
+                "libopenjp2.so.7()(64bit)",
+                "libraqm.so.0()(64bit)",
+                "libtiff.so.6()(64bit)",
+                "libtiff.so.6(LIBTIFF_4.0)(64bit)",
+                "libwebp.so.7()(64bit)",
+                "libwebpdemux.so.2()(64bit)",
+                "libwebpmux.so.3()(64bit)",
+                "libxcb.so.1()(64bit)",
+                "libz.so.1()(64bit)",
+                "python(abi) = 3.14",
+                "python3-olefile",
+                "rpmlib(CompressedFileNames) <= 3.0.4-1",
+                "rpmlib(FileDigests) <= 4.6.0-1",
+                "rpmlib(PartialHardlinkSets) <= 4.0.4-1",
+                "rpmlib(PayloadFilesHavePrefix) <= 4.0-1",
+                "rpmlib(PayloadIsZstd) <= 5.4.18-1",
+                "rtld(GNU_HASH)"
+              ],
+              "regular_payload_files": 305,
+              "scriptlets_executed": false
+            }
+          ]
+        }
+      },
+      "actual_RPM_interpreter_and_bindings_function_checks": {
+        "passed": true,
+        "execution": "current",
+        "detail": {
+          "actual_checks": {
+            "actual_stdlib_ssl_compression_sqlite_ffi_closure": true,
+            "exact_interpreter_and_library_RPM_versions_match": true,
+            "actual_interpreter_reports_3144": true,
+            "all_three_actual_RPM_imports_pass": true,
+            "all_extension_paths_from_actual_RPM_prefix": true,
+            "actual_libpython_loaded_from_RPM_prefix": true,
+            "JPEG_decode_matches_current_Fedora_reference": true,
+            "ephem_matches_current_Fedora_reference": true,
+            "host_system_Python_preserved": true
+          }
+        }
+      },
+      "original_Software_has_no_private_built_or_Ubuntu_appmenu_runtime": {
+        "passed": true,
+        "execution": "current",
+        "detail": {
+          "forbidden_mapped_paths": [
+            "/opt/desert-native-python-abi-probe/",
+            "libdesert-glx-software-rebind.so",
+            "libappmenu-gtk-module.so",
+            "libappmenu-gtk3-parser.so"
+          ]
+        }
+      },
+      "all_actually_loaded_Software_libraries_have_verified_Fedora_RPM_provenance": {
+        "passed": true,
+        "execution": "current",
+        "detail": {
+          "actual_library_count": 159,
+          "unverified": []
+        }
+      },
+      "original_Software_ELF_bytes_preserved": {
+        "passed": true,
+        "execution": "current",
+        "detail": {
+          "actual_original_sha256": "d882d85c123e9c65f91e1511b50b19133a8d401b8292f443c80d4602296608fc"
+        }
+      },
+      "original_Software_search_checks_pass": {
+        "passed": true,
+        "execution": "current",
+        "detail": {
+          "checks": {
+            "native_available_catalog_loaded_from_real_dnf": true,
+            "native_Flatpak_AppStream_GI_imports": true,
+            "native_cache_matches_actual_mousepad_rpm": true,
+            "original_software_uses_native_python": true,
+            "actual_original_software_title_visible": true,
+            "original_software_search_returns_native_mousepad": true,
+            "original_software_process_stays_alive": true
+          }
+        }
+      },
+      "system_Python_preserved_in_original_UI_trial": {
+        "passed": true,
+        "execution": "current",
+        "detail": {
+          "before": {
+            "/usr/bin/python3": "6f933b660b600b922b7b77ea16a34f1dc336fbd567f728f13a7d7be07c418390",
+            "/usr/lib64/libpython3.15.so.1.0": "9a4b4d8a29dd743d4f5681169b09c97a41d22aa641c64d06cc5324825f1e22b3"
+          },
+          "after": {
+            "/usr/bin/python3": "6f933b660b600b922b7b77ea16a34f1dc336fbd567f728f13a7d7be07c418390",
+            "/usr/lib64/libpython3.15.so.1.0": "9a4b4d8a29dd743d4f5681169b09c97a41d22aa641c64d06cc5324825f1e22b3"
+          }
+        }
+      }
+    },
+    "software_checks": {
+      "native_available_catalog_loaded_from_real_dnf": {
+        "passed": true,
+        "execution": "current",
+        "detail": {
+          "actual_native_package_count": 68267,
+          "errors": []
+        }
+      },
+      "native_Flatpak_AppStream_GI_imports": {
+        "passed": true,
+        "execution": "current",
+        "detail": {
+          "native_Fedora_typelib_owner": "flatpak-libs|1.19.0^really1.18.6-1.fc45|Fedora Project",
+          "import_exit_code": 0
+        }
+      },
+      "native_cache_matches_actual_mousepad_rpm": {
+        "passed": true,
+        "execution": "current",
+        "detail": {
+          "actual_version": "0.7.0-5.fc45",
+          "api": {
+            "installed": true,
+            "version": "0.7.0-5.fc45",
+            "source": "native Fedora RPM database",
+            "backend": {
+              "backend": "Fedora native RPM/DNF; original UI labels may still say APT",
+              "ubuntu_libraries_used": false,
+              "available_catalog_loaded": true,
+              "errors": []
+            }
+          }
+        }
+      },
+      "original_software_uses_native_python": {
+        "passed": true,
+        "execution": "current",
+        "detail": {
+          "exit_code": null
+        }
+      },
+      "actual_original_software_title_visible": {
+        "passed": true,
+        "execution": "current",
+        "detail": {}
+      },
+      "original_software_search_returns_native_mousepad": {
+        "passed": true,
+        "execution": "current",
+        "detail": {
+          "actual_result_accessible": true
+        }
+      },
+      "original_software_process_stays_alive": {
+        "passed": true,
+        "execution": "current",
+        "detail": {
+          "exit_code": null
+        }
+      }
+    },
+    "Actions_generated_current_run_gallery": true,
+    "local_latest_HTML_refreshed_and_RGB_verified": true,
+    "core_Python_release": "3.14.4-2.fc45",
+    "cohort_signatures": "All seven must verify with full pinned Fedora45 key; Cairo/ephem are fc44-labelled carry-over builds with Fedora45 signatures",
+    "current_Fedora45_repository_only_compliance": false,
+    "original_UI_transactions_or_PolicyKit_accepted": false,
+    "DEB_label_fixed": false,
+    "automatic_theme_or_hardware_login_accepted": false,
+    "production_security_approval": false,
+    "full_parity": false,
+    "observations": [
+      "Actual UI still shows DEB; label mapping is not claimed fixed. Read-only first GTK diagnostic missed badges; fix object-lifetime traversal before relying on it.",
+      "Historical NVR not in current updates. Signing key/build release do not prove current repo/security closure."
+    ]
   }
 }

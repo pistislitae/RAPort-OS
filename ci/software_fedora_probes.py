@@ -42,6 +42,7 @@ def run_software(probe,python_root=None,launch_original_direct=False):
         if not python_root:raise ValueError('Actual RPM process prefix required for direct original launch')
         app_env={k:v for k,v in app_env.items() if not k.startswith(('PYTHON','LD_'))}
         app_env.update(PYTHONHOME=pyhome,PYTHONPATH='/opt/desert-compat/software-native-api:'+pyhome+'/lib64/python3.14/site-packages:'+pyhome+'/lib/python3.14/site-packages',LD_LIBRARY_PATH=pyhome+'/lib64',DESERT_FEDORA_SOFTWARE_BACKEND='1',PYTHONDONTWRITEBYTECODE='1')
+        app_env.update(DESERT_NATIVE_RPM_BADGES='1',DESERT_NATIVE_BADGE_AUDIT=str(probe.out/'original-RPM-badge-adaptation.json'))
         command=['/usr/libexec/desert-original-binaries/desert-software']
     app=probe.spawn(command,'software-native-Fedora',env=app_env)
     probe.result['software_original_process_pid']=app.pid

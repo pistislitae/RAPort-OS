@@ -5,7 +5,7 @@ from repository_exporter_actions import SETUP
 from software_fedora_probes import run_software,REQUIRED as SOFTWARE_REQUIRED
 ROOT=Path('/opt/desert-repository-python')
 EXPECTED_SOFTWARE='d882d85c123e9c65f91e1511b50b19133a8d401b8292f443c80d4602296608fc'
-REQUIRED={'seven_actual_Fedora_RPM_signatures_verified','actual_RPM_interpreter_and_bindings_function_checks','original_Software_ELF_bytes_preserved','original_Software_has_no_private_built_or_Ubuntu_appmenu_runtime','all_actually_loaded_Software_libraries_have_verified_Fedora_RPM_provenance','original_Software_search_checks_pass','system_Python_preserved_in_original_UI_trial'}
+REQUIRED={'seven_actual_Fedora_RPM_signatures_verified','actual_RPM_interpreter_and_bindings_function_checks','original_Software_ELF_bytes_preserved','original_Software_has_no_private_built_or_Ubuntu_appmenu_runtime','all_actually_loaded_Software_libraries_have_verified_Fedora_RPM_provenance','original_Software_search_checks_pass','system_Python_preserved_in_original_UI_trial','original_Software_RPM_card_badges_match_actual_native_backend'}
 
 def assess_original_actions(result):
     checks=result.get('repository_python_original_action_checks',{});setup=result.get('tests',{});software=result.get('software_fedora_checks',{})
@@ -26,6 +26,10 @@ def run_original_actions(probe):
     prefix=ROOT/'prefix';pyroot=str(prefix/'usr')
     original=Path('/usr/libexec/desert-original-binaries/desert-software');original_before=hashlib.sha256(original.read_bytes()).hexdigest()
     run_software(probe,python_root=pyroot,launch_original_direct=True)
+    audit=probe.out/'original-RPM-badge-adaptation.json';audit=json.loads(audit.read_text()) if audit.is_file() else {}
+    visible=[(r,n,b) for _,r,n,b in probe.widgets() if r=='label' and len(b)==4 and min(b[:2])>=0 and min(b[2:])>0]
+    changes=audit.get('changes',[])
+    check('original_Software_RPM_card_badges_match_actual_native_backend',bool(changes) and all(x.get('before')=='DEB' and x.get('after')=='RPM' and x.get('original_CSS_classes')==x.get('CSS_classes_after') and x.get('native_authority',{}).get('native_source_fields_verified') is True and x.get('native_authority',{}).get('native_package_count',0)>0 for x in changes) and any(n=='RPM' for _,n,_ in visible) and not any(n=='DEB' for _,n,_ in visible),actual_visible_package_badges=[{'text':n,'box':b} for _,n,b in visible if n in ['DEB','RPM','Flatpak']],actual_adaptations=changes,scope='Only original native RPM app-card format badges; not DEB import support, all dialogs or UI transaction acceptance')
     mappings=(probe.out/'actual-original-Software-library-maps.txt').read_text()
     private=['/opt/desert-native-python-abi-probe/','libdesert-glx-software-rebind.so','libappmenu-gtk-module.so','libappmenu-gtk3-parser.so']
     check('original_Software_has_no_private_built_or_Ubuntu_appmenu_runtime',bool(mappings) and all(x not in mappings for x in private) and pyroot+'/lib64/libpython3.14.so.1.0' in mappings,forbidden_mapped_paths=private)

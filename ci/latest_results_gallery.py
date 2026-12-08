@@ -5,7 +5,7 @@ import base64,hashlib,html,io,json,os
 from pathlib import Path
 from PIL import Image
 
-LIMITS=['Runtime Python masih memerlukan paket historis; belum seluruh closure dari repositori Fedora45 saat ini.','JPEG8 resmi Fedora45 dan kesetaraan overview belum diterima lengkap.','Transaksi UI/PolicyKit dan label DEB belum selesai.','Otomatisasi tema, hardware/login/SELinux, serta seluruh perilaku asli belum lulus.']
+LIMITS=['Runtime Python masih memerlukan paket historis; belum seluruh closure dari repositori Fedora45 saat ini.','JPEG8 resmi Fedora45 dan kesetaraan overview belum diterima lengkap.','Transaksi UI/PolicyKit dan dukungan seluruh jenis paket/dialog belum selesai; label kartu RPM harus dibuktikan pada run terkait.','Otomatisasi tema, hardware/login/SELinux, serta seluruh perilaku asli belum lulus.']
 def render(rows):
     if not rows:raise ValueError('No actual Actions evidence: refusing stale placeholder gallery')
     cards=[];manifest=[]
