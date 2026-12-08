@@ -12,12 +12,33 @@ def main():
         run(['dnf','--releasever=44','--repo=updates','search','python3-libs'])
         query=run(['dnf','--releasever=44','--repo=updates','repoquery','--available','--arch=x86_64','--info','python3-libs-3.14.4-2.fc44'])
         report['exact_historical_NVR_current_updates_query']={'returncode':query.returncode,'stdout':query.stdout,'stderr':query.stderr}
-        key=next((p for p in [Path('/etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-44-primary'),Path('/etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-44-x86_64')] if p.is_file()),None)
-        if key is None:raise RuntimeError('Existing official Fedora44 signing key missing; no unverified key bootstrap')
-        owner=run(['rpm','-qf','--qf','%{NAME}|%{VERSION}-%{RELEASE}|%{VENDOR}',str(key.resolve())]);report['existing_official_key_RPM_owner']=owner.stdout
-        if owner.returncode or not owner.stdout.startswith('fedora-gpg-keys|') or not owner.stdout.endswith('|Fedora Project'):raise RuntimeError('Signing key not owned by actual official Fedora package')
+        # Pin the full fingerprint published on Fedora's independent security page,
+        # not a key ID learned from the candidate RPM or an arbitrary repository.
+        fingerprint='36F612DCF27F7D1A48A835E4DBFCF71C6D9F90A6'
+        report['official_key_fingerprint_pinned_from']='https://fedoraproject.org/security/'
+        report['expected_official_Fedora44_key_fingerprint']=fingerprint
+        report['existing_official_key_RPM_inventory']=run(['rpm','-ql','fedora-gpg-keys']).stdout
         with tempfile.TemporaryDirectory(prefix='official-history-static-') as tmp:
             tmp=Path(tmp);db=tmp/'rpmdb';db.mkdir();run(['rpm','--dbpath',str(db),'--initdb'])
+            gpghome=tmp/'gpg';gpghome.mkdir(mode=0o700)
+            candidates=[Path('/etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-44-primary'),Path('/etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-44-x86_64')]
+            key=next((p for p in candidates if p.is_file()),None)
+            if key is not None:
+                owner=run(['rpm','-qf','--qf','%{NAME}|%{VERSION}-%{RELEASE}|%{VENDOR}',str(key.resolve())]);report['existing_official_key_RPM_owner']=owner.stdout
+                if owner.returncode or not owner.stdout.startswith('fedora-gpg-keys|') or not owner.stdout.endswith('|Fedora Project'):raise RuntimeError('Local key not owned by actual official Fedora package')
+            else:
+                report['official_key_source']='https://fedoraproject.org/fedora.gpg'
+                with urllib.request.urlopen(report['official_key_source'],timeout=60) as response:keydata=response.read(1024**2+1)
+                if len(keydata)>1024**2:raise RuntimeError('Official keyset exceeds budget')
+                key=tmp/'official-keyset.gpg';key.write_bytes(keydata)
+            q=run(['gpg','--batch','--homedir',str(gpghome),'--with-colons','--show-keys',str(key)])
+            fingerprints=[x.split(':')[9] for x in q.stdout.splitlines() if x.startswith('fpr:')]
+            if q.returncode or fingerprint not in fingerprints:raise RuntimeError('Fedora44 full fingerprint does not match independently pinned official security page')
+            q=run(['gpg','--batch','--homedir',str(gpghome),'--import',str(key)])
+            if q.returncode:raise RuntimeError('Temporary GPG import failed')
+            q=run(['gpg','--batch','--homedir',str(gpghome),'--armor','--export',fingerprint]);key=tmp/'pinned-fedora44.asc';key.write_text(q.stdout)
+            if q.returncode or 'PUBLIC KEY BLOCK' not in q.stdout:raise RuntimeError('Pinned official key export failed')
+            report['official_full_fingerprint_verified']=True
             q=run(['rpmkeys','--dbpath',str(db),'--import',str(key)])
             if q.returncode:raise RuntimeError('Temporary key import failed')
             q=run(['rpm','--dbpath',str(db),'-qa','--qf','%{VERSION}\n','gpg-pubkey']);keyids=[x.strip() for x in q.stdout.splitlines() if re.fullmatch('[0-9a-fA-F]{8}',x.strip())]
