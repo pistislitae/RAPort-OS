@@ -64,6 +64,7 @@ COPY ci/remaining_acceptance.py /opt/desert-compat/remaining_acceptance.py
 COPY ci/x11_framebuffer_capture.py /opt/desert-compat/x11_framebuffer_capture.py
 COPY ci/x11_capture_diagnostics.py /opt/desert-compat/x11_capture_diagnostics.py
 COPY ci/desert_feature_repair.py /opt/desert-compat/feature_repair.py
+COPY ci/package_glx_bridge.py ci/glx-bridge-validated.json /opt/desert-compat/
 COPY ci/build_original_eval_rpm.py /opt/desert-compat/build_original_eval_rpm.py
 COPY ci/verify_original_rpm.py /opt/desert-compat/verify_original_rpm.py
 

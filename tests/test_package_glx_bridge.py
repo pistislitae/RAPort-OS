@@ -30,3 +30,11 @@ class PackageNativeBridge(unittest.TestCase):
                 payload,bridge,receipt,hashes=self.fixture(tmp);r=json.loads(receipt.read_text());r[field]=False if isinstance(r[field],bool) else 'wrong';receipt.write_text(json.dumps(r))
                 with self.assertRaises(RuntimeError):m.package_bridge(payload,hashes,bridge,receipt)
                 self.assertEqual((payload/'usr/local/bin/picom').read_bytes(),b'unchanged-original-compositor')
+
+    def test_native_image_contains_packaging_module_receipt_and_source(self):
+        root=Path(__file__).resolve().parents[1]
+        docker=(root/'ci/Dockerfile.desert-repair').read_text()
+        for name in ['package_glx_bridge.py','glx-bridge-validated.json','glx_software_rebind.c']:
+            self.assertIn('ci/'+name,docker)
+        builder=(root/'ci/build_original_eval_rpm.py').read_text()
+        self.assertIn('Path("/opt/desert-compat/libdesert-glx-software-rebind.so").unlink()',builder)
