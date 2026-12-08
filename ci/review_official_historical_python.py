@@ -1,7 +1,19 @@
 """Inspect an actual historical Fedora Koji RPM; no install and no current-repo compliance claim."""
-import gzip,hashlib,json,re,subprocess,sys,tempfile,urllib.request
+import gzip,hashlib,json,re,struct,subprocess,sys,tempfile,urllib.request,urllib.error
 from pathlib import Path
 from inspect_jpeg8_repository_candidate import regular_cpio_files
+
+def attach_existing_official_signature(unsigned,cached_signature):
+    """Koji signature-cache attachment only; never generate/sign anything ourselves."""
+    if unsigned[:4]!=b'\xed\xab\xee\xdb' or unsigned[96:100]!=b'\x8e\xad\xe8\x01' or cached_signature[:4]!=b'\x8e\xad\xe8\x01':raise ValueError('Invalid RPM/signature-cache header')
+    count,store=struct.unpack('>II',unsigned[104:112]);old_size=16+16*count+store;old_end=96+((old_size+7)//8)*8
+    count,store=struct.unpack('>II',cached_signature[8:16]);new_size=16+16*count+store;new_padded=((new_size+7)//8)*8
+    if len(cached_signature)!=new_padded or old_end>=len(unsigned):raise ValueError('Unexpected RPM signature framing')
+    body=unsigned[old_end:]
+    if body[:4]!=b'\x8e\xad\xe8\x01':raise ValueError('Original RPM main header missing')
+    result=unsigned[:96]+cached_signature+body
+    assert result[96+new_padded:]==body
+    return result,hashlib.sha256(body).hexdigest()
 
 def main():
     out=Path(sys.argv[1]);out.mkdir(parents=True,exist_ok=True);logs=[]
@@ -47,8 +59,28 @@ def main():
             base='https://kojipkgs.fedoraproject.org/packages/python3.14/3.14.4/2.fc44/'
             filename='python3-libs-3.14.4-2.fc44.x86_64.rpm';url=base+'data/signed/'+keyids[0].lower()+'/x86_64/'+filename
             report['official_signed_RPM_URL']=url
-            with urllib.request.urlopen(url,timeout=90) as response:data=response.read(24*1024**2+1)
-            if len(data)>24*1024**2 or data[:4]!=b'\xed\xab\xee\xdb':raise RuntimeError('Historical signed artifact missing, oversized or not an RPM')
+            try:
+                with urllib.request.urlopen(url,timeout=90) as response:data=response.read(24*1024**2+1)
+                report['signed_RPM_transport']='direct official Koji signed RPM'
+            except urllib.error.HTTPError as e:
+                if e.code!=404:raise
+                # Koji keeps an existing official detached signature cache even if
+                # its expanded signed-RPM copy was garbage-collected. Preserve the
+                # actual RPM main header/payload byte-for-byte and REQUIRE normal
+                # RPM cryptographic verification against the pinned Fedora key.
+                unsigned_url=base+'x86_64/'+filename
+                signature_url=base+'data/sigcache/'+keyids[0]+'/x86_64/'+filename+'.sig'
+                with urllib.request.urlopen(unsigned_url,timeout=90) as response:unsigned=response.read(24*1024**2+1)
+                with urllib.request.urlopen(signature_url,timeout=60) as response:cached=response.read(1024**2+1)
+                if len(unsigned)>24*1024**2 or len(cached)>1024**2:raise RuntimeError('Official artifact budget exceeded')
+                data,body_sha=attach_existing_official_signature(unsigned,cached)
+                report['signed_RPM_transport']='Original official Koji RPM plus existing official signature-cache attachment, not a new source build or a self-signed package'
+                report['direct_signed_RPM_HTTP_status']=404
+                report['official_Koji_unsigned_RPM_URL']=unsigned_url;report['official_Koji_signature_cache_URL']=signature_url
+                report['unsigned_RPM_sha256']=hashlib.sha256(unsigned).hexdigest();report['existing_signature_cache_sha256']=hashlib.sha256(cached).hexdigest()
+                report['original_main_header_and_payload_sha256_preserved']=body_sha
+                report['new_signature_generated']=False
+            if len(data)>26*1024**2 or data[:4]!=b'\xed\xab\xee\xdb':raise RuntimeError('Historical signed artifact missing, oversized or not an RPM')
             rpm=tmp/filename;rpm.write_bytes(data);report['RPM_sha256']=hashlib.sha256(data).hexdigest()
             sig=run(['rpmkeys','--dbpath',str(db),'--checksig','--verbose',str(rpm)]);report['signature_verified_against_existing_official_key']=sig.returncode==0 and bool(re.search(r'Signature.*OK',sig.stdout,re.I)) and 'NOKEY' not in sig.stdout+sig.stderr
             if not report['signature_verified_against_existing_official_key']:raise RuntimeError('Historical RPM official signature verification failed')

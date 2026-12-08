@@ -94,3 +94,16 @@ class HistoricalOfficialPythonProvenance(unittest.TestCase):
         self.assertIn("'--dbpath'",s);self.assertIn('Signature.*OK',s)
         self.assertIn("'Fedora45_repository_only_compliance':False",s)
         self.assertIn('24*1024**2',s)
+
+class ExistingOfficialSignatureCache(unittest.TestCase):
+    def test_attachment_preserves_existing_main_header_payload_never_signs(self):
+        import struct,hashlib
+        from review_official_historical_python import attach_existing_official_signature
+        header=lambda store: b'\x8e\xad\xe8\x01'+b'\0'*4+struct.pack('>II',0,len(store))+store
+        lead=b'\xed\xab\xee\xdb'+b'\0'*92
+        old=header(b'');body=header(b'')+b'original unchanged RPM payload'
+        cached=header(b'existing official signature bytes');cached+=b'\0'*((-len(cached))%8)
+        result,digest=attach_existing_official_signature(lead+old+body,cached)
+        self.assertEqual(result[96+len(cached):],body);self.assertEqual(digest,hashlib.sha256(body).hexdigest())
+        with self.assertRaises(ValueError):attach_existing_official_signature(b'not an RPM',cached)
+        with self.assertRaises(ValueError):attach_existing_official_signature(lead+old+body,b'invalid signature cache')
