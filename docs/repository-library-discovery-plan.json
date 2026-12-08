@@ -97,7 +97,13 @@
     "python3.14",
     "gobject",
     "windowck",
-    "libjpeg-turbo"
+    "libjpeg-turbo",
+    "unity-gtk",
+    "vala-panel",
+    "globalmenu",
+    "xfce4",
+    "skippy",
+    "jpeg8"
   ],
   "policy": "Search APT and DNF repository metadata before installing. Only actual Fedora repository packages count toward requested Fedora-only dependency target. Source-built private dependencies remain explicit migration backlog, not package compliance.",
   "all_ISO_libraries_inventoried": false,
@@ -114,6 +120,8 @@
     "python3.14dist(pygobject)",
     "python3.14dist(pillow)",
     "python3.14dist(ephem)",
-    "libjpeg.so.8(LIBJPEG_8.0)(64bit)"
+    "libjpeg.so.8(LIBJPEG_8.0)(64bit)",
+    "appmenu-gtk3",
+    "/usr/lib64/gtk-3.0/modules/libunity-gtk-module.so"
   ]
 }
