@@ -1,6 +1,6 @@
 {
   "target": "Original DesertOS desktop layer on existing Fedora45 Spin XFCE/X11; no new ISO",
-  "user_directive": "Ubuntu-origin dependencies and distro-specific APIs/actions must be ported to Fedora native RPM/DNF/providers; no Ubuntu runtime libraries; continue every failed/unverified behavior until actual proof",
+  "user_directive": "Use actual Fedora repository packages, not merely private source-built libraries called native. Run apt search in Ubuntu and dnf search in Fedora before installation; map actual package contents, SONAME/API and version; verify actual installed Fedora RPM providers and original UI/action behavior. Private builds are migration backlog, not Fedora-repository compliance. No Ubuntu runtime, no guessed package-name equivalence, main remains frozen.",
   "full_parity": false,
   "main_release_promotion_allowed": false,
   "main_frozen_at": "43dc29ae6a8656e744b919567ec6922cac498ff6",
@@ -750,6 +750,18 @@
         47989318977
       ],
       "scope": "Authenticated actual DNF available catalog read68267unique RPM names from cached native Fedora metadata, errors0. Native API matches installed Mousepad. Not original UI search/refresh/online/offline-error/transactions via PolicyKit acceptance."
+    },
+    {
+      "behavior": "Fedora_repository_only_runtime_dependency_closure",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Actual repository packages required; private-built Python/GI/Pillow/JPEG8/ephem/GLX glue not accepted as repository-package compliance. Search APT/DNF before install; exact provider ABI/API/actions required."
+    },
+    {
+      "behavior": "Original_ELF_compatibility_with_actual_Fedora_repository_runtime",
+      "status": "pending_or_failed_not_accepted",
+      "evidence_runs": [],
+      "scope": "Keep originalELF/UI, test exact repository Python/PyGObject/Pillow/JPEG/ephem providers. If original ABI cannot match available official RPMs, mark blocker, never relabel source-built workaround as Fedora repository package."
     }
   ],
   "excluded_not_original": [

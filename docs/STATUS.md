@@ -1,3 +1,11 @@
+## Koreksi arahan: paket repositori Fedora sebenarnya, bukan sekadar build native
+
+Pengguna menegaskan: telusuri library asal Ubuntu dengan `apt search`, cari padanannya dengan `dnf search` di Fedora, lalu periksa paket/isi/SONAME/API/versi sebelum install. Targetnya **paket yang benar-benar ada di repositori Fedora**. Build sendiri Python/GI/Pillow/JPEG8/ephem dan glueGLX sebelumnya tidak membuktikan persyaratan paket repositori ini; semuanya menjadi backlog migrasi/kompatibilitas, bukan disebut selesai hanya karena dibuild di Fedora. Bukti fungsional lama tetap dibatasi pada runtime yang diuji, tidak otomatis berlaku setelah dependency diganti.
+
+Disiapkan workflow pencarian nyata terpisah Ubuntu26.04/Fedora45, basis manifest original325selectedELF dengan77SONAME unik terautentikasi. Ditambah pencarian gap runtimecustom dan4upstreamlibs. `dnf repoquery --whatprovides` memeriksa provider capability/SONAME sebenarnya setelah `dnf search`, bukan menebak nama paket dari Ubuntu. Tidak menginstal dependency aplikasi dari hasil tebakan; tidak memasukkan runtime Ubuntu ke Fedora. Ini belum audit seluruhlibraryISO dan hasil pencarian belum diketahui sebelum workflow berjalan.
+
+Main tetap dibekukan. Dependency yang tidak tersedia/ABI berbeda dicatat sebagai blocker, bukan diam-diam diganti buildcustom atau symlinkABI palsu.
+
 ## Hasil lanjutan47989318977 — katalogDNF berhasil, GIFlatpak belum lengkap
 
 Bukti terenkripsi run47989318977 diautentikasi. **Katalog native DNF68267nama paket terbaca/errors0**, RPM/API Mousepad cocok, enam transaksi backendfixture nyata tetaplulus. OriginalSoftwaremasih keluar1 dengan pesan `gir1.2-flatpak-1.0`; tidak ada title/search/UIpass. `flatpak` CLI tidak diasumsikan cukup: **flatpak-libs native Fedora** sekarang dijadikan dependency eksplisit di builder dan RPM, disertai gateimport Flatpak1.0/AppStream1.0 memakai nativeCPython3.14 dan verifikasi ownerRPM Fedora. Baru perbaikan untuk diuji, bukan Flatpakactionsaccepted.
