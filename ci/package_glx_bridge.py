@@ -28,7 +28,8 @@ export DESERT_GLX_SOFTWARE_REBIND="${DESERT_GLX_SOFTWARE_REBIND:-1}"
 exec /usr/libexec/desert-original-binaries/picom "$@"
 ''');original.chmod(0o755)
     meta=payload/'opt/desert-compat';manifest=meta/'helper-manifest.json';rows=json.loads(manifest.read_text())
-    assert any(row['name']=='picom' for row in rows)
+    # Historical helper-manifest covers16helpers, not the compositor.
+    # Preserve that set for exact retained evidence; compositor has its own receipt/hash.
     for row in rows:
         if row['name']=='picom':row.update(runtime_binary='/'+relocated_key,entrypoint='/usr/local/bin/picom',compatibility_launcher=True)
     manifest.write_text(json.dumps(rows,indent=2));hashes['opt/desert-compat/helper-manifest.json']=hashlib.sha256(manifest.read_bytes()).hexdigest()

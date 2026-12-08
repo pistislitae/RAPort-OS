@@ -38,3 +38,13 @@ class PackageNativeBridge(unittest.TestCase):
             self.assertIn('ci/'+name,docker)
         builder=(root/'ci/build_original_eval_rpm.py').read_text()
         self.assertIn('Path("/opt/desert-compat/libdesert-glx-software-rebind.so").unlink()',builder)
+
+    def test_original_compositor_may_be_outside_historical_helper_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            payload,bridge,receipt,hashes=self.fixture(tmp)
+            manifest=payload/'opt/desert-compat/helper-manifest.json'
+            manifest.write_text(json.dumps([{'name':'desert-settings','sha256':'unchanged'}]))
+            class R:stdout=''
+            with patch.object(m.subprocess,'run',return_value=R()):m.package_bridge(payload,hashes,bridge,receipt)
+            self.assertEqual(json.loads(manifest.read_text()),[{'name':'desert-settings','sha256':'unchanged'}])
+            self.assertTrue((payload/'usr/libexec/desert-original-binaries/picom').is_file())
