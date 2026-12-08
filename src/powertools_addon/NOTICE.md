@@ -16,3 +16,5 @@ Shell/layout replacement entries are deliberately blocked to preserve original
 DesertOS; installed-app availability is reported separately from functional
 acceptance. Planning is read-only. No silent package installation, repository
 enabling, PAM/firewall/domain/storage modification or service activation.
+
+The integration audit `ci/powertools_package_review.py` is GPL-3.0-or-later too.
