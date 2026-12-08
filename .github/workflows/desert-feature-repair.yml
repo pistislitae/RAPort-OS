@@ -5,7 +5,7 @@ on:
       focus:
         description: 'Failed Settings only, or investigate still-failed GLX rendering'
         type: choice
-        options: [failed-only, glx-only, remaining-only, glx-visual-only, tiling-failed-only, native-extra-apps-only]
+        options: [failed-only, glx-only, remaining-only, glx-visual-only, tiling-failed-only, native-extra-apps-only, theme-daemon-failed-only]
         default: failed-only
 permissions:
   contents: read
@@ -67,7 +67,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/desert-repair-evidence"
           chmod 0777 "$RUNNER_TEMP/desert-repair-evidence"
           modes="picom-xrender xfwm"
-          if [ "$DESERT_TEST_FOCUS" = native-extra-apps-only ] || [ "$DESERT_TEST_FOCUS" = glx-only ] || [ "$DESERT_TEST_FOCUS" = glx-visual-only ]; then modes=picom-glx; fi
+          if [ "$DESERT_TEST_FOCUS" = theme-daemon-failed-only ] || [ "$DESERT_TEST_FOCUS" = native-extra-apps-only ] || [ "$DESERT_TEST_FOCUS" = glx-only ] || [ "$DESERT_TEST_FOCUS" = glx-visual-only ]; then modes=picom-glx; fi
           if [ "$DESERT_TEST_FOCUS" = remaining-only ] || [ "$DESERT_TEST_FOCUS" = tiling-failed-only ]; then modes=picom-xrender; fi
           for mode in $modes; do
             timeout 420s docker run --rm --name "desert-repair-$mode" --network none --user 1000:1000 --read-only \
@@ -115,6 +115,9 @@ jobs:
           from pathlib import Path
           r=json.loads(Path('artifacts/original-feature-repair/feature-status.json').read_text())
           modes=['picom-glx'] if os.environ['DESERT_TEST_FOCUS']=='glx-only' else ['picom-xrender','xfwm']
+          if os.environ['DESERT_TEST_FOCUS']=='theme-daemon-failed-only':
+              assert r['modes']['picom-glx']['all_theme_daemon_scoped_checks_passed'], 'Original theme daemon native runtime is still incomplete; Software backend remains unresolved, not retested'
+              modes=[]
           if os.environ['DESERT_TEST_FOCUS']=='native-extra-apps-only':
               assert r['modes']['picom-glx']['all_extra_app_scoped_checks_passed'], 'Original extra app scope remains incomplete; no Software backend or full theme parity claim'
               modes=[]

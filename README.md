@@ -1,3 +1,12 @@
+## Hasil terverifikasi terbaru: GLX dalam RPM dan selector tema
+
+- **47979683266 SUCCESS**, kode`fb26530d5055538315e9d750b39fadd489af6320`: RPM evaluasi5.5.3 install/hash/erase/reinstall dan profil23file apply/rollback lulus,2file native preexisting dipertahankan. Library nativeGLX dan original compositor ELF diverifikasi; actualHome→Panel dari launcherRPM lulus TANPA tester menyisipkan preload. Evidence terautentikasi, kedua fullframe ditinjau manual; bukan sekadar sourcechecks. Empat jalur aktual piksel lulus. Tidak membuktikan physicalGPU/seluruh efek/performance/fullparity.
+- RPM terenkripsi terbaru60338691bytes, sealedSHA/decryptedplainSHA terverifikasi; plainRPM tidak ditulis ke workspace. Tetap **private evaluation**, bukan releaseproduksi. SalinanRPM lama diganti setelah autentikasi.
+- **47980471851 FAILURE keseluruhan**, kode`22d9962c17ba12de5e3b704e11badd29a4ca9826`: **dua aksi GTKtheme lulus** lewat originalSettingsUI dan native xfconf, DESERT-Dark→DESERT→DESERT-Dark; screenshot terang ditinjau manual. **Software asli gagal** karena importapt/apt.debfile; **theme daemon gagal** karena ModuleNotFoundError:ephem. Evidence terenkripsi diautentikasi; bukan blanket incompatibility atau UIpengganti.
+- Berikutnya branchtesting5.5.5: build **ephem4.2.1 dari source hashlocked di Fedora**, cek astronomi sungguhan siang/malamfixture dan native extension. Rerun hanya runtime theme daemon yang gagal, dua GTKselectorpasses dipertahankan lewat receiptSHA+identitas16helperasli. Liveness daemon BELUM membuktikan switchinglokasi/siang-malamotomatis/accent/login. SoftwarebackendAPT→nativeFedora masih perlu adaptasi; tidak direrun tanpa perbaikan backend, tidak ada modulaptstub/libraryUbuntu/konversidebpalsu.88tests lokal/safety110sourcefileslulus, bukan bukti runtime ephem/daemon.
+
+Main tetap frozen43dc29ae6a8656e744b919567ec6922cac498ff6. Tidak ada promosi/release sampai semua acceptance pengguna terpenuhi. Bagian lama di bawah adalah histori; ikuti status terbaru ini.
+
 ## Pengujian lanjutan — belum hasil runtime
 
 Integrasi GLX RPM5.5.3 run47979683266 (`fb26530d5055538315e9d750b39fadd489af6320`) sedang berjalan, hasil belum diketahui. Dua percobaan packaging47978917739/47979013460 dibatalkan saat inspeksi menemukan COPY modul/receipt belum lengkap dan asumsi compositor termasuk helper-manifest; keduanya sudah diperbaiki dengan regression tests. Bukan kegagalan komponen asli dan tidak pernah diterima sebagai runtimepass. Daftar16helper historis dipertahankan persis; compositor diverifikasi melalui hash/receipt terpisah.

@@ -50,13 +50,17 @@ RUN gcc -std=gnu11 -shared -fPIC -O2 -Wall -Wextra -Werror -Wl,-z,relro,-z,now \
     /opt/desert-compat/glx_software_rebind.c -o /opt/desert-compat/libdesert-glx-software-rebind.so \
     $(pkg-config --cflags --libs epoxy x11) -ldl
 
+# Original theme daemon: compile its real astronomical library on Fedora.
+COPY ci/build_native_theme_deps.py /opt/desert-compat/build_native_theme_deps.py
+RUN GITHUB_ACTIONS=true python3 /opt/desert-compat/build_native_theme_deps.py
+
 # Public controller/test code is copied last to reuse only the native dependency build.
 COPY scripts /project/scripts
 COPY ci/desert_binary_probe.py /opt/desert-compat/desert_binary_probe.py
 COPY ci/desert_desktop_detail.py /opt/desert-compat/desert_desktop_detail.py
 COPY ci/feature_acceptance.py /opt/desert-compat/feature_acceptance.py
 COPY ci/validated-baseline.json /opt/desert-compat/validated-baseline.json
-COPY ci/native_extra_apps.py /opt/desert-compat/native_extra_apps.py
+COPY ci/native_extra_apps.py ci/extra-retained-baseline.json /opt/desert-compat/
 COPY ci/glx_visual_probes.py /opt/desert-compat/glx_visual_probes.py
 COPY ci/glx_visual_acceptance.py /opt/desert-compat/glx_visual_acceptance.py
 COPY ci/remaining-retained-baseline.json /opt/desert-compat/remaining-retained-baseline.json

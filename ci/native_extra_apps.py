@@ -1,5 +1,5 @@
 """Unaccepted original Software/theme actions only; never reinterpret as full app parity."""
-import json,re,time
+import hashlib,json,re,time
 from pathlib import Path
 from remaining_acceptance import SETUP
 REQUIRED=frozenset(['original_software_uses_native_python','original_software_actual_title_rendered',
@@ -13,8 +13,25 @@ def assess_extra(result):
             'extra_apps_scope_limits':['Software window/native Python only, NOT package catalog/search/install/remove acceptance',
               'Theme GTK selector and exact native xfconf restoration only, NOT accent/cursor/icons/all theme effects acceptance']}
 
-def run_extra(probe):
-    checks={};probe.result['extra_app_checks']=checks
+RETAINED_SHA256='0fc4feecaea31f2b71b7307f95d4de3d2d41b854798c3f8d367ceeafc3583fdb'
+THEME_REQUIRED=REQUIRED-{'original_software_uses_native_python','original_software_actual_title_rendered'}
+
+def retained_theme(probe):
+    raw=Path(__file__).with_name('extra-retained-baseline.json').read_bytes()
+    if hashlib.sha256(raw).hexdigest()!=RETAINED_SHA256:raise RuntimeError('Retained theme receipt hash mismatch')
+    data=json.loads(raw);rows=json.loads(Path('/opt/desert-compat/helper-manifest.json').read_text())
+    if {r['name']:r['sha256'] for r in rows}!=data['helper_hashes']:raise RuntimeError('Original helper identity changed; cannot retain theme UI passes')
+    if set(data['passed_extra_checks'])!=THEME_REQUIRED-{'original_theme_daemon_uses_native_python'}:raise RuntimeError('Retained theme action coverage mismatch')
+    probe.result['retained_extra_evidence']={'run_id':data['run_id'],'receipt_sha256':RETAINED_SHA256,'report_sha256':data['report_sha256'],'not_a_fresh_rerun':True}
+    return {k:{'passed':True,'execution':'retained-not-retested','evidence_run_id':data['run_id']} for k in data['passed_extra_checks']}
+
+def assess_theme_daemon(result):
+    setup=result.get('tests',{});checks=result.get('extra_app_checks',{})
+    passed=result.get('status')=='theme-daemon-tests-recorded' and SETUP<=set(setup) and all(c.get('passed') is True for c in setup.values()) and THEME_REQUIRED<=set(checks) and all(checks[k].get('passed') is True for k in THEME_REQUIRED)
+    return {'all_theme_daemon_scoped_checks_passed':passed,'theme_daemon_scope':'native runtime/liveness only plus two explicitly retained GTK-selector actions; NOT actual automatic day/night/location/accent/login acceptance'}
+
+def run_extra(probe,failed_theme_only=False):
+    checks=retained_theme(probe) if failed_theme_only else {};probe.result['extra_app_checks']=checks
     def check(name,passed,**detail):checks[name]={'passed':bool(passed),'execution':'current','detail':detail}
     def native_maps(process,name):
         try:
@@ -33,22 +50,26 @@ def run_extra(probe):
             relevant=[line for line in data.splitlines() if re.search(r'apt|dpkg|dnf|flatpak|PackageKit|pkexec|subprocess|import|requests|theme|xfconf|/usr/',line,re.I)]
             (probe.out/(name+'-static-backend-strings.txt')).write_text('\n'.join(relevant)[:64000])
             unpacked.unlink()
-    software=probe.spawn(['/usr/local/bin/desert-software'],'original-extra-software',env={**__import__('os').environ,'DESERT_SETTINGS_DIAGNOSTICS':'1'})
-    time.sleep(6)
-    check('original_software_uses_native_python',native_maps(software,'desert-software'),exit_code=software.poll())
-    widgets=probe.widgets();(probe.out/'original-software-accessibility.json').write_text(json.dumps([{'role':r,'name':n,'box':b} for _,r,n,b in widgets],indent=2))
-    visible=any(r=='frame' and 'software' in n.lower() and len(b)==4 and min(b[:2])>=0 and min(b[2:])>0 for _,r,n,b in widgets)
-    probe.shot('16-original-software','Actual original Software frame, diagnostic until OCR/native process gate passes; no package backend claim')
-    ocr=probe.run(['tesseract',str(probe.out/'16-original-software.png'),'stdout','--psm','11','-l','eng'],timeout=20)
-    (probe.out/'software-actual-frame-ocr.txt').write_text(ocr.stdout+ocr.stderr)
-    check('original_software_actual_title_rendered',visible and software.poll() is None and ocr.returncode==0 and 'software' in re.sub('[^a-z]','',ocr.stdout.lower()),accessible_title=visible,ocr_exit_code=ocr.returncode)
-    probe.result['software_backend_accepted']=False
-    # Close through its actual WM window, not arbitrary process-name kill.
-    if software.poll() is None:
-        import os,signal
-        os.killpg(software.pid,signal.SIGTERM)
+    if not failed_theme_only:
+        software=probe.spawn(['/usr/local/bin/desert-software'],'original-extra-software',env={**__import__('os').environ,'DESERT_SETTINGS_DIAGNOSTICS':'1'})
+        time.sleep(6)
+        check('original_software_uses_native_python',native_maps(software,'desert-software'),exit_code=software.poll())
+        widgets=probe.widgets();(probe.out/'original-software-accessibility.json').write_text(json.dumps([{'role':r,'name':n,'box':b} for _,r,n,b in widgets],indent=2))
+        visible=any(r=='frame' and 'software' in n.lower() and len(b)==4 and min(b[:2])>=0 and min(b[2:])>0 for _,r,n,b in widgets)
+        probe.shot('16-original-software','Actual original Software frame, diagnostic until OCR/native process gate passes; no package backend claim')
+        ocr=probe.run(['tesseract',str(probe.out/'16-original-software.png'),'stdout','--psm','11','-l','eng'],timeout=20)
+        (probe.out/'software-actual-frame-ocr.txt').write_text(ocr.stdout+ocr.stderr)
+        check('original_software_actual_title_rendered',visible and software.poll() is None and ocr.returncode==0 and 'software' in re.sub('[^a-z]','',ocr.stdout.lower()),accessible_title=visible,ocr_exit_code=ocr.returncode)
+        probe.result['software_backend_accepted']=False
+        # Close through its actual WM window, not arbitrary process-name kill.
+        if software.poll() is None:
+            import os,signal
+            os.killpg(software.pid,signal.SIGTERM)
     daemon=probe.spawn(['/usr/local/bin/desert-theme-daemon'],'original-extra-theme-daemon');time.sleep(3)
     check('original_theme_daemon_uses_native_python',native_maps(daemon,'desert-theme-daemon'),exit_code=daemon.poll())
+    if failed_theme_only:
+        probe.result['software_unresolved_not_retested']={'run_id':47980471851,'reason':'Original imports apt/apt.debfile and exits; no fake apt provider or success claimed; native RPM backend integration still unresolved'}
+        return
     settings=probe.spawn(['/usr/local/bin/desert-settings'],'original-extra-theme-settings');time.sleep(4)
     opened=probe.activate_named('Themes');time.sleep(1)
     def read_theme():return probe.run(['xfconf-query','-c','xsettings','-p','/Net/ThemeName']).stdout.strip()

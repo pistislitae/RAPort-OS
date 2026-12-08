@@ -23,6 +23,7 @@
   "active_independent_pixel_readback_run": 47966646086,
   "acceptance": "Same-source actual Home/Panel headings AND pixel change; no mixed sources, no scene reconstruction or reference substitution",
   "latest_accepted_dynamic_visual_run": 47972103659,
-  "status": "Actual dynamic Home\u2192Panel visuals accepted with Fedora native import-refresh bridge on llvmpipe; installed RPM integration pending",
-  "full_effects_or_hardware_parity": false
+  "status": "ActualHome\u2192Panel visuals accepted using native Fedora import-refresh glue through installed private-evaluationRPM on llvmpipe; all effects/hardware/performance unverified",
+  "full_effects_or_hardware_parity": false,
+  "latest_accepted_installed_RPM_run": 47979683266
 }

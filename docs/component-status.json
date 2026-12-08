@@ -190,27 +190,32 @@
     },
     {
       "component": "desert-settings",
-      "status": "Original ELF with native Fedora-built Python/GI; nine safe pages/panel height/Video page+decode pass; all media actions NOT accepted",
+      "status": "Original ELF with native Fedora-built Python/GI; nine safe pages/panel height/Video page+decode pass; all media actions NOT accepted; GTK theme DESERT-Dark\u2192DESERT\u2192DESERT-Dark accepted via original UI/native xfconf47980471851",
       "labelled_alternative": "",
       "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
       "evidence_runs": [
         47852738688,
-        47959209996
+        47959209996,
+        47980471851
       ]
     },
     {
       "component": "desert-software",
-      "status": "Original component runtime/actions not yet accepted; absence of matching custom source is not evidence the original binary cannot run on Fedora",
+      "status": "Original ELF tried with same Fedora-built Python; exits requesting apt/apt.debfile. Native Fedora backend integration NOT accepted; no Ubuntu libraries/stubs substituted",
       "labelled_alternative": "",
       "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
-      "evidence_runs": []
+      "evidence_runs": [
+        47980471851
+      ]
     },
     {
       "component": "desert-theme-daemon",
-      "status": "Original component runtime/actions not yet accepted; absence of matching custom source is not evidence the original binary cannot run on Fedora",
+      "status": "Original ELF tried with Fedora-built Python; ModuleNotFoundError ephem. Hashlocked native source build+failed-only runtime retry prepared, outcome unknown; automatic day/night/location NOT accepted",
       "labelled_alternative": "",
       "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
-      "evidence_runs": []
+      "evidence_runs": [
+        47980471851
+      ]
     },
     {
       "component": "desert-theme-update",
@@ -249,11 +254,12 @@
     },
     {
       "component": "picom",
-      "status": "Original GLX dynamic Home\u2192Panel actual frames passed with native Fedora import-refresh glue on llvmpipe; RPM integration pending, not all effects/hardware",
+      "status": "Original compositor with Fedora native GLX import-refresh glue: installed RPM transaction and actualHome\u2192Panel frame gate accepted; llvmpipe/Xvfb only, not hardware/all effects/performance",
       "labelled_alternative": "",
       "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
       "evidence_runs": [
-        47972103659
+        47972103659,
+        47979683266
       ]
     },
     {
