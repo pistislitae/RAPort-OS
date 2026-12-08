@@ -172,7 +172,7 @@ URL: https://github.com/pistislitae/RAPort-OS
 AutoReqProv: no
 %global debug_package %{nil}
 %global __os_install_post %{nil}
-Requires: python3, procps-ng, xfce4-panel, xfwm4, xfdesktop, thunar, gtk3, chromium, xfce4-terminal, mousepad, xfce4-screenshooter, mpv, gstreamer1-plugins-base, gstreamer1-plugins-good, openh264, gstreamer1-plugin-openh264, gstreamer1-plugins-bad-free, mesa-libEGL, dnf5, python3-rpm, appstream, appstream-data, flatpak, polkit
+Requires: python3, procps-ng, xfce4-panel, xfwm4, xfdesktop, thunar, gtk3, chromium, xfce4-terminal, mousepad, xfce4-screenshooter, mpv, gstreamer1-plugins-base, gstreamer1-plugins-good, openh264, gstreamer1-plugin-openh264, gstreamer1-plugins-bad-free, mesa-libEGL, dnf5, python3-rpm, appstream, appstream-data, flatpak, flatpak-libs, polkit
 Requires: '''+', '.join(requires)+'''
 %description
 Original unchanged ISO ELFs and desktop assets for this user's isolated private evaluation.

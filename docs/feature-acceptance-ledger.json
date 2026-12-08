@@ -9,7 +9,7 @@
   "active_software_experiment": {
     "run": 47989318977,
     "source": "2431f72906d04542417db475bfe0d91f7170ebfb",
-    "outcome": "in_progress; fixes real native RPM init_system and available DNF queryformat/cache; no acceptance until authenticated runtime evidence"
+    "outcome": "overallFAIL authenticated; real DNF available catalog68267 loaded/errors0 and repeated6native transaction checks pass; originalUIexits1 explicitly requests gir1.2-flatpak-1.0; mapped flatpak-libs for next trial"
   },
   "behaviors": [
     {
@@ -527,7 +527,7 @@
       "behavior": "Software:actual_original_window_and_native_RPM_catalog",
       "status": "pending_or_failed_not_accepted",
       "evidence_runs": [],
-      "scope": "47987522869 actual original UI exits1: apt_pkg.init_system missing. Original ELF preserved. Real RPM initialization now implemented for retry47989318977; UI/catalog still unaccepted."
+      "scope": "47989318977 native DNFcatalog now68267packages/errors0, realRPM init_system completed; originalUIstill exits1 explicitly requests Flatpak1.0GI. Native flatpak-libs added for retry; title/search/end-to-end remain unaccepted."
     },
     {
       "behavior": "Software:search_native_package_from_original_UI",
@@ -742,17 +742,27 @@
         47987522869
       ],
       "scope": "Actual native RPM Mousepad0.7.0-5.fc45 equals frontend compatibility API; available catalog query and original UI search did not pass."
+    },
+    {
+      "behavior": "Software:native_available_DNF_catalog_read",
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47989318977
+      ],
+      "scope": "Authenticated actual DNF available catalog read68267unique RPM names from cached native Fedora metadata, errors0. Native API matches installed Mousepad. Not original UI search/refresh/online/offline-error/transactions via PolicyKit acceptance."
     }
   ],
   "excluded_not_original": [
     "L4ki/Blur-Glassy absent from inspected original inventories; removed, not an unfinished DesertOS requirement"
   ],
   "native_theme_action_experiment": {
-    "status": "new independent gate wired locally; not runtime accepted",
+    "status": "dispatched; latest known pending, outcome unknown",
     "old_failed_gate_runs_unchanged": [
       47982022350,
       47983109689
     ],
-    "scope": "Original helper counterfactual real xfconf/gsettings action, native ephem, original ELF, exact state restoration. Does not establish geolocation/solar policy/scheduling/LightDM."
+    "scope": "Original helper counterfactual real xfconf/gsettings action, native ephem, original ELF, exact state restoration. Does not establish geolocation/solar policy/scheduling/LightDM.",
+    "run": 47989941291,
+    "source": "17fef8871e92e539f42fcdb46e4a63f32741cd96"
   }
 }

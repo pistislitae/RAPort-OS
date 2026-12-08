@@ -55,7 +55,7 @@ COPY ci/build_native_theme_deps.py /opt/desert-compat/build_native_theme_deps.py
 RUN GITHUB_ACTIONS=true python3 /opt/desert-compat/build_native_theme_deps.py
 
 # Native Fedora package APIs and original Software GI dependencies. No python-apt/libapt.
-RUN dnf -y install python3-rpm appstream appstream-data flatpak polkit createrepo_c && dnf clean all
+RUN dnf -y install python3-rpm appstream appstream-data flatpak flatpak-libs polkit createrepo_c && dnf clean all
 
 # Public controller/test code is copied last to reuse only the native dependency build.
 COPY scripts /project/scripts

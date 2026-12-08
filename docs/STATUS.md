@@ -1,3 +1,9 @@
+## Hasil lanjutan47989318977 — katalogDNF berhasil, GIFlatpak belum lengkap
+
+Bukti terenkripsi run47989318977 diautentikasi. **Katalog native DNF68267nama paket terbaca/errors0**, RPM/API Mousepad cocok, enam transaksi backendfixture nyata tetaplulus. OriginalSoftwaremasih keluar1 dengan pesan `gir1.2-flatpak-1.0`; tidak ada title/search/UIpass. `flatpak` CLI tidak diasumsikan cukup: **flatpak-libs native Fedora** sekarang dijadikan dependency eksplisit di builder dan RPM, disertai gateimport Flatpak1.0/AppStream1.0 memakai nativeCPython3.14 dan verifikasi ownerRPM Fedora. Baru perbaikan untuk diuji, bukan Flatpakactionsaccepted.
+
+Themeone-shot47989941291 sudah didispatch, hasil belum diketahui.110tests lokal/safety128sourcefiles lulus; ledger95perilaku. Main/RPM evaluasi terautentikasi tetap tidak berubah. Pointer lebih lama di bawah adalah histori.
+
 ## Pembaruan terverifikasi — native DNF, bukan UI Software lulus
 
 Run47987522869 keseluruhan **FAILURE**, bukti sealedSHA/dekripsi terautentikasi. **Enam pemeriksaan backend DNF nyata lulus**: installRPMfixture1.0, queryRPM, upgrade2.0, remove, epoch/version librpm, dan paket pembanding tetap utuh. Hanya repo lokal sintetis disposable tanpa GPG, **bukan end-to-end UI/PolicyKit atau keamanan repository produksi**. API frontend juga cocok dengan MousepadRPM nyata0.7.0-5.fc45. Original Software tetap gagal sebelum window karena `apt_pkg.init_system` belum diimplementasikan; snapshot membuktikan966paket installed, katalog available gagal. Tidak ada penerimaan Softwarewindow/search.

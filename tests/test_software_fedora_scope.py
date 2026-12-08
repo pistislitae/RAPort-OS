@@ -18,3 +18,13 @@ class NativeSoftwareGate(unittest.TestCase):
         for allowed in ['!src/fedora_package_backend.py','!src/fedora_software_api/','!src/fedora_software_api/**']:self.assertIn(allowed,ignore)
         for name in ['package_fedora_backend.py','test_native_fedora_backend.py','software_fedora_probes.py']:self.assertIn('ci/'+name,docker)
         workflow=(root/'.github/workflows/desert-feature-repair.yml').read_text();self.assertIn('all_native_transaction_checks_passed',workflow);self.assertIn('software-fedora-only',workflow)
+
+
+class FedoraGIProviderPackaging(unittest.TestCase):
+    def test_flatpak_cli_is_not_assumed_to_provide_typelib_and_native_gi_gate_is_mandatory(self):
+        root=Path(__file__).resolve().parents[1]
+        for name in ['ci/Dockerfile.desert-repair','ci/build_original_eval_rpm.py']:
+            self.assertIn('flatpak-libs',(root/name).read_text())
+        from software_fedora_probes import REQUIRED
+        self.assertIn('native_Flatpak_AppStream_GI_imports',REQUIRED)
+        self.assertIn('native_available_catalog_loaded_from_real_dnf',REQUIRED)

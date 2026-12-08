@@ -2,7 +2,7 @@
 import json,os,re,time
 from pathlib import Path
 from remaining_acceptance import SETUP
-REQUIRED=frozenset(['original_software_uses_native_python','actual_original_software_title_visible','native_cache_matches_actual_mousepad_rpm','original_software_search_returns_native_mousepad','original_software_process_stays_alive'])
+REQUIRED=frozenset(['native_available_catalog_loaded_from_real_dnf','native_Flatpak_AppStream_GI_imports','original_software_uses_native_python','actual_original_software_title_visible','native_cache_matches_actual_mousepad_rpm','original_software_search_returns_native_mousepad','original_software_process_stays_alive'])
 
 def assess_software(result):
     tests=result.get('software_fedora_checks',{});setup=result.get('tests',{})
@@ -19,6 +19,15 @@ def run_software(probe):
         snapshot=json.loads(native.stdout);summary={k:v for k,v in snapshot.items() if k!='packages'};summary['real_native_package_count']=len(snapshot.get('packages',{}));summary['actual_mousepad']=snapshot.get('packages',{}).get('mousepad')
     except ValueError:summary={'error':native.stderr[-5000:],'returncode':native.returncode}
     (probe.out/'native-rpm-dnf-snapshot.json').write_text(json.dumps(summary,indent=2))
+    check('native_available_catalog_loaded_from_real_dnf',summary.get('available_catalog_loaded') is True and not summary.get('errors') and summary.get('real_native_package_count',0)>0,actual_native_package_count=summary.get('real_native_package_count'),errors=summary.get('errors'))
+    typelib='/usr/lib64/girepository-1.0/Flatpak-1.0.typelib'
+    owner=probe.run(['rpm','-qf','--qf','%{NAME}|%{VERSION}-%{RELEASE}|%{VENDOR}',typelib])
+    pyhome='/opt/desert-native-python-abi-probe'
+    gi_env={**os.environ,'PYTHONHOME':pyhome,'PYTHONPATH':pyhome+'/lib/python3.14/site-packages:'+pyhome+'/lib64/python3.14/site-packages','LD_LIBRARY_PATH':pyhome+'/lib'}
+    gi_code="import gi,json;gi.require_version('Flatpak','1.0');gi.require_version('AppStream','1.0');from gi.repository import Flatpak,AppStream;print(json.dumps({'Flatpak':str(Flatpak),'AppStream':str(AppStream)}))"
+    gi=probe.run([pyhome+'/bin/python3.14','-c',gi_code],env=gi_env,timeout=30)
+    (probe.out/'native-Fedora-GI-imports.log').write_text(owner.stdout+owner.stderr+'\n'+gi.stdout+gi.stderr)
+    check('native_Flatpak_AppStream_GI_imports',gi.returncode==0 and owner.returncode==0 and owner.stdout.startswith('flatpak-libs|') and owner.stdout.endswith('|Fedora Project'),native_Fedora_typelib_owner=owner.stdout,import_exit_code=gi.returncode)
     expected=probe.run(['rpm','-q','--qf','%{VERSION}-%{RELEASE}','mousepad']).stdout.strip()
     code='import apt,json; c=apt.Cache(); p=c["mousepad"]; print(json.dumps({"installed":p.is_installed,"version":p.installed.version,"source":p.installed.native_source,"backend":c.native_backend_report}))'
     env={k:v for k,v in os.environ.items() if not k.startswith(('PYTHON','LD_'))};env.update(PYTHONPATH='/opt/desert-compat/software-native-api')

@@ -1,5 +1,5 @@
 {
-  "status": "Native DNF six actual transaction checks accepted narrowly run47987522869; original Software UI FAILED init_system; retry47989318977 outcome unknown",
+  "status": "47989318977 FAIL authenticated: nativeRPM init and DNF68267catalog/errors0 pass, originalUI exits missing FlatpakGI; flatpak-libs native dependency/gates implemented for retry",
   "original_software_elf_sha256": "d882d85c123e9c65f91e1511b50b19133a8d401b8292f443c80d4602296608fc",
   "runtime_failure_run": 47980471851,
   "runtime_observation": "With unchanged original ELF and Fedora-built Python, original app explicitly exits requesting python3-apt; actual app title is absent from full-frame OCR.",
@@ -43,8 +43,8 @@
   "full_parity": false,
   "implementation": "src/fedora_package_backend.py + src/fedora_software_api/; process-local API translation, native RPM database/DNF queries/librpm ordering and authenticated DNF transactions; original UI/ELF unchanged",
   "all_actions_accepted": false,
-  "latest_runtime_failure_run": 47987522869,
-  "latest_runtime_observation": "Native RPM-backed API matches actual Mousepad0.7.0-5.fc45; Software original exits1 AttributeError apt_pkg.init_system; title/search/liveness fail; available DNF catalog unavailable",
+  "latest_runtime_failure_run": 47989318977,
+  "latest_runtime_observation": "Original app explicitly asks gir1.2-flatpak-1.0 after apt_pkg.init_system proceeds. Map native flatpak-libs provider; actual GI import and UI actions still unaccepted.",
   "accepted_native_backend_fixture": {
     "run": 47987522869,
     "checks": 6,
