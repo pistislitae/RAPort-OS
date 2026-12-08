@@ -12,8 +12,8 @@ def main():
         run(['dnf','--releasever=44','--repo=updates','search','python3-libs'])
         query=run(['dnf','--releasever=44','--repo=updates','repoquery','--available','--arch=x86_64','--info','python3-libs-3.14.4-2.fc44'])
         report['exact_historical_NVR_current_updates_query']={'returncode':query.returncode,'stdout':query.stdout,'stderr':query.stderr}
-        key=Path('/etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-44-x86_64')
-        if not key.is_file():raise RuntimeError('Existing official Fedora44 signing key missing; no unverified key bootstrap')
+        key=next((p for p in [Path('/etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-44-primary'),Path('/etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-44-x86_64')] if p.is_file()),None)
+        if key is None:raise RuntimeError('Existing official Fedora44 signing key missing; no unverified key bootstrap')
         owner=run(['rpm','-qf','--qf','%{NAME}|%{VERSION}-%{RELEASE}|%{VENDOR}',str(key.resolve())]);report['existing_official_key_RPM_owner']=owner.stdout
         if owner.returncode or not owner.stdout.startswith('fedora-gpg-keys|') or not owner.stdout.endswith('|Fedora Project'):raise RuntimeError('Signing key not owned by actual official Fedora package')
         with tempfile.TemporaryDirectory(prefix='official-history-static-') as tmp:

@@ -831,6 +831,9 @@
     "jpeg8_source_review_run": 47998113268,
     "jpeg8_security_open": "ActualSRPM signature/hash/specinspected. IJG8d1 notturbo; noPatchdirectivesobserved; specchangelog2018/functionalversion2016, binaryCOPRbuildhost20250819; currentsecurity/backports, originalsymbols/decode/overview action stillopen.",
     "jpeg8_original_symbol_contract": "Authenticated originalskippy SHAverified:9requiredLIBJPEG_8.0symbols allpresent in actualsignedcandidate138exports. Staticonly; security/decode/overview/officialrepo open.",
-    "unity_visual_trial48007687049": "Failed/authenticated, originals retained. Counterfactual+restorePASS; AppMenu false/menuhide/actionfailed. CorrectedPIDfromactualwindow,caseShellShowsAppMenu,focus+restart trial48009364218inprogress; outcomeunknown."
+    "unity_visual_trial48007687049": "Failed/authenticated, originals retained. Counterfactual+restorePASS; AppMenu false/menuhide/actionfailed. CorrectedPIDfromactualwindow,caseShellShowsAppMenu,focus+restart trial48009364218inprogress; outcomeunknown.",
+    "unity_visual_trial48009364218": "AuthenticatedFAIL:7baselineexporter/actionchecksPASS,4of5visualchecksPASS incltrueGTKsettings/localmenubardisappears, butglobalpanelmenualsoabsent/actionFAIL afterprocessrestart; no combinedparity.",
+    "unity_visual_trial48011265288": "AuthenticatedFAIL:baseline7checksPASS butvisual/actioncombinedgateFALSE; actualinstalledThunar rejects --new-window so no freshwindow. NativeCLIhelp and originalCtrlNwindowpreparation wired for nexttrial; actualglobalFileNewWindowremainsmandatory.",
+    "official_python_release44": "48011268484 actualRPMpython3-libs3.14.3-2.fc44 x86_64 inspected:size316576 vs original316592FAIL. ExistingkeyringdidnotverifyF44signature, noimport/installation. 48012081875historicalreviewblockedmissingkeyalias; nexttrialuseactualofficialfedora-gpg-keys package/primarykey+temporarykeyring. Noarchivedbuild/security/currentrepoacceptance."
   }
 }

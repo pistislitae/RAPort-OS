@@ -133,9 +133,9 @@ jobs:
     steps:
       - name: Search and install only native inspection tools
         run: |
-          dnf search python3 rpm-build binutils git-core
+          dnf search python3 rpm-build binutils git-core fedora-gpg-keys
           dnf provides /usr/bin/rpm2cpio
-          dnf -y install python3 git-core rpm-build binutils /usr/bin/rpm2cpio
+          dnf -y install python3 git-core rpm-build binutils fedora-gpg-keys /usr/bin/rpm2cpio
       - uses: actions/checkout@v4
         with:
           persist-credentials: false

@@ -23,6 +23,7 @@ def run_exporter(probe):
     paths=['/usr/lib64/gtk-3.0/modules/libunity-gtk-module.so','/usr/lib64/libunity-gtk3-parser.so.0']
     owners=[probe.run(['rpm','-qf','--qf','%{NAME}|%{VERSION}-%{RELEASE}|%{VENDOR}',p]) for p in paths]
     check('unity_exporter_and_parser_owned_by_actual_Fedora_RPMs',all(p.returncode==0 and p.stdout.endswith('|Fedora Project') for p in owners) and owners[0].stdout.startswith('unity-gtk3-module|') and owners[1].stdout.startswith('libunity-gtk3-parser|'),rpm_owners=[p.stdout for p in owners])
+    help_result=probe.run(['thunar','--help']);(probe.out/'actual-native-Thunar-CLI-help.txt').write_text(help_result.stdout+help_result.stderr)
     baseline=probe.thunar_window_ids();app=probe.spawn(['thunar',str(Path.home())],'Fedora-thunar-unity-export');time.sleep(4)
     wins=probe.thunar_window_ids();maps=''
     pids=set()
@@ -77,7 +78,9 @@ def run_visual(probe,allow_restart=False):
             # Keep the exporter process/DBus connection alive. Killing/restarting
             # reused the same XID with a different bus name and lost panel tracking.
             old_windows=probe.thunar_window_ids()
-            probe.spawn(['thunar','--new-window',str(Path.home())],'Fedora-thunar-shell-menu-new-window');time.sleep(3)
+            # Installed Thunar rejects --new-window. Use its real native Ctrl+N
+            # only to prepare a fresh window, never as globalmenu action evidence.
+            focus_thunar(probe);probe.key('ctrl+n');time.sleep(3)
             new_windows=probe.thunar_window_ids()-old_windows
             transition.update(before_windows=sorted(old_windows),new_windows=sorted(new_windows))
             if new_windows:

@@ -1,3 +1,7 @@
+## Perkembangan terbaru: Software Search berhasil; belum selesai
+
+Run48007689617 diautentikasi: originalSoftwareSearch→Mousepad nyata+OCR/manualframe+RPM/APIversi0.7.0-5.fc45PASS;68267DNFcatalog/errors0. BukanUItransactions/PolicyKit/repository-only; labelDEBmasihbelumbenar. JPEG8originalskippy9versionedsymbols seluruhnyatersedia diCOPRcandidate, staticonly. Menucounterfactual48007687049/48009364218/48011265288masihFAIL padagabunganlocalhide+globalaction, gagaldisimpan; officialUnitybaselineactiontetaplulusdi47997246111/48009364218. Fedora44releaseactualPython3.14.3ABI316576vsoriginal316592mismatch; risethistoricalofficial3144belumselesaibukanklaimprovider45.133unit/safety145PASS. Main/releasefrozen;renameRAPortOSbelumdiizinkan.
+
 ## Hasil terbaru — bukan 100% parity
 
 47997246111 telah diautentikasi: exporter Unity dari RPM resmi Fedora menjalankan original panel File→New Window menjadi Thunar baru dan exactrestore;7checks+8setuplulus, originalappmenulibsabsent. Frameasli menunjukkan localmenubarThunar masihada: visual/lintasaplikasibelumditerima. JPEG8candidateCOPR actualRPM+SRPM signature/SHA/ELFSONAME8/LIBJPEG8.0/138exportsverified47997249053+47998113268; communitybukanofficial, beluminstall/action/securityaccepted, bukanlibjpeg-turbo. Detail `HASIL-RISET-MENDALAM-UNITY-JPEG8.md` diworkspace.126unit/safety141PASS. Rename tetapDITOLAK/fullparityfalse/mainfrozen.
