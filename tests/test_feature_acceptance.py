@@ -9,7 +9,10 @@ class FailClosedOriginalAcceptance(unittest.TestCase):
         import ast
         tree=ast.parse((Path(__file__).resolve().parents[1]/'ci/desert_feature_repair.py').read_text())
         literal={n.args[0].value for n in ast.walk(tree) if isinstance(n,ast.Call) and isinstance(n.func,ast.Attribute) and n.func.attr=='check' and n.args and isinstance(n.args[0],ast.Constant)}
-        self.assertTrue(literal<=REQUIRED_CHECKS)
+        from repository_exporter_actions import SETUP as REPOSITORY_EXPORTER_SETUP
+        self.assertTrue(literal <= REQUIRED_CHECKS | REPOSITORY_EXPORTER_SETUP)
+        self.assertNotIn('repository_gtk_exporter_module_present',REQUIRED_CHECKS)
+        self.assertEqual(len(REQUIRED_CHECKS),45)
     def test_completed_full_contract_can_pass(self):
         r=assess(self.complete());self.assertTrue(r['all_scoped_checks_passed']);self.assertEqual(r['required_check_count'],45)
     def test_crashed_run_with_all_recorded_checks_true_is_never_green(self):

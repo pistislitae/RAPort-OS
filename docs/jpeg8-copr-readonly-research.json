@@ -1,0 +1,112 @@
+{
+  "source": "COPR aflyhorse/libjpeg; community repository NOT official Fedora repositories",
+  "fedora_target": 45,
+  "architecture": "x86_64",
+  "baseurl": "https://download.copr.fedorainfracloud.org/results/aflyhorse/libjpeg/fedora-45-x86_64/",
+  "metadata_checksum_verified_against_repomd": true,
+  "repomd_sha256": "1df1dea473e719c18506eb8db9ee20b65511b580a258f15030eaa8f864ff0dd5",
+  "package_candidates": [
+    {
+      "name": "libjpeg8",
+      "arch": "src",
+      "version": {
+        "epoch": "0",
+        "ver": "8d1",
+        "rel": "4"
+      },
+      "checksum": {
+        "type": "sha256",
+        "pkgid": "YES",
+        "value": "a63a47cf2e3cabdcef4d92587a747d1aaa4b717f1007e18143e291d65652060e"
+      },
+      "location": "Packages/l/libjpeg8-8d1-4.src.rpm",
+      "provides": [
+        {
+          "name": "libjpeg8-utils",
+          "flags": "EQ",
+          "epoch": "0",
+          "ver": "8d1",
+          "rel": "4"
+        },
+        {
+          "name": "libjpeg8-devel",
+          "flags": "EQ",
+          "epoch": "0",
+          "ver": "8d1",
+          "rel": "4"
+        },
+        {
+          "name": "libjpeg8",
+          "flags": "EQ",
+          "epoch": "0",
+          "ver": "8d1",
+          "rel": "4"
+        }
+      ],
+      "requires": [
+        {
+          "name": "gcc"
+        }
+      ],
+      "source_rpm": ""
+    },
+    {
+      "name": "libjpeg8",
+      "arch": "x86_64",
+      "version": {
+        "epoch": "0",
+        "ver": "8d1",
+        "rel": "4"
+      },
+      "checksum": {
+        "type": "sha256",
+        "pkgid": "YES",
+        "value": "e048f1e2cc04b967d73bb41c510c1968b9d780338c4677226566073a17ccce3f"
+      },
+      "location": "Packages/l/libjpeg8-8d1-4.x86_64.rpm",
+      "provides": [
+        {
+          "name": "libjpeg8(x86-64)",
+          "flags": "EQ",
+          "epoch": "0",
+          "ver": "8d1",
+          "rel": "4"
+        },
+        {
+          "name": "libjpeg8",
+          "flags": "EQ",
+          "epoch": "0",
+          "ver": "8d1",
+          "rel": "4"
+        },
+        {
+          "name": "libjpeg.so.8(LIBJPEG_8.0)(64bit)"
+        },
+        {
+          "name": "libjpeg.so.8()(64bit)"
+        }
+      ],
+      "requires": [
+        {
+          "name": "libc.so.6(GLIBC_2.38)(64bit)"
+        },
+        {
+          "name": "rtld(GNU_HASH)"
+        },
+        {
+          "name": "/sbin/ldconfig"
+        },
+        {
+          "name": "/sbin/ldconfig",
+          "pre": "1"
+        }
+      ],
+      "source_rpm": "libjpeg8-8d1-4.src.rpm"
+    }
+  ],
+  "repository_enabled_on_user_system": false,
+  "RPM_installed": false,
+  "signature_verified": false,
+  "ABI_or_original_application_accepted": false,
+  "need": "Inspect actual RPM signatures/scriptlets/exported symbols and original skippy requirements; then explicit trust decision before any deployment. Name libjpeg8 is NOT proof same as Ubuntu libjpeg-turbo8."
+}

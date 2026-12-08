@@ -1,3 +1,13 @@
+## Uji lebih dalam; rename RAPort OS ditahan
+
+Arahan terbaru: semua fungsi harus setara dengan Desert OS sebelum rename Fedora menjadi **RAPort OS**. Belum ada rename. Gate`ci/branding_readiness.py` hanya laporan fail-closed, tidak mengubah branding/release; saat ini DITOLAK karena baseline perbandingan/aspek hardware/login/dependency dan kesetaraan perperilaku belum lengkap. Boundedpasses lama bukan100%parity.
+
+UnityGTK:47994869789 membuktikan installRPMFedora danloadmodule/parser saja. Gatebaru menguji originalglobalmenu File→New Window→Thunar baru→exactrestore; originalappmenu module/parser dikeluarkan dari RPM hanya untuk trial opt-in ini,6ELFpluginDesert dipertahankan. Runtimeprivatebuild lain tetapbacklog, tidak dihitung fullrepo-only.
+
+JPEG8: risetmetadata menemukan **COPR komunitas aflyhorse/libjpeg**, Fedora45x86_64`libjpeg8-8d1-4`, menyediakanSONAME8 danLIBJPEG_8.0. Metadata checksumterverifikasi, **belum tanda tangan/ABI/actionaccepted**. Ini bukan packageUbuntu`libjpeg-turbo8` dan bukan repo resmiFedora. Trialread-only berikut memeriksaRPMsignatures dengankeyringsementara,scriptlets,hakfile,SONAME/exportedsymbols; tidakinstallRPMkomunitas/menjalankanscriptlet atau mengaktifkanrepo diPCuser. Kepercayaanrepo/security tetapberbeda dari sekadarkecocokanABI.
+
+124unitchecks lokal/safety140sourcefiles (setelah regresi diperbaiki) bukan runtime acceptance. Pointerdi bawah adalah histori.
+
 ## Pemetaan isi paket sudah nyata —97APT/97DNFsearches
 
 Run47993734200 selesai:97APTsearch/97DNFsearch,78queryAPT-fileSONAME dan92Fedoraquerycapability/file, error0. TabelUbuntu→Fedora berdasarkan providerisi paket disimpan pada `docs/ubuntu-fedora-library-package-mapping.json`; bukan menebak namadistribusi, bukan ownerhistorisISO atau seluruhlibraryISO sudah diaudit.

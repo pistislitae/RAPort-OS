@@ -38,6 +38,8 @@ def stage():
                     row['static_unpack_ok']=result.returncode==0
                     if result.returncode==0:analysis=target
                 symbols=subprocess.run(['readelf','-W','--dyn-syms',str(analysis)],capture_output=True,text=True,timeout=20).stdout
+                row['undefined_dynamic_symbols']=[line.strip() for line in symbols.splitlines() if ' UND ' in line]
+                row['symbol_version_requirements']=subprocess.run(['readelf','-W','--version-info',str(analysis)],capture_output=True,text=True,timeout=20).stdout
                 row['python_runtime_symbols']=[line.strip() for line in symbols.splitlines() if re.search(r'\b_PyRuntime\b',line)]
                 text=subprocess.run(['readelf','-d',str(analysis)],capture_output=True,text=True,timeout=20).stdout
                 for soname in re.findall(r'\(NEEDED\).*?\[(.*?)\]',text):
@@ -224,11 +226,16 @@ class Probe:
           LIBGL_ALWAYS_SOFTWARE='1',GDK_GL='disable',GSK_RENDERER='cairo',RAYON_NUM_THREADS='2',
           ASYNC_GLOBAL_EXECUTOR_THREADS='2',TOKIO_WORKER_THREADS='2',LP_NUM_THREADS='2',OMP_NUM_THREADS='2',
           NO_AT_BRIDGE='0',GTK_MODULES='gail:atk-bridge',UBUNTU_MENUPROXY='1')
-        module=Path('/usr/lib64/gtk-3.0/modules/libappmenu-gtk-module.so')
-        self.check('original_gtk_exporter_module_present',module.exists())
-        schema='org.appmenu.gtk-module' in self.run(['gsettings','list-schemas']).stdout.splitlines()
-        self.check('original_gtk_exporter_schema_present',schema)
-        if module.exists() and schema:os.environ['GTK_MODULES']+=':appmenu-gtk-module'
+        if os.environ.get('DESERT_TEST_FOCUS')=='repository-exporter-actions-only':
+            module=Path('/usr/lib64/gtk-3.0/modules/libunity-gtk-module.so')
+            self.check('repository_gtk_exporter_module_present',module.exists())
+            if module.exists():os.environ['GTK_MODULES']+=':unity-gtk-module'
+        else:
+            module=Path('/usr/lib64/gtk-3.0/modules/libappmenu-gtk-module.so')
+            self.check('original_gtk_exporter_module_present',module.exists())
+            schema='org.appmenu.gtk-module' in self.run(['gsettings','list-schemas']).stdout.splitlines()
+            self.check('original_gtk_exporter_schema_present',schema)
+            if module.exists() and schema:os.environ['GTK_MODULES']+=':appmenu-gtk-module'
         home=Path.home();shutil.copytree('/opt/desert-compat/profile',home,dirs_exist_ok=True,symlinks=True)
         for name in ['Desktop','Documents','Downloads','Music','Pictures','Videos']:(home/name).mkdir(exist_ok=True)
         panel=home/'.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml';tree=ET.parse(panel);root=tree.getroot()
@@ -707,6 +714,10 @@ def runtime():
     try:
         p.setup()
         if os.environ.get('DESERT_TEST_FOCUS')=='failed-only':p.failed_only_settings_video()
+        elif os.environ.get('DESERT_TEST_FOCUS')=='repository-exporter-actions-only':
+            from repository_exporter_actions import run_exporter
+            p.result['execution_mode']='Actual Fedora unity exporter with original Desert globalmenu action; other dependencies not repo-only accepted'
+            run_exporter(p)
         elif os.environ.get('DESERT_TEST_FOCUS')=='software-fedora-only':
             from software_fedora_probes import run_software
             p.result['execution_mode']='software-fedora-only; real RPM/DNF backend and original Software search; no UI package mutation acceptance'
@@ -732,7 +743,7 @@ def runtime():
             if os.environ.get('DESERT_TEST_FOCUS')=='glx-only':
                 from glx_visual_probes import run_visual
                 run_visual(p)
-        p.result['status']={'remaining-only':'remaining-tests-recorded','tiling-failed-only':'remaining-tests-recorded','glx-visual-only':'glx-visual-tests-recorded','native-extra-apps-only':'extra-app-tests-recorded','theme-daemon-failed-only':'theme-daemon-tests-recorded','software-fedora-only':'software-fedora-tests-recorded','theme-native-actions-only':'native-theme-action-tests-recorded'}.get(os.environ.get('DESERT_TEST_FOCUS'),'scoped-functional-tests-recorded')
+        p.result['status']={'remaining-only':'remaining-tests-recorded','tiling-failed-only':'remaining-tests-recorded','glx-visual-only':'glx-visual-tests-recorded','native-extra-apps-only':'extra-app-tests-recorded','theme-daemon-failed-only':'theme-daemon-tests-recorded','repository-exporter-actions-only':'repository-exporter-actions-recorded','software-fedora-only':'software-fedora-tests-recorded','theme-native-actions-only':'native-theme-action-tests-recorded'}.get(os.environ.get('DESERT_TEST_FOCUS'),'scoped-functional-tests-recorded')
     except Exception as e:
         p.result['status']='failed';(p.out/'error.txt').write_text(type(e).__name__+': '+str(e))
         if p.mode=='picom-glx' and 'Black capture rejected' in str(e):

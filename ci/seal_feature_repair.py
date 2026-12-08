@@ -10,6 +10,7 @@ from glx_visual_acceptance import assess_glx_visual
 from native_extra_apps import assess_extra,assess_theme_daemon
 from software_fedora_probes import assess_software
 from theme_native_actions import assess_theme_actions
+from repository_exporter_actions import assess_exporter
 root=Path(os.environ['PROBE_EVIDENCE']);out=Path('artifacts/original-feature-repair');out.mkdir(parents=True,exist_ok=True)
 box=SealedBox(PublicKey(bytes.fromhex(os.environ['RAPORT_REVIEW_PUBLIC_KEY'])))
 modes={}
@@ -25,7 +26,7 @@ public={}
 for name,r in modes.items():
     public[name]={'status':r['status'],'tests':{n:{'passed':c.get('passed') is True,'execution':c.get('execution','current'),'evidence_run_id':c.get('evidence_run_id')} for n,c in r.get('tests',{}).items()},
       'passed_scoped_checks':sum(c.get('passed') is True for c in r.get('tests',{}).values()),'total_scoped_checks':len(r.get('tests',{})),
-      **assess(r),**assess_theme_actions(r),'native_theme_action_checks':r.get('native_theme_action_checks',{}),'retained_gtk_selector_checks':r.get('retained_gtk_selector_checks',{}),**assess_software(r),'software_fedora_checks':r.get('software_fedora_checks',{}),**assess_extra(r),**assess_theme_daemon(r),'retained_extra_evidence':r.get('retained_extra_evidence'),'software_unresolved_not_retested':r.get('software_unresolved_not_retested'),'extra_app_checks':r.get('extra_app_checks',{}),**assess_remaining(r),**assess_glx_visual(r),'glx_visual_trials':r.get('glx_visual_trials',[]),'remaining_feature_tests':r.get('remaining_feature_tests',{}),'retained_remaining_evidence':r.get('retained_remaining_evidence'),'retained_evidence':r.get('retained_evidence'),'execution_mode':r.get('execution_mode','full'),'current_passed_checks':sum(c.get('passed') is True and c.get('execution')!='retained-not-retested' for c in r.get('tests',{}).values()),'native_dependency_summary':r.get('native_dependency_summary'),'full_parity':False}
+      **assess(r),**assess_exporter(r),'repository_exporter_action_checks':r.get('repository_exporter_action_checks',{}),**assess_theme_actions(r),'native_theme_action_checks':r.get('native_theme_action_checks',{}),'retained_gtk_selector_checks':r.get('retained_gtk_selector_checks',{}),**assess_software(r),'software_fedora_checks':r.get('software_fedora_checks',{}),**assess_extra(r),**assess_theme_daemon(r),'retained_extra_evidence':r.get('retained_extra_evidence'),'software_unresolved_not_retested':r.get('software_unresolved_not_retested'),'extra_app_checks':r.get('extra_app_checks',{}),**assess_remaining(r),**assess_glx_visual(r),'glx_visual_trials':r.get('glx_visual_trials',[]),'remaining_feature_tests':r.get('remaining_feature_tests',{}),'retained_remaining_evidence':r.get('retained_remaining_evidence'),'retained_evidence':r.get('retained_evidence'),'execution_mode':r.get('execution_mode','full'),'current_passed_checks':sum(c.get('passed') is True and c.get('execution')!='retained-not-retested' for c in r.get('tests',{}).values()),'native_dependency_summary':r.get('native_dependency_summary'),'full_parity':False}
 # Only chosen full-size scene set is transferred; diagnostics keep logs and genuine crops, not 3x duplicated wallpapers.
 private=root.parent/'selected-private';private.mkdir(exist_ok=True)
 for p in root.glob('container-*.log'):

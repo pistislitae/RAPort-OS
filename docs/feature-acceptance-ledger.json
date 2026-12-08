@@ -799,5 +799,26 @@
     "latest_abi_trial_run": 47993253906,
     "latest_abi_trial": "ActualFedora base3.14.7 downgrade also316616 vs original316592; python3.14distGI/Pillow/ephem queries give no providers/errors0",
     "latest_completed_run": 47993734200
+  },
+  "conditional_branding": {
+    "target_name": "RAPort OS",
+    "target_variant": "Fedora45 XFCE X11",
+    "only_after_full_functional_equivalence": true,
+    "user_authorization": "Conditional only: every requested function must pass and match original Desert OS before any rename.",
+    "branding_change_performed": false,
+    "post_branding_regression_required": true
+  },
+  "equivalence_scope_evidence": {
+    "original_reference_baseline_complete": false,
+    "required_behavior_inventory_user_scope_complete": false,
+    "actual_Fedora_package_dependency_closure_complete": false,
+    "all_required_hardware_login_cases_verified": false,
+    "independent_comparison_evidence_verified": false
+  },
+  "deep_library_review": {
+    "unity_exporter_latest_run": 47994869789,
+    "unity_exporter_observation": "Actual Fedora unity module/parser RPM install+dlopen pass; NOT original panel globalmenu actions. New isolated original action and restoration gate wired for trial.",
+    "jpeg8_observation": "Existing COPR Fedora45 x86_64 libjpeg8-8d1-4 provides libjpeg.so.8 and LIBJPEG_8.0 according to checksum-verified metadata; community/not official; not installed/not signature/ABI/action accepted. No Ubuntu RPM/DEB imported.",
+    "repository_scope_note": "Previously tested default official repositories are not all Fedora-targeted RPM repositories. Community candidates require separate provenance/trust/security review and must not be labeled official Fedora."
   }
 }

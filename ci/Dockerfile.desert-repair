@@ -57,6 +57,8 @@ RUN GITHUB_ACTIONS=true python3 /opt/desert-compat/build_native_theme_deps.py
 # Native Fedora package APIs and original Software GI dependencies. No python-apt/libapt.
 RUN dnf -y install python3-rpm appstream appstream-data flatpak flatpak-libs polkit createrepo_c && dnf clean all
 
+RUN dnf search unity-gtk3-module libunity-gtk3-parser && dnf info unity-gtk3-module libunity-gtk3-parser && dnf -y install unity-gtk3-module libunity-gtk3-parser && dnf clean all
+
 # Public controller/test code is copied last to reuse only the native dependency build.
 COPY scripts /project/scripts
 COPY src/fedora_package_backend.py /project/src/fedora_package_backend.py
@@ -66,7 +68,7 @@ COPY ci/desert_binary_probe.py /opt/desert-compat/desert_binary_probe.py
 COPY ci/desert_desktop_detail.py /opt/desert-compat/desert_desktop_detail.py
 COPY ci/feature_acceptance.py /opt/desert-compat/feature_acceptance.py
 COPY ci/validated-baseline.json /opt/desert-compat/validated-baseline.json
-COPY ci/theme_native_actions.py ci/native_extra_apps.py ci/extra-retained-baseline.json /opt/desert-compat/
+COPY ci/repository_exporter_actions.py ci/theme_native_actions.py ci/native_extra_apps.py ci/extra-retained-baseline.json /opt/desert-compat/
 COPY ci/glx_visual_probes.py /opt/desert-compat/glx_visual_probes.py
 COPY ci/glx_visual_acceptance.py /opt/desert-compat/glx_visual_acceptance.py
 COPY ci/remaining-retained-baseline.json /opt/desert-compat/remaining-retained-baseline.json

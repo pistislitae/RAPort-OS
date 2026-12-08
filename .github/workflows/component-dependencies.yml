@@ -5,7 +5,7 @@ on:
       mode:
         description: Component provider probe or actual repository search audit
         type: choice
-        options: [component-probe, repository-library-search]
+        options: [component-probe, repository-library-search, jpeg8-deep-review]
         default: component-probe
       source_run_id:
         description: 'Completed extraction run containing safe-report.json (not a secret)'
@@ -19,7 +19,7 @@ defaults:
     shell: bash
 jobs:
   dependency-probe:
-    if: inputs.mode != 'repository-library-search'
+    if: inputs.mode == 'component-probe'
     runs-on: ubuntu-24.04
     container:
       image: fedora:45
@@ -96,5 +96,30 @@ jobs:
         with:
           name: repository-library-discovery-${{ matrix.distribution }}
           path: artifacts/repository-library-discovery/
+          retention-days: 7
+          if-no-files-found: error
+  jpeg8-deep-review:
+    if: inputs.mode == 'jpeg8-deep-review'
+    runs-on: ubuntu-24.04
+    container:
+      image: fedora:45
+    timeout-minutes: 15
+    steps:
+      - name: Search inspection tools before installing only Fedora tooling
+        run: |
+          dnf search python3 rpm-build binutils gnupg2 rpm2cpio
+          dnf info python3 rpm-build binutils gnupg2
+          dnf provides /usr/bin/rpm2cpio
+          dnf -y install python3 git-core rpm-build binutils gnupg2 /usr/bin/rpm2cpio
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Inspect existing community JPEG8 RPM without installing it
+        run: python3 ci/inspect_jpeg8_repository_candidate.py artifacts/jpeg8-deep-review
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jpeg8-existing-Fedora-community-RPM-research
+          path: artifacts/jpeg8-deep-review/
           retention-days: 7
           if-no-files-found: error
