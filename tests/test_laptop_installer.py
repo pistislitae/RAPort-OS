@@ -241,7 +241,7 @@ class InstallerTests(unittest.TestCase):
 
     def test_install_exit0_without_actual_package_is_failure(self):
         report = {'status': 'installing', 'features': [{'id': 'wine', 'status': 'planned', 'packages': [{'ecosystem': 'rpm', 'package': 'wine', 'status': 'available'}]}]}
-        with patch.object(li, 'installed_inventory', return_value={}), patch.object(li.shutil, 'which', side_effect=lambda x: '/usr/bin/' + x):
+        with patch.object(li, 'installed_inventory', return_value={}), patch.object(li.Path, 'is_file', return_value=True):
             li.install_providers(self.journal, report, self.home, False)
         pkg = report['features'][0]['packages'][0]
         self.assertEqual(pkg['status'], 'failed_or_cancelled')
@@ -252,7 +252,7 @@ class InstallerTests(unittest.TestCase):
 
     def test_install_real_inventory_verification_and_delta(self):
         report = {'status': 'installing', 'features': [{'id': 'wine', 'status': 'planned', 'packages': [{'ecosystem': 'rpm', 'package': 'wine', 'status': 'available'}]}]}
-        with patch.object(li, 'installed_inventory', side_effect=[{}, {'wine.x86_64': ['0:1'], 'dep.noarch': ['0:2']}]), patch.object(li.shutil, 'which', side_effect=lambda x: '/usr/bin/' + x):
+        with patch.object(li, 'installed_inventory', side_effect=[{}, {'wine.x86_64': ['0:1'], 'dep.noarch': ['0:2']}]), patch.object(li.Path, 'is_file', return_value=True):
             li.install_providers(self.journal, report, self.home, False)
         self.assertEqual(report['features'][0]['status'], 'providers_installed')
         delta = json.loads((self.journal.directory / '1.rpm-delta.json').read_text())
@@ -262,7 +262,7 @@ class InstallerTests(unittest.TestCase):
     def test_cancelled_transaction_even_if_package_present_not_success(self):
         self.journal.command = lambda *a, **kw: {'id': '1', 'returncode': 126, 'stdout': ''}
         report = {'status': 'installing', 'features': [{'id': 'wine', 'status': 'planned', 'packages': [{'ecosystem': 'rpm', 'package': 'wine', 'status': 'available'}]}]}
-        with patch.object(li, 'installed_inventory', return_value={'wine.x86_64': ['1']}), patch.object(li.shutil, 'which', return_value='/usr/bin/test'):
+        with patch.object(li, 'installed_inventory', return_value={'wine.x86_64': ['1']}), patch.object(li.Path, 'is_file', return_value=True):
             li.install_providers(self.journal, report, self.home, False)
         self.assertEqual(report['features'][0]['packages'][0]['status'], 'failed_or_cancelled')
 
@@ -314,6 +314,67 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertEqual(json.loads((path / 'report.json').read_text())['status'], 'cancelled_no_installation')
         self.assertTrue((path / 'rpm-delta.json').exists())
+
+    def test_package_failure_does_not_hide_later_results(self):
+        def command(argv, **kw):
+            self.journal.calls.append(argv)
+            return {'id': str(len(self.journal.calls)), 'returncode': 1 if argv[-1] == 'wine' else 0, 'stdout': ''}
+        self.journal.command = command
+        report = {'status': 'installing', 'features': [{'id': 'wine', 'status': 'planned', 'packages': [
+            {'ecosystem': 'rpm', 'package': 'wine', 'status': 'available'},
+            {'ecosystem': 'rpm', 'package': 'cabextract', 'status': 'available'}]}]}
+        with patch.object(li, 'installed_inventory', side_effect=[{}, {}, {}, {'cabextract.x86_64': ['1']}]), patch.object(li.Path, 'is_file', return_value=True):
+            li.install_providers(self.journal, report, self.home, False)
+        self.assertEqual([p['status'] for p in report['features'][0]['packages']], ['failed_or_cancelled', 'installed'])
+        self.assertEqual(report['features'][0]['status'], 'partial')
+
+    def test_transaction_uncertainty_stops_further_changes(self):
+        self.journal.command = lambda *a, **kw: {'id': '1', 'returncode': None, 'stdout': '', 'error': 'timeout', 'process_termination_unconfirmed': True}
+        report = {'status': 'installing', 'features': [{'id': 'wine', 'status': 'planned', 'packages': [
+            {'ecosystem': 'rpm', 'package': 'wine', 'status': 'available'},
+            {'ecosystem': 'rpm', 'package': 'cabextract', 'status': 'available'}]}]}
+        with patch.object(li, 'installed_inventory', return_value={}), patch.object(li.Path, 'is_file', return_value=True):
+            with self.assertRaises(RuntimeError):
+                li.install_providers(self.journal, report, self.home, False)
+        self.assertEqual(report['features'][0]['packages'][0]['status'], 'transaction_uncertain_inspect_before_retry')
+        self.assertEqual(report['features'][0]['packages'][1]['status'], 'available')
+
+    def test_interrupted_local_write_can_be_rolled_back(self):
+        actual_atomic = li.atomic
+        def interrupted(path, data, mode=0o600):
+            if str(path).startswith(str(self.home)) and str(path).endswith('features.json'):
+                raise OSError('simulated disk error before this file')
+            return actual_atomic(path, data, mode)
+        with patch.object(li, 'atomic', side_effect=interrupted):
+            with self.assertRaises(OSError):
+                li.install_addon(self.journal, self.home)
+        manifest = json.loads((self.journal.directory / 'local-backup.json').read_text())
+        self.assertFalse(manifest['complete'])
+        result = li.rollback_local(FakeJournal(self.root / 'rollback'), self.home, self.journal.directory)
+        self.assertEqual(result['files'], 1)
+        self.assertFalse((self.home / li.local_destinations()[0]).exists())
+
+    def test_concurrent_run_lock_refuses_second_installer(self):
+        base = self.home / '.local/state/desert-laptop-installer'
+        base.mkdir(parents=True)
+        with (base / 'installer.lock').open('a') as handle:
+            li.fcntl.flock(handle, li.fcntl.LOCK_EX | li.fcntl.LOCK_NB)
+            with self.assertRaises(BlockingIOError):
+                li.run(argparse.Namespace(action='plan'), self.home)
+        self.assertEqual(list(base.glob('*/report.json')), [])
+
+    def test_corrupt_manifest_cannot_restore_outside_addon(self):
+        li.write_json(self.journal.directory / 'local-backup.json', {'version': li.VERSION, 'files': [{'path': '.ssh/authorized_keys'}]})
+        with self.assertRaises(ValueError):
+            li.rollback_local(FakeJournal(self.root / 'rollback'), self.home, self.journal.directory)
+        self.assertFalse((self.home / '.ssh').exists())
+
+    def test_main_returns_failure_when_final_inventory_failed(self):
+        out = self.root / 'run'
+        out.mkdir()
+        li.write_json(out / 'report.json', {'status': 'selected_providers_complete_not_full_desktop', 'final_inventory_error': 'RPM query failed'})
+        with patch.object(sys, 'argv', ['installer', 'install']), patch.object(li, 'run', return_value=(out, 0)):
+            self.assertEqual(li.main(), 2)
 
     def test_source_has_no_security_bypass_or_shell_execution(self):
         code = (ROOT / 'scripts/laptop_installer.py').read_text()

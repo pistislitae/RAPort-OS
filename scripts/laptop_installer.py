@@ -431,8 +431,8 @@ def rollback_local(journal, home, prior):
 
 
 def install_providers(journal, report, home, allow_flatpak):
-    privileged = shutil.which('pkexec')
-    dnf = shutil.which('dnf')
+    privileged = '/usr/bin/pkexec' if Path('/usr/bin/pkexec').is_file() else None
+    dnf = '/usr/bin/dnf' if Path('/usr/bin/dnf').is_file() else None
     cache = {}
     for row in report['features']:
         if row['status'] != 'planned':
@@ -505,9 +505,9 @@ def install_original(journal, path, report):
         return {'status': 'not_supplied_private_artifact', 'desktop_transformation_performed': False,
                 'reason': 'Original assets/RPM remain private. Add-on installation is not the full Desert desktop.'}
     path = validate_original(journal, path)
-    if not shutil.which('pkexec'):
-        return {'status': 'failed_missing_pkexec'}
-    result = journal.command(['pkexec', 'dnf', '--setopt=install_weak_deps=False',
+    if not Path('/usr/bin/pkexec').is_file() or not Path('/usr/bin/dnf').is_file():
+        return {'status': 'failed_missing_pkexec_or_dnf'}
+    result = journal.command(['/usr/bin/pkexec', '/usr/bin/dnf', '--setopt=install_weak_deps=False',
                               '--setopt=allow_vendor_change=False', 'install', str(path)], timeout=7200, echo=True)
     verify = journal.command(['rpm', '-q', '--qf', '%{NAME}|%{VERSION}|%{RELEASE}|%{ARCH}', 'desert-original-evaluation'])
     present = verify['returncode'] == 0 and verify['stdout'].strip() == ORIGINAL_NEVRA

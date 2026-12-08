@@ -1,0 +1,26 @@
+{
+  "run": 48102643876,
+  "source": "22f267c5a18d093731260be2e28a04bf836687c2",
+  "result": "PASS actual planner metadata + source tests, NOT laptop installation acceptance",
+  "candidate_installer_version": "0.1.0",
+  "actual_Fedora_Python": "3.15.2-1.fc45.x86_64",
+  "actual_container_SELinux": null,
+  "actual_container_target_matches": false,
+  "target_facts_not_fabricated_or_bypassed": true,
+  "planned_entries_including_addon_runtime": 34,
+  "unique_planned_provider_statuses": {
+    "available": 33,
+    "blocked_flatpak_not_enabled_for_run": 3,
+    "unavailable": 8
+  },
+  "native_GI_GTK_providers_resolved": true,
+  "RPM_inventory_unchanged": true,
+  "catalogue_applications_installed_by_probe": false,
+  "normal_PolicyKit_install_tested": false,
+  "user_laptop_installation_tested": false,
+  "earlier_metadata_run": 48102176537,
+  "earlier_run_limit": "Commands/tests passed but manual inspection found DNF5 missing record separators caused false unavailable classifications for multi-provider names. Do not accept its provider availability results. Fixed and rerun48102643876.",
+  "full_desktop_accepted": false,
+  "all_33_catalogue_features_functional": false,
+  "full_parity": false
+}

@@ -2,6 +2,14 @@
 
 **Main `43dc29ae6a8656e744b919567ec6922cac498ff6` dan release tetap dibekukan. Rename RAPort OS belum dilakukan.**
 
+## Pemasang kandidat laptop berlog — tersedia, bukan full-desktop release
+
+Permintaan pengguna untuk melanjutkan pemasang kini diwujudkan pada `scripts/laptop_installer.py` dan `scripts/pasang-kandidat.sh`. Laporan preflight laptop yang diberikan pengguna cocok dengan target dasar Fedora45/Xfce/X11/x86_64/SELinux Enforcing. Pemasang dapat memasang **provider fitur yang tersedia dan add-on** secara eksplisit, dengan autentikasi normal, rencana, per-command stdout/stderr/waktu/exitcode, inventaris/delta RPM dan Flatpak, serta backup file lokal yang dapat dipulihkan tanpa menimpa edit pengguna. Tidak ada perubahan laptop dijalankan dari sesi ini.
+
+**Bukan installer lengkap33 fitur atau pengganti seluruh desktop.** Shell/layout dan integrasi admin yang belum diterima tetap diblokir; aset/helper/RPM asli tidak dibundel publik. Rollback otomatis hanya file add-on, bukan menghapus/mendowngrade dependency sistem. [Panduan pemasangan dan log](LAPTOP-CANDIDATE-INSTALLER.md).
+
+Audit integrasi nyata **48102643876 PASS**, source `22f267c5a18d093731260be2e28a04bf836687c2`, Fedora45/Python3.15.2: DNF/RPM aktual,34 entri rencana termasuk runtime GUI, provider native GI/GTK3 terselesaikan, inventaris RPM sebelum/sesudah sama, tidak memasang aplikasi katalog. Tes ini tidak memalsukan Xfce/SELinux di container dan tidak mengaku menguji PolicyKit/laptop. Run48102176537 sempat sukses perintah tetapi hasil klasifikasi provider ditolak setelah inspeksi menemukan bug format record DNF5; bug diperbaiki dan diberi regresi. [Rincian bukti](laptop-candidate-installer-actual-tests.json).
+
 ## Hasil paling baru — ikon aplikasi dan add-on, lulus terbatas
 
 **48093640913 SUCCESS**, source `af6f46b68c0e9eb195d059027c6dc8b1153f6db0`, RPM kandidat5.5.10. Bukti privat68 anggota terautentikasi; tiga frame asli Software/Settings/Power Tools diperiksa manual dan RGB diverifikasi. Semua26 tes fokus +11 aksi original Python +7 Software +11 Settings/theme lulus. Enam gate identitas/add-on wajib semuanya lulus. `DESERT-Dark → DESERT → hicolor` kini diikuti: actual WM_CLASS asli Software/Settings unik dan ikon custom aplikasi termuat cocok desktop entry, tanpa tabel manual. Metadata tujuh pin asli terselesaikan, bukan bukti semua jendela/pixel/grouping dock. Kegagalan dua gate ikon run48091003447 tetap disimpan sebagai kegagalan. Detail: [hasil identitas/add-on](application-identity-additive-tools-actual-result.json).
