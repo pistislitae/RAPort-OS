@@ -27,3 +27,15 @@ class RepositoryDiscovery(unittest.TestCase):
         self.assertLess(s.index('dnf search python3'),s.index('dnf -y install python3'))
         self.assertLess(s.index('apt search python3'),s.index('apt-get -y install python3'))
         self.assertIn('fedora:45',s);self.assertIn('ubuntu:26.04',s)
+
+    def test_file_provider_query_error_must_not_be_reported_as_absent_package(self):
+        root=Path(__file__).resolve().parents[1];s=(root/'ci/repository_package_discovery.py').read_text()
+        self.assertIn('metadata-query-failed-not-package-absence',s)
+        self.assertIn("flags=[] if capability.startswith('/')",s)
+        self.assertIn('discovery_completed_without_command_errors',s)
+    def test_actual_repo_install_has_independent_search_and_metadata_verification_before_mutation(self):
+        root=Path(__file__).resolve().parents[1];s=(root/'ci/verify_repository_runtime.py').read_text()
+        self.assertLess(s.index("['dnf','--cacheonly','search',name]"),s.index("'install',*PACKAGES"))
+        self.assertIn("x[4]=='Fedora Project'",s)
+        self.assertIn('all_required_modules_import_with_repository_Python314',s)
+        self.assertIn('size_match_alone_is_not_original_app_acceptance',s)

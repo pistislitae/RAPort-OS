@@ -16,3 +16,8 @@ class HonestDependencyClassification(unittest.TestCase):
     def test_original_app_variants_are_not_misclassified_as_generic_ubuntu_runtime(self):
         self.assertIn('original-desktop-variant',classify('/usr/share/desert-settings/apps-blur/desert-settings',True))
         self.assertIn('review-only',classify('/opt/desert-compat/greeter-review/bindings/_screensaver.so',True))
+
+    def test_private_native_build_is_explicitly_not_repository_package_compliance(self):
+        s=(Path(__file__).resolve().parents[1]/'ci/native_dependency_audit.py').read_text()
+        self.assertIn("'actual_Fedora_repository_packages_only_requirement_satisfied':False",s)
+        self.assertIn('private-source-build-not-actual-Fedora-repository-package',s)

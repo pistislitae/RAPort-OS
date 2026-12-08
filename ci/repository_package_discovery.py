@@ -40,18 +40,22 @@ def main():
         fmt=r'%{name}|%{evr}|%{arch}|%{repoid}|%{vendor}|%{sourcerpm}\n'
         def lookup(item):
             soname,capability=item
-            row=run(['dnf','--cacheonly','repoquery','--available','--whatprovides',capability,'--queryformat',fmt])
+            flags=[] if capability.startswith('/') else ['--cacheonly']
+            row=run(['dnf',*flags,'repoquery','--available','--whatprovides',capability,'--queryformat',fmt])
             providers=fedora_providers(row['stdout']) if row['returncode']==0 else []
             return {'original_required_soname':soname,'searched_term':search_term(soname) if soname else 'see-extra-search-terms','capability':capability,
               'repoquery_returncode':row['returncode'],'actual_repository_providers':providers,
-              'status':'candidate-not-ABI-or-action-accepted' if providers else 'unresolved-not-installed-not-substituted'}
-        items=[(s,s+'()(64bit)') for s in plan['sonames']]+[(None,c) for c in plan.get('extra_capabilities',[])]
+              'status':('metadata-query-failed-not-package-absence' if row['returncode']!=0 else ('candidate-not-ABI-or-action-accepted' if providers else 'no-provider-in-queried-enabled-repositories-not-substituted'))}
+        items=[(s,s+'()(64bit)') for s in plan['sonames']]+[(None,c) for c in plan.get('extra_capabilities',[]) if not c.startswith('/')]
         with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:mappings=list(pool.map(lookup,items))
+        # File capabilities can require uncached filelists: fetch normally, serially.
+        mappings.extend(lookup((None,c)) for c in plan.get('extra_capabilities',[]) if c.startswith('/'))
     raw=json.dumps(sorted(logs,key=lambda r:r['argv']),indent=2).encode();z=gzip.compress(raw,9,mtime=0)
     (out/(distro+'-actual-command-outputs.json.gz')).write_bytes(z)
     report={'distribution':distro,'os_release':release,'original_inventory_scope':plan['origin'],
       'original_selected_ELF_count':plan['original_ELF_count'],'original_soname_count':len(plan['sonames']),
       'actual_search_command_count':len(searches),'all_search_commands_executed':all(r['returncode'] is not None for r in searches),
+      'discovery_completed_without_command_errors':all(r['returncode']==0 for r in logs),
       'command_errors':[{'argv':r['argv'],'returncode':r['returncode'],'stderr':r['stderr'][-2500:]} for r in logs if r['returncode']!=0],
       'soname_mappings':mappings,'command_log_sha256':hashlib.sha256(raw).hexdigest(),
       'command_log_gzip_sha256':hashlib.sha256(z).hexdigest(),'packages_installed_by_this_script':False,
@@ -59,4 +63,5 @@ def main():
       'source_build_is_not_a_Fedora_repository_package':True,'ABI_API_original_UI_and_functional_tests_still_required':True}
     (out/(distro+'-repository-discovery.json')).write_text(json.dumps(report,indent=2))
     print(json.dumps({k:v for k,v in report.items() if k not in ['soname_mappings','os_release']},indent=2))
+    if not report['discovery_completed_without_command_errors']:raise SystemExit('Repository command errors are not package-absence or acceptance evidence')
 if __name__=='__main__':main()

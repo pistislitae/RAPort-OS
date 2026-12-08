@@ -76,7 +76,14 @@ def audit(destination):
     loaded=[]
     for path in sorted(mapped):
         rel=path.lstrip('/');loaded.append({'path':path,'classification':classify(path,rel in original,native),'rpm_owner':owner(path)})
-    report={'target':'Fedora45 XFCE X11 existing installation','original_ELF_inventory':entries,'original_ELF_count':len(entries),
+    private_built_runtime=[]
+    for rel,expected in native.items():
+        path=Path('/'+rel)
+        if not elf(path):continue
+        private_built_runtime.append({'path':str(path),'rpm_owner':owner(path),'classification':'private-source-build-not-actual-Fedora-repository-package','replacement_or_original_ABI_blocker_open':True})
+    report={'target':'Fedora45 XFCE X11 existing installation','private_source_built_ELF_runtime_migration_backlog':private_built_runtime,
+      'actual_Fedora_repository_packages_only_requirement_satisfied':False,
+      'source_build_does_not_count_as_Fedora_repository_provider':True,'original_ELF_inventory':entries,'original_ELF_count':len(entries),
       'actual_loaded_libraries_for_this_test_only':loaded,'native_provider_replacement_backlog':needs_native,'unresolved_static_dependencies':unresolved,
       'all_original_upstream_libraries_replaced_with_native_Fedora':not needs_native and not unresolved,
       'all_features_functionally_accepted':False,'not_an_entire_Ubuntu_OS_library_inventory':True,

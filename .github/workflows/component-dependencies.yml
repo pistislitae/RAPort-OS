@@ -66,13 +66,14 @@ jobs:
         run: |
           mkdir -p artifacts/repository-library-discovery
           if [ "$DISTRO" = fedora ]; then
-            docker run --rm -v "$PWD:/project" -w /project fedora:45 bash -euc '
+            docker run --rm -e GITHUB_ACTIONS=true -v "$PWD:/project" -w /project fedora:45 bash -euc '
               dnf -y makecache
               dnf search python3 > artifacts/repository-library-discovery/fedora-tooling-search.txt 2>&1
               dnf info python3 >> artifacts/repository-library-discovery/fedora-tooling-search.txt 2>&1
               dnf -y install python3
               dnf repolist > artifacts/repository-library-discovery/fedora-repositories.txt
               python3 ci/repository_package_discovery.py docs/repository-library-discovery-plan.json artifacts/repository-library-discovery
+              python3 ci/verify_repository_runtime.py artifacts/repository-library-discovery
             '
           else
             docker run --rm -v "$PWD:/project" -w /project ubuntu:26.04 bash -euc '
