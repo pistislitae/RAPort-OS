@@ -1,58 +1,153 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Strict XFCE/DNF-only GUI installer engine. Original assets never bundled.
-One stored DNF transaction, explicit GUI consent, normal pkexec authentication.
+"""XFCE/DNF5-only GUI installer engine (0.3.0) for Fedora 45 XFCE X11.
+Applies mandatory DESERT desktop profile + optional native DNF5 applications
+in one reviewed stored transaction with normal PolicyKit authentication.
 """
+import base64
 import fnmatch
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
+import shutil
 import stat
+import subprocess
 import time
 import uuid
+import xml.etree.ElementTree as ET
 import laptop_installer as core
 
-VERSION = '0.2.0'
-# Strict requested profile: generic GTK/Qt libraries are not desktop sessions.
-EXCLUDES = ['gnome-*', 'libgnome*', 'kde*', 'kf5-*', 'kf6-*', 'plasma*',
-            'kwin*', 'gdm', 'sddm*', 'mate-desktop*', 'cinnamon*', 'cosmic-*']
-# Independent curated native choices. These are NOT upstream paid feature parity.
-APPS = [
-    ('xfce-tools', 'Peralatan XFCE', ['catfish', 'xfce4-taskmanager', 'xfce4-screenshooter'], 'XFCE'),
-    ('archive', 'Arsip XFCE: Xarchiver + 7-Zip', ['xarchiver', '7zip', 'thunar-archive-plugin'], 'XFCE'),
-    ('media', 'Pemutar media Parole', ['parole'], 'XFCE'),
-    ('office', 'LibreOffice', ['libreoffice-writer', 'libreoffice-calc', 'libreoffice-impress', 'libreoffice-gtk3'], 'Produktivitas'),
-    ('firefox', 'Firefox', ['firefox'], 'Internet'),
-    ('chromium', 'Chromium', ['chromium'], 'Internet'),
-    ('wine', 'Wine + Winetricks', ['wine', 'winetricks', 'cabextract'], 'Kompatibilitas'),
-    ('steam', 'Steam (hanya jika repo yang sudah aktif menyediakan)', ['steam'], 'Gaming'),
-    ('gaming', 'MangoHud + GameMode', ['mangohud', 'gamemode'], 'Gaming'),
-    ('obs', 'OBS Studio', ['obs-studio'], 'Kreatif'),
-    ('gimp', 'GIMP', ['gimp'], 'Kreatif'),
-    ('inkscape', 'Inkscape', ['inkscape'], 'Kreatif'),
-    ('blender', 'Blender', ['blender'], 'Kreatif'),
-    ('audio', 'Ardour', ['ardour8'], 'Kreatif'),
-    ('notes', 'Xournal++', ['xournalpp'], 'Produktivitas'),
-    ('deskflow', 'Deskflow (perlu konfigurasi perangkat)', ['deskflow'], 'Produktivitas'),
-    ('backup', 'Restic + Borg (belum konfigurasi jadwal)', ['restic', 'borgbackup'], 'Backup'),
-    ('cloud', 'Rclone (belum login/konfigurasi cloud)', ['rclone'], 'Internet'),
-    ('downloader', 'yt-dlp', ['yt-dlp'], 'Internet'),
+VERSION = '0.3.0'
+
+# Exclude only competing desktop sessions & display managers so legitimate shared
+# libraries already installed on Fedora XFCE (e.g. mate-desktop-libs for atril,
+# gnome-icon-theme, kf6-* for kdenlive/kde-connect) never conflict in @System.
+EXCLUDES = [
+    'gnome-shell', 'gnome-shell-*', 'gnome-session', 'gnome-session-*',
+    'plasma-desktop', 'plasma-desktop-*', 'plasma-workspace', 'kwin', 'kwin-*',
+    'gdm', 'sddm', 'sddm-*', 'cinnamon-session*', 'mate-session-manager*', 'cosmic-session*',
 ]
+
+# Curated XFCE-compatible native DNF5 choices (unchecked by default in GUI).
+APPS = [
+    ('xfce-tools', 'Peralatan XFCE (Catfish, Task Manager, Screenshooter)', ['catfish', 'xfce4-taskmanager', 'xfce4-screenshooter'], 'XFCE'),
+    ('archive', 'Arsip XFCE: Xarchiver + 7-Zip + Plugin Thunar', ['xarchiver', '7zip', 'thunar-archive-plugin'], 'XFCE'),
+    ('media', 'Pemutar Media: VLC + Parole', ['vlc', 'parole'], 'Multimedia'),
+    ('office', 'LibreOffice Lengkap (Writer, Calc, Impress, GTK3)', ['libreoffice-writer', 'libreoffice-calc', 'libreoffice-impress', 'libreoffice-gtk3'], 'Produktivitas'),
+    ('firefox', 'Firefox Browser', ['firefox'], 'Internet'),
+    ('chromium', 'Chromium Browser', ['chromium'], 'Internet'),
+    ('wine', 'Kompatibilitas Aplikasi Windows: Wine + Winetricks', ['wine', 'winetricks', 'cabextract'], 'Kompatibilitas'),
+    ('steam', 'Steam (jika repositori aktif menyediakan)', ['steam'], 'Gaming'),
+    ('gaming', 'Optimasi Gaming: MangoHud + GameMode', ['mangohud', 'gamemode'], 'Gaming'),
+    ('obs', 'OBS Studio (Rekam Layar & Streaming)', ['obs-studio'], 'Kreatif'),
+    ('video-edit', 'Kdenlive (Editor Video)', ['kdenlive'], 'Kreatif'),
+    ('gimp', 'GIMP (Editor Gambar)', ['gimp'], 'Kreatif'),
+    ('inkscape', 'Inkscape (Desain Vektor)', ['inkscape'], 'Kreatif'),
+    ('blender', 'Blender (3D & Animasi)', ['blender'], 'Kreatif'),
+    ('audio', 'Ardour 8 (Studio Audio / DAW)', ['ardour8'], 'Kreatif'),
+    ('notes', 'Xournal++ (Catatan & Anotasi PDF)', ['xournalpp'], 'Produktivitas'),
+    ('deskflow', 'Deskflow (Berbagi Keyboard/Mouse Antar PC)', ['deskflow'], 'Produktivitas'),
+    ('kdeconnect', 'KDE Connect (Integrasi Ponsel Android)', ['kde-connect'], 'Utilitas'),
+    ('backup', 'Cadangan Sistem: Timeshift + Restic + Borg', ['timeshift', 'restic', 'borgbackup'], 'Backup'),
+    ('partition', 'Manajemen Disk: GParted', ['gparted'], 'Utilitas'),
+    ('cloud', 'Sinkronisasi Cloud: Rclone', ['rclone'], 'Internet'),
+    ('downloader', 'Pengunduh Media: yt-dlp', ['yt-dlp'], 'Internet'),
+]
+
 REQUIRED_HASHES = core.ROOT / 'docs/desert-theme-required-hashes.json'
-BASE_SETTINGS = [('xsettings', '/Net/ThemeName', 'DESERT-Dark'),
-                 ('xsettings', '/Net/IconThemeName', 'DESERT-Dark'),
-                 ('xfwm4', '/general/theme', 'DESERT')]
+PROFILE_ROOT = Path('/opt/desert-compat/profile')
+
+BASE_SETTINGS = [
+    ('xsettings', '/Net/ThemeName', 'DESERT-Dark'),
+    ('xsettings', '/Net/IconThemeName', 'DESERT-Dark'),
+    ('xfwm4', '/general/theme', 'DESERT-Dark'),
+]
+
+DESERT_XFCONF_SETTINGS = [
+    ('xsettings', '/Net/ThemeName', 'string', 'DESERT-Dark'),
+    ('xsettings', '/Net/IconThemeName', 'string', 'DESERT-Dark'),
+    ('xsettings', '/Net/SoundThemeName', 'string', 'desert'),
+    ('xsettings', '/Gtk/CursorThemeName', 'string', 'DESERT'),
+    ('xsettings', '/Gtk/CursorThemeSize', 'int', '16'),
+    ('xsettings', '/Gtk/DecorationLayout', 'string', 'close,minimize,maximize:'),
+    ('xsettings', '/Gtk/FontName', 'string', 'DESERT 12'),
+    ('xsettings', '/Gtk/MonospaceFontName', 'string', 'Monospace 12'),
+    ('xsettings', '/Gtk/DialogsUseHeader', 'bool', 'false'),
+    ('xsettings', '/Gtk/MenuImages', 'bool', 'true'),
+    ('xsettings', '/Gtk/ButtonImages', 'bool', 'true'),
+    ('xsettings', '/Xfce/SyncThemes', 'bool', 'true'),
+    ('xfwm4', '/general/theme', 'string', 'DESERT-Dark'),
+    ('xfwm4', '/general/button_layout', 'string', 'CHM|'),
+    ('xfwm4', '/general/title_font', 'string', 'DESERT Medium 12'),
+    ('xfwm4', '/general/title_alignment', 'string', 'center'),
+    ('xfwm4', '/general/borderless_maximize', 'bool', 'true'),
+    ('xfwm4', '/general/titleless_maximize', 'bool', 'true'),
+    ('xfwm4', '/general/placement_mode', 'string', 'center'),
+    ('xfwm4', '/general/tile_on_move', 'bool', 'true'),
+    ('xfwm4', '/general/snap_to_border', 'bool', 'true'),
+    ('xfwm4', '/general/use_compositing', 'bool', 'true'),
+    ('xfce4-notifyd', '/theme', 'string', 'DESERT'),
+    ('xfce4-notifyd', '/notify-location', 'uint', '2'),
+]
+
+STATIC_PROFILE_RELPATHS = [
+    '.config/skippy-xd/skippy-xd.rc',
+    '.config/xfce4/helpers.rc',
+    '.config/xfce4/panel/default.xml',
+    '.config/xfce4/panel/docklike-19.rc',
+    '.config/xfce4/panel/launcher-16/xfdashboard.desktop',
+    '.config/xfce4/panel/wckbuttons-3.rc',
+]
+
+ALLOWED_RESTORE_CHANNELS = {'xsettings', 'xfwm4', 'xfce4-notifyd', 'xfce4-desktop', 'xfce4-panel'}
+
+GLOBALMENU_XINITRC = (
+    '#!/bin/sh\n'
+    '# DESERT GUI Installer globalmenu session wrapper v1\n'
+    'if [ -f /usr/lib64/gtk-3.0/modules/libunity-gtk-module.so ]; then\n'
+    '  export GTK_MODULES="${GTK_MODULES:+$GTK_MODULES:}unity-gtk-module"\n'
+    '  export UBUNTU_MENUPROXY=1\n'
+    'elif [ -f /usr/lib64/gtk-3.0/modules/libappmenu-gtk-module.so ]; then\n'
+    '  export GTK_MODULES="${GTK_MODULES:+$GTK_MODULES:}appmenu-gtk-module"\n'
+    '  export UBUNTU_MENUPROXY=1\n'
+    'fi\n'
+    'exec /etc/xdg/xfce4/xinitrc "$@"\n'
+)
+
+DNF5_REPAIR_SCRIPT = (
+    'import os, pathlib\n'
+    'for base in ("/usr/lib/sysimage/libdnf5", "/var/cache/libdnf5"):\n'
+    '    root = pathlib.Path(base)\n'
+    '    if not root.exists() or root.is_symlink():\n'
+    '        continue\n'
+    '    os.chmod(root, 0o755)\n'
+    '    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):\n'
+    '        dp = pathlib.Path(dirpath)\n'
+    '        if not dp.is_symlink():\n'
+    '            os.chmod(dp, 0o755)\n'
+    '        for fn in filenames:\n'
+    '            fp = dp / fn\n'
+    '            if not fp.is_symlink() and (base.startswith("/usr/lib/sysimage") or fp.suffix in {".toml", ".solv", ".solvx", ".xml", ".gz", ".zst", ".yaml"}):\n'
+    '                if fp.name != "tempfiles.json" and not fp.name.endswith(".lock"):\n'
+    '                    os.chmod(fp, 0o644)\n'
+)
 
 
 def forbidden(name):
     return any(fnmatch.fnmatchcase(name, pattern) for pattern in EXCLUDES)
 
 
-def options():
-    return ['--setopt=install_weak_deps=False', '--setopt=allow_vendor_change=False',
-            '--exclude=' + ','.join(EXCLUDES)]
+def options(extra_repos=None):
+    opts = [
+        '--setopt=install_weak_deps=False',
+        '--setopt=allow_vendor_change=False',
+        '--exclude=' + ','.join(EXCLUDES),
+    ]
+    for repo in (extra_repos or []):
+        opts.append('--enable-repo=' + repo)
+    return opts
 
 
 def app_selection(ids):
@@ -60,6 +155,41 @@ def app_selection(ids):
     if len(ids) != len(set(ids)) or any(i not in known for i in ids):
         raise ValueError('Unknown/duplicate application selection')
     return sorted({p for ident, _, packages, _ in APPS if ident in ids for p in packages})
+
+
+def dnf5_state_unreadable(sysimage=Path('/usr/lib/sysimage/libdnf5')):
+    """Detect upstream dnf5#1908 0600 system-state files before running unprivileged dnf5."""
+    sysimage = Path(sysimage)
+    if not sysimage.exists():
+        return False
+    if not os.access(sysimage, os.R_OK | os.X_OK):
+        return True
+    try:
+        entries = list(sysimage.iterdir())
+    except PermissionError:
+        return True
+    for entry in entries:
+        if entry.is_symlink():
+            continue
+        try:
+            is_dir = entry.is_dir()
+            is_file = entry.is_file()
+        except PermissionError:
+            return True
+        if is_dir:
+            if not os.access(entry, os.R_OK | os.X_OK):
+                return True
+            try:
+                subentries = list(entry.iterdir())
+            except PermissionError:
+                return True
+            for sub in subentries:
+                if not sub.is_symlink() and not os.access(sub, os.R_OK):
+                    return True
+        elif is_file and entry.suffix in {'.toml', '.json', '.xml'}:
+            if not os.access(entry, os.R_OK):
+                return True
+    return False
 
 
 def tree_digest(root):
@@ -80,45 +210,166 @@ def inspect_transaction(root):
     value = json.loads(p.read_text())
     if not isinstance(value, dict) or not isinstance(value.get('rpms'), list):
         raise ValueError('Unknown DNF5 transaction schema; inspect logs, do not auto-approve')
-    rows = []
+    parsed = []
     for row in value['rpms']:
         if not isinstance(row, dict) or not isinstance(row.get('nevra'), str) or not isinstance(row.get('action'), str):
             raise ValueError('Unknown DNF5 package entry')
-        # NEVRA always has name-version-release.arch, with optional epoch.
         nevra = row['nevra']
         name = nevra.rsplit('-', 2)[0]
         if not core.NAME.fullmatch(name):
             raise ValueError('Malformed stored NEVRA')
-        if forbidden(name):
-            raise ValueError('Non-XFCE dependency blocked: ' + name)
+        parsed.append({'name': name, 'nevra': nevra, 'action': row['action']})
+    installing_openh264 = any(
+        r['name'] == 'openh264' and r['action'].lower() in {'install', 'upgrade', 'reinstall'}
+        for r in parsed
+    )
+    for row in parsed:
+        name = row['name']
         action = row['action'].lower()
-        if action not in {'install', 'upgrade', 'reinstall', 'replaced', 'reason change'}:
-            raise ValueError('Unapproved package action: ' + row['action'])
-        rows.append({'name': name, 'nevra': nevra, 'action': row['action']})
-    return rows
+        if action in {'install', 'upgrade', 'reinstall'} and forbidden(name):
+            raise ValueError('Non-XFCE desktop session dependency blocked: ' + name)
+        if action in {'install', 'upgrade', 'reinstall', 'replaced', 'reason change'}:
+            continue
+        # Allow Fedora's stub noopenh264 placeholder to be replaced by real Cisco openh264.
+        if name == 'noopenh264' and action in {'remove', 'obsoleted'} and installing_openh264:
+            continue
+        raise ValueError('Unapproved package action: ' + row['action'] + ' (' + name + ')')
+    return parsed
+
+
+def detect_screen_geometry(run_fn):
+    """Return primary connected monitor (width, height) via xrandr, defaulting to (1920, 1080)."""
+    try:
+        r = run_fn(['/usr/bin/xrandr', '--query'])
+        if r['returncode'] == 0:
+            text = r['stdout']
+            m = re.search(r'\bconnected\s+primary\s+(\d+)x(\d+)\+', text)
+            if not m:
+                m = re.search(r'\bconnected\s+(\d+)x(\d+)\+', text)
+            if m:
+                w, h = int(m.group(1)), int(m.group(2))
+                if w >= 800 and h >= 600:
+                    return w, h
+    except Exception:
+        pass
+    return 1920, 1080
+
+
+def build_panel_xfconf_commands(panel_xml_path, width=1920, height=1080, plugin_dir=Path('/usr/share/xfce4/panel/plugins'), xfdashboard_bin=Path('/usr/bin/xfdashboard')):
+    """Convert DESERT xfce4-panel.xml into ordered xfconf-query commands adapted to screen size & installed plugins."""
+    tree = ET.parse(panel_xml_path)
+    root = tree.getroot()
+    plugin_nodes = root.findall('./property[@name="plugins"]/property')
+    missing = set()
+    plugin_map = {}
+    for node in plugin_nodes:
+        pid = node.get('name', '').replace('plugin-', '')
+        ident = node.get('value', '')
+        plugin_map[pid] = ident
+        if ident and not (Path(plugin_dir) / (ident + '.desktop')).is_file():
+            missing.add(pid)
+        if pid == '16' and ident == 'launcher' and not Path(xfdashboard_bin).is_file():
+            missing.add(pid)
+
+    commands = [
+        ['/usr/bin/xfconf-query', '-c', 'xfce4-panel', '-p', '/configver', '-n', '-t', 'int', '-s', '2'],
+    ]
+    panels_prop = root.find('./property[@name="panels"]')
+    if panels_prop is None:
+        return commands
+    panel_ids = [v.get('value') for v in panels_prop.findall('./value') if v.get('value')]
+    if panel_ids:
+        cmd = ['/usr/bin/xfconf-query', '-c', 'xfce4-panel', '-p', '/panels', '-n', '-a']
+        for pid in panel_ids:
+            cmd += ['-t', 'int', '-s', str(pid)]
+        commands.append(cmd)
+
+    positions = {
+        'panel-1': f'p=6;x={width // 2};y=14',
+        'panel-2': f'p=8;x=14;y={max(64, height - 33)}',
+        'panel-3': f'p=10;x={width // 2};y={max(64, height - 28)}',
+        'panel-4': f'p=4;x={max(100, width - 101)};y={max(64, height - 29)}',
+    }
+
+    def emit_node(node, prefix):
+        name = node.get('name')
+        ptype = node.get('type')
+        if not name or not ptype:
+            return
+        path = f'{prefix}/{name}'
+        if ptype == 'empty':
+            for child in node.findall('./property'):
+                emit_node(child, path)
+        elif ptype == 'array':
+            values = []
+            for v in node.findall('./value'):
+                vtype = v.get('type', 'string')
+                val = v.get('value', '')
+                if name == 'plugin-ids' and val in missing:
+                    continue
+                values.append((vtype, val))
+            if values:
+                cmd = ['/usr/bin/xfconf-query', '-c', 'xfce4-panel', '-p', path, '-n', '-a']
+                for vtype, val in values:
+                    cmd += ['-t', vtype, '-s', val]
+                commands.append(cmd)
+        else:
+            val = node.get('value', '')
+            if name == 'autohide-behavior':
+                val = '0'
+            elif name == 'position' and prefix.rsplit('/', 1)[-1] in positions:
+                val = positions[prefix.rsplit('/', 1)[-1]]
+            commands.append(['/usr/bin/xfconf-query', '-c', 'xfce4-panel', '-p', path, '-n', '-t', ptype, '-s', val])
+
+    for pnode in panels_prop.findall('./property'):
+        emit_node(pnode, '/panels')
+
+    plugins_root = root.find('./property[@name="plugins"]')
+    if plugins_root is not None:
+        for pnode in plugins_root.findall('./property'):
+            pid = pnode.get('name', '').replace('plugin-', '')
+            if pid in missing:
+                continue
+            ident = pnode.get('value', '')
+            if ident:
+                commands.append(['/usr/bin/xfconf-query', '-c', 'xfce4-panel', '-p', f'/plugins/plugin-{pid}', '-n', '-t', 'string', '-s', ident])
+            for child in pnode.findall('./property'):
+                emit_node(child, f'/plugins/plugin-{pid}')
+    return commands
 
 
 class Engine:
     def __init__(self, home=None, notify=None):
         if os.getuid() == 0:
-            raise RuntimeError('Buka sebagai pengguna desktop, bukan sudo/root')
+            raise RuntimeError('Buka sebagai pengguna desktop biasa, bukan sudo/root')
         self.home = Path.home() if home is None else Path(home)
-        os.umask(0o077)
         base = core.safe_path(self.home, '.local/state/desert-gui-installer')
         base.mkdir(parents=True, exist_ok=True, mode=0o700)
-        self.lock = core.safe_path(self.home, '.local/state/desert-gui-installer/installer.lock').open('a')
+        os.chmod(base, 0o700)
+        lock_file = core.safe_path(self.home, '.local/state/desert-gui-installer/installer.lock')
+        self.lock = lock_file.open('a')
+        os.chmod(lock_file, 0o600)
         try:
             core.fcntl.flock(self.lock, core.fcntl.LOCK_EX | core.fcntl.LOCK_NB)
         except Exception:
             self.lock.close()
-            raise RuntimeError('Pemasang GUI lain masih aktif')
+            raise RuntimeError('Pemasang GUI DESERT lain masih aktif')
         self.notify = notify or (lambda text: None)
-        self.journal = core.Journal(base / (time.strftime('%Y%m%dT%H%M%S') + '-' + uuid.uuid4().hex[:8]),
-                                    on_output=lambda stream, text: self.notify(text))
-        self.report = {'version': VERSION, 'status': 'opened', 'mandatory_desert': True,
-                       'backend': 'DNF5 only', 'flatpak_used': False, 'optional_apps': [],
-                       'full_Pro_parity': False, 'full_Desert_behavior_accepted': False,
-                       'package_rollback_automatic': False}
+        self.journal = core.Journal(
+            base / (time.strftime('%Y%m%dT%H%M%S') + '-' + uuid.uuid4().hex[:8]),
+            on_output=lambda stream, text: self.notify(text),
+        )
+        self.report = {
+            'version': VERSION,
+            'status': 'opened',
+            'mandatory_desert': True,
+            'backend': 'DNF5 only',
+            'flatpak_used': False,
+            'optional_apps': [],
+            'full_Pro_parity': False,
+            'full_Desert_behavior_accepted': False,
+            'package_rollback_automatic': False,
+        }
         self.prepared = None
         self.save()
 
@@ -132,28 +383,64 @@ class Engine:
         core.atomic(self.journal.directory / 'gui-report.txt', json.dumps(self.report, indent=2, ensure_ascii=False).encode())
         self.notify(self.report['status'])
 
-    def command(self, argv, timeout=300):
-        self.notify('$ ' + ' '.join(argv))
-        r = self.journal.command(argv, timeout=timeout)
-        if r.get('error') or r['returncode'] != 0:
+    def command(self, argv, timeout=300, check=True, stream_output=True):
+        if stream_output:
+            self.notify('$ ' + ' '.join(argv))
+        r = self.journal.command(argv, timeout=timeout, stream_output=stream_output)
+        if check and (r.get('error') or r['returncode'] != 0):
             raise RuntimeError('Perintah gagal/dibatalkan; lihat command ' + r['id'])
         return r
+
+    def ensure_dnf5_readable(self):
+        """Automatically repair /usr/lib/sysimage/libdnf5 permissions if locked by old umask 0077."""
+        if not dnf5_state_unreadable():
+            return False
+        self.notify(
+            'Mendeteksi file state DNF5 (/usr/lib/sysimage/libdnf5/packages.toml) terkunci izin 0600 '
+            '(bug dnf5#1908 dari umask ketat sebelumnya). Meminta autentikasi PolicyKit sekali untuk '
+            'memulihkan izin baca standar Fedora (0755/0644)...'
+        )
+        self.command(['/usr/bin/pkexec', '/usr/bin/python3', '-I', '-c', DNF5_REPAIR_SCRIPT], timeout=120)
+        if dnf5_state_unreadable():
+            raise RuntimeError('Izin baca /usr/lib/sysimage/libdnf5 masih terkunci setelah perbaikan')
+        self.notify('Izin baca /usr/lib/sysimage/libdnf5 berhasil dipulihkan ke standar Fedora (0755/0644).')
+        return True
 
     def target(self):
         facts = core.collect()
         core.write_json(self.journal.directory / 'preflight.json', facts)
         if not facts['all_candidate_target_facts_match'] or facts['SELinux_mode'] != 'Enforcing':
-            raise RuntimeError('Wajib Fedora45/XFCE/X11/x86_64 dan SELinux Enforcing')
+            raise RuntimeError('Wajib Fedora 45 / XFCE / X11 / x86_64 dengan SELinux Enforcing')
         if not Path('/usr/bin/dnf5').is_file() or not Path('/usr/bin/pkexec').is_file():
-            raise RuntimeError('DNF5/PolicyKit native tidak ditemukan')
+            raise RuntimeError('DNF5 / PolicyKit native tidak ditemukan')
 
     def validate_shadows(self):
-        for suffix in ['.themes/DESERT', '.themes/DESERT-Dark', '.local/share/themes/DESERT',
-                       '.local/share/themes/DESERT-Dark', '.icons/DESERT', '.icons/DESERT-Dark',
-                       '.local/share/icons/DESERT', '.local/share/icons/DESERT-Dark']:
+        for suffix in [
+            '.themes/DESERT', '.themes/DESERT-Dark', '.local/share/themes/DESERT',
+            '.local/share/themes/DESERT-Dark', '.icons/DESERT', '.icons/DESERT-Dark',
+            '.local/share/icons/DESERT', '.local/share/icons/DESERT-Dark',
+        ]:
             shadow = self.home / suffix
             if shadow.exists() or shadow.is_symlink():
-                raise RuntimeError('Tema pengguna dapat menutupi sumber asli; tinjau tanpa menghapus: ' + str(shadow))
+                raise RuntimeError('Tema lokal pengguna dapat menutupi aset sistem DESERT; pindahkan dulu: ' + str(shadow))
+
+    def base_already_installed(self):
+        try:
+            expected = json.loads(REQUIRED_HASHES.read_text())
+            for name, digest in expected.items():
+                p = Path(name)
+                if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest() != digest:
+                    return False
+            q = self.command(
+                ['/usr/bin/rpm', '-q', '--qf', '%{NAME}|%{VERSION}|%{RELEASE}|%{ARCH}', 'desert-original-evaluation'],
+                check=False, stream_output=False,
+            )
+            if q['returncode'] != 0 or q['stdout'].strip() != core.ORIGINAL_NEVRA:
+                return False
+            v = self.command(['/usr/bin/rpm', '-V', 'desert-original-evaluation'], check=False, stream_output=False)
+            return v['returncode'] == 0
+        except Exception:
+            return False
 
     def validate_theme(self):
         self.validate_shadows()
@@ -161,109 +448,411 @@ class Engine:
         for name, digest in expected.items():
             p = Path(name)
             if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest() != digest:
-                raise RuntimeError('Basis DESERT asli belum tersedia/berbeda: ' + name)
+                raise RuntimeError('Basis DESERT belum terpasang atau tidak sesuai: ' + name)
         metadata = self.command(['/usr/bin/rpm', '-q', '--qf', '%{NAME}|%{VERSION}|%{RELEASE}|%{ARCH}', 'desert-original-evaluation'])
         if metadata['stdout'].strip() != core.ORIGINAL_NEVRA:
-            raise RuntimeError('Tema wajib harus berasal dari RPM asli kandidat yang sudah diverifikasi')
+            raise RuntimeError('Paket basis DESERT harus berasal dari RPM kandidat 5.5.10 yang terverifikasi')
         self.command(['/usr/bin/rpm', '-V', 'desert-original-evaluation'])
         return True
 
     def prepare(self, ids, original_rpm=None):
         self.prepared = None
         self.report.update(status='memeriksa_dan_merencanakan', selected=ids, original_rpm_requested=bool(original_rpm))
-        self.report['optional_apps'] = [{'id': ident, 'name': title, 'selected': ident in ids,
-                                        'packages': deps, 'status': 'selected' if ident in ids else 'not_selected',
-                                        'functional_acceptance': False}
-                                       for ident, title, deps, _ in APPS]
+        self.report['optional_apps'] = [
+            {
+                'id': ident,
+                'name': title,
+                'selected': ident in ids,
+                'packages': deps,
+                'status': 'selected' if ident in ids else 'not_selected',
+                'functional_acceptance': False,
+            }
+            for ident, title, deps, _ in APPS
+        ]
         self.save()
         self.target()
-        self.validate_shadows()  # Reject BEFORE even planning an original-RPM + apps transaction.
-        packages = app_selection(ids)
-        if original_rpm:
-            # Reviewed private candidate only, validated BEFORE any package changes.
+        self.validate_shadows()
+        selected_packages = app_selection(ids)
+        for package in selected_packages:
+            if forbidden(package):
+                raise RuntimeError('Paket sesi non-XFCE tidak diizinkan: ' + package)
+
+        if not original_rpm and not self.base_already_installed():
+            # Fail closed before running package queries if mandatory DESERT base is absent.
+            self.validate_theme()
+
+        repaired = self.ensure_dnf5_readable()
+        self.report['dnf5_sysimage_permissions_repaired'] = repaired
+
+        if original_rpm and not self.base_already_installed():
             core.validate_original(self.journal, original_rpm)
-            # Old helper RPM has no accepted strict-XFCE dependency proof. Do not sneak it
-            # around the same solver exclusions used for selected applications.
-            packages.append(str(Path(original_rpm).resolve()))
-        else:
-            self.validate_theme()  # Mandatory: never install apps-only and call Desert done.
+
         before = core.installed_inventory(self.journal)
         core.write_json(self.journal.directory / 'rpm-before.json', before)
-        for package in packages:
-            if not package.startswith('/') and forbidden(package):
-                raise RuntimeError('Forbidden selected package: ' + package)
-        stored = self.journal.directory / ('dnf-stored-' + uuid.uuid4().hex[:8])
-        if packages:
-            # DNF stores solver output; no catalogue app is installed here.
-            self.command(['/usr/bin/dnf5', *options(), '--assumeyes', 'install', '--no-allow-downgrade',
-                          '--store=' + str(stored), *packages], timeout=1800)
-            rows = inspect_transaction(stored)
-            hashes = tree_digest(stored)
+        installed_names = {k.rsplit('.', 1)[0] for k in before}
+        self.notify(f'Inventaris sistem tercatat: {len(installed_names)} paket RPM terpasang.')
+
+        dnf_targets = []
+        extra_repos = []
+        base_installed = 'desert-original-evaluation' in installed_names and self.base_already_installed()
+        if base_installed:
+            self.notify('Basis DESERT (desert-original-evaluation 5.5.10) sudah terpasang & utuh; melewati pemasangan ulang RPM basis.')
+            if 'unity-gtk3-module' not in installed_names:
+                dnf_targets.append('unity-gtk3-module')
+        elif original_rpm:
+            dnf_targets.append(str(Path(original_rpm).resolve()))
+            if 'openh264' not in installed_names:
+                dnf_targets.append('openh264')
+                if Path('/etc/yum.repos.d/fedora-cisco-openh264.repo').is_file():
+                    extra_repos.append('fedora-cisco-openh264')
+            if 'unity-gtk3-module' not in installed_names:
+                dnf_targets.append('unity-gtk3-module')
         else:
-            rows, hashes = [], {}
-        self.prepared = {'selected': list(ids), 'packages': packages, 'before': before,
-                         'stored': str(stored) if packages else None, 'stored_hashes': hashes,
-                         'resolved_transaction': rows, 'original_rpm': str(original_rpm) if original_rpm else None}
-        self.report.update(status='rencana_siap_belum_dipasang', plan=self.prepared,
-                           mandatory_theme_status='will_verify_after_RPM' if original_rpm else 'original_theme_files_verified')
+            self.validate_theme()
+
+        already_present = [p for p in selected_packages if p in installed_names]
+        missing_selected = [p for p in selected_packages if p not in installed_names]
+        if already_present:
+            self.notify('Aplikasi pilihan yang sudah terpasang di laptop (dilewati dari unduhan ulang): ' + ', '.join(already_present))
+        dnf_targets.extend(missing_selected)
+
+        stored = self.journal.directory / ('dnf-stored-' + uuid.uuid4().hex[:8])
+        rows, hashes = [], {}
+        stored_path = None
+        if dnf_targets:
+            self.command(
+                ['/usr/bin/dnf5', *options(extra_repos), '--assumeyes', 'install', '--no-allow-downgrade',
+                 '--store=' + str(stored), *dnf_targets],
+                timeout=1800,
+            )
+            if (stored / 'transaction.json').is_file():
+                rows = inspect_transaction(stored)
+                if rows:
+                    hashes = tree_digest(stored)
+                    stored_path = str(stored)
+            if not rows:
+                self.notify('DNF5 melaporkan semua target paket sudah terpenuhi (Nothing to do).')
+        else:
+            self.notify('Semua paket basis & pilihan sudah terpasang; siap menerapkan profil penuh desktop DESERT.')
+
+        self.prepared = {
+            'selected': list(ids),
+            'packages': dnf_targets,
+            'extra_repos': extra_repos,
+            'already_installed_selected': already_present,
+            'before': before,
+            'stored': stored_path,
+            'stored_hashes': hashes,
+            'resolved_transaction': rows,
+            'original_rpm': str(original_rpm) if (original_rpm and not base_installed) else None,
+        }
+        self.report.update(
+            status='rencana_siap_belum_dipasang',
+            plan=self.prepared,
+            mandatory_theme_status='will_verify_after_RPM' if self.prepared['original_rpm'] else 'original_theme_files_verified',
+        )
         self.save()
         return self.prepared
 
+    def _xfconf_get(self, channel, prop):
+        r = self.command(['/usr/bin/xfconf-query', '-c', channel, '-p', prop], check=False, stream_output=False)
+        if r['returncode'] != 0:
+            return False, None
+        return True, r['stdout'].rstrip('\n')
+
+    def _xfconf_set(self, channel, prop, ptype, value, existed=True):
+        argv = ['/usr/bin/xfconf-query', '-c', channel, '-p', prop]
+        if not existed:
+            argv += ['-n', '-t', ptype]
+        argv += ['-s', str(value)]
+        r = self.command(argv, check=False)
+        if r['returncode'] != 0 and existed:
+            # Property might not exist yet on a fresh XFCE user channel; create with explicit type.
+            self.command(['/usr/bin/xfconf-query', '-c', channel, '-p', prop, '-n', '-t', ptype, '-s', str(value)])
+
+    def _discover_wallpaper_targets(self):
+        wallpaper = '/usr/share/backgrounds/DESERT-v1.jpg'
+        if not Path(wallpaper).is_file():
+            wallpaper = '/usr/share/backgrounds/DESERT-default.jpg'
+        if not Path(wallpaper).is_file():
+            return []
+        listed = self.command(['/usr/bin/xfconf-query', '-c', 'xfce4-desktop', '-l'], check=False, stream_output=False)
+        existing_props = set(listed['stdout'].splitlines()) if listed['returncode'] == 0 else set()
+        last_images = {p for p in existing_props if p.endswith('/last-image')}
+        if not last_images:
+            last_images.update(f'/backdrop/screen0/monitor0/workspace{w}/last-image' for w in range(4))
+        xr = self.command(['/usr/bin/xrandr', '--query'], check=False, stream_output=False)
+        if xr['returncode'] == 0:
+            for mon in re.findall(r'^([A-Za-z0-9_-]+)\s+connected', xr['stdout'], re.M):
+                for w in range(4):
+                    last_images.add(f'/backdrop/screen0/monitor{mon}/workspace{w}/last-image')
+        targets = []
+        for p in sorted(last_images):
+            prefix = p.rsplit('/', 1)[0]
+            targets.append(('xfce4-desktop', p, 'string', wallpaper))
+            targets.append(('xfce4-desktop', prefix + '/image-style', 'int', '5'))
+        return targets
+
     def apply_theme(self):
+        """Apply mandatory DESERT theme; when /opt/desert-compat/profile exists, apply full DESERT desktop setup."""
         self.validate_theme()
+        if not PROFILE_ROOT.is_dir():
+            # Minimal fallback / unit-test path when /opt/desert-compat/profile is not mounted.
+            entries = []
+            for channel, prop, desired in BASE_SETTINGS:
+                r = self.command(['/usr/bin/xfconf-query', '-c', channel, '-p', prop])
+                old = r['stdout'].rstrip('\n')
+                if '\n' in old:
+                    raise RuntimeError('Unexpected non-scalar XFCE theme property')
+                entries.append({'channel': channel, 'property': prop, 'before': old, 'applied': desired, 'written': False})
+            core.write_json(self.journal.directory / 'theme-backup.json', {'schema': 1, 'entries': entries})
+            try:
+                for row in entries:
+                    row['write_started'] = True
+                    core.write_json(self.journal.directory / 'theme-backup.json', {'schema': 1, 'entries': entries})
+                    self.command(['/usr/bin/xfconf-query', '-c', row['channel'], '-p', row['property'], '-s', row['applied']])
+                    row['written'] = True
+                    core.write_json(self.journal.directory / 'theme-backup.json', {'schema': 1, 'entries': entries})
+                for row in entries:
+                    current = self.command(['/usr/bin/xfconf-query', '-c', row['channel'], '-p', row['property']])
+                    if current['stdout'].rstrip('\n') != row['applied']:
+                        raise RuntimeError('XFCE did not retain the mandatory Desert theme value')
+            except Exception:
+                self.restore_theme(self.journal.directory)
+                raise
+            return {'status': 'applied_and_xfconf_readback_verified', 'settings': entries, 'full_desktop_profile_applied': False}
+
+        # Full DESERT desktop setup matching verified Fedora 45 XFCE X11 profile (run 48093640913).
+        if Path('/usr/bin/fc-cache').is_file() and Path('/usr/share/fonts/truetype/DESERT').is_dir():
+            self.command(['/usr/bin/fc-cache', '-f', '/usr/share/fonts/truetype/DESERT'], check=False)
+
+        all_settings = list(DESERT_XFCONF_SETTINGS) + self._discover_wallpaper_targets()
         entries = []
-        for channel, prop, desired in BASE_SETTINGS:
-            r = self.command(['/usr/bin/xfconf-query', '-c', channel, '-p', prop])
-            old = r['stdout'].rstrip('\n')
-            if '\n' in old:
-                raise RuntimeError('Unexpected non-scalar XFCE theme property')
-            entries.append({'channel': channel, 'property': prop, 'before': old, 'applied': desired, 'written': False})
-        # Back up all actual string values before modifying any property.
-        core.write_json(self.journal.directory / 'theme-backup.json', {'entries': entries})
+        for channel, prop, ptype, desired in all_settings:
+            existed, old = self._xfconf_get(channel, prop)
+            if old is not None and '\n' in old:
+                continue
+            entries.append({
+                'channel': channel,
+                'property': prop,
+                'type': ptype,
+                'existed': existed,
+                'before': old,
+                'applied': str(desired),
+                'written': False,
+            })
+
+        # Snapshot static files & panel XML before modifying anything.
+        file_backups = []
+        tracked_rels = list(STATIC_PROFILE_RELPATHS) + [
+            '.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml',
+            '.config/xfce4/xinitrc',
+        ]
+        for rel in tracked_rels:
+            dst = core.safe_path(self.home, rel)
+            if dst.exists() and not dst.is_file():
+                raise RuntimeError('Path konfigurasi bukan file biasa: ' + str(dst))
+            file_backups.append({
+                'relpath': rel,
+                'existed': dst.is_file(),
+                'before_b64': base64.b64encode(dst.read_bytes()).decode() if dst.is_file() else None,
+                'mode': stat.S_IMODE(dst.stat().st_mode) if dst.is_file() else None,
+                'applied_sha256': None,
+            })
+
+        backup_doc = {
+            'schema': 2,
+            'entries': entries,
+            'files': file_backups,
+            'identity_applied': False,
+            'panel_applied': False,
+        }
+        core.write_json(self.journal.directory / 'theme-backup.json', backup_doc)
+
         try:
+            # 1. Copy static DESERT RC & launcher files (docklike, wckbuttons, skippy-xd, helpers, default panel).
+            backup_by_rel = {f['relpath']: f for f in file_backups}
+            for rel in STATIC_PROFILE_RELPATHS:
+                src = PROFILE_ROOT / rel
+                if not src.is_file() or src.is_symlink():
+                    continue
+                data = src.read_bytes()
+                if src.suffix in {'.xml', '.rc', '.desktop', '.css', '.ini'}:
+                    data = data.replace(b'/home/compat', str(self.home).encode()).replace(b'/home/desert', str(self.home).encode())
+                dst = core.safe_path(self.home, rel)
+                core.atomic(dst, data, mode=0o644)
+                backup_by_rel[rel]['applied_sha256'] = hashlib.sha256(data).hexdigest()
+
+            # 2. Configure Global Menu GTK3 session wrapper for next XFCE login if no custom user xinitrc exists.
+            xinit_dst = core.safe_path(self.home, '.config/xfce4/xinitrc')
+            if Path('/etc/xdg/xfce4/xinitrc').is_file() and (
+                not xinit_dst.exists() or xinit_dst.read_text(errors='replace') == GLOBALMENU_XINITRC
+            ):
+                data = GLOBALMENU_XINITRC.encode()
+                core.atomic(xinit_dst, data, mode=0o755)
+                backup_by_rel['.config/xfce4/xinitrc']['applied_sha256'] = hashlib.sha256(data).hexdigest()
+
+            core.write_json(self.journal.directory / 'theme-backup.json', backup_doc)
+
+            # 3. Apply automatic XDG application icon & Docklike pin resolution.
+            if Path('/usr/bin/desert-application-identity').is_file():
+                prior_id = self.home / '.local/state/desert-application-identity/transaction.json'
+                if prior_id.is_file():
+                    self.command(['/usr/bin/desert-application-identity', '--rollback', '--force'], check=False)
+                id_res = self.command(
+                    ['/usr/bin/desert-application-identity', '--apply', '--output',
+                     str(self.journal.directory / 'application-identity-plan.json')],
+                    timeout=120, check=False,
+                )
+                backup_doc['identity_applied'] = (id_res['returncode'] == 0)
+                core.write_json(self.journal.directory / 'theme-backup.json', backup_doc)
+
+            # 4. Apply all XFCE theme, icon, cursor, font, XFWM4, notifyd & wallpaper settings via xfconf-query.
             for row in entries:
                 row['write_started'] = True
-                core.write_json(self.journal.directory / 'theme-backup.json', {'entries': entries})
-                self.command(['/usr/bin/xfconf-query', '-c', row['channel'], '-p', row['property'], '-s', row['applied']])
+                self._xfconf_set(row['channel'], row['property'], row['type'], row['applied'], existed=row['existed'])
                 row['written'] = True
-                core.write_json(self.journal.directory / 'theme-backup.json', {'entries': entries})
-            for row in entries:
-                current = self.command(['/usr/bin/xfconf-query', '-c', row['channel'], '-p', row['property']])
-                if current['stdout'].rstrip('\n') != row['applied']:
-                    raise RuntimeError('XFCE did not retain the mandatory Desert theme value')
-        except Exception:
-            self.restore_theme(self.journal.directory)
-            raise
-        return {'status': 'applied_and_xfconf_readback_verified', 'settings': entries,
-                'pixel_or_full_original_desktop_parity': False}
+            core.write_json(self.journal.directory / 'theme-backup.json', backup_doc)
 
-    def restore_theme(self, source):
+            for channel, prop, expected_val in BASE_SETTINGS:
+                ok, current = self._xfconf_get(channel, prop)
+                if not ok or current != expected_val:
+                    raise RuntimeError(f'XFCE tidak menyimpan properti wajib DESERT: {channel} {prop}')
+
+            if Path('/usr/bin/xfdesktop').is_file():
+                self.command(['/usr/bin/xfdesktop', '--reload'], check=False)
+
+            # 5. Apply full 4-panel DESERT layout (Top Bar + Docklike Bottom Dock + Weather + DateTime) scaled to laptop screen.
+            panel_src = PROFILE_ROOT / '.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml'
+            if panel_src.is_file():
+                width, height = detect_screen_geometry(lambda a: self.command(a, check=False, stream_output=False))
+                self.notify(f'Menerapkan tata letak 4-panel DESERT untuk resolusi layar {width}x{height}...')
+                panel_cmds = build_panel_xfconf_commands(panel_src, width=width, height=height)
+                if Path('/usr/bin/xfce4-panel').is_file():
+                    self.command(['/usr/bin/xfce4-panel', '--quit'], check=False)
+                self.command(['/usr/bin/xfconf-query', '-c', 'xfce4-panel', '-p', '/', '-r', '-R'], check=False)
+                for pcmd in panel_cmds:
+                    self.command(pcmd, check=False, stream_output=False)
+                backup_doc['panel_applied'] = True
+                panel_dst = core.safe_path(self.home, '.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml')
+                if panel_dst.is_file():
+                    backup_by_rel['.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml']['applied_sha256'] = hashlib.sha256(panel_dst.read_bytes()).hexdigest()
+                core.write_json(self.journal.directory / 'theme-backup.json', backup_doc)
+                if Path('/usr/bin/xfce4-panel').is_file():
+                    subprocess.Popen(
+                        ['/usr/bin/xfce4-panel', '--disable-wm-check'],
+                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                        start_new_session=True, umask=0o022,
+                        env={**os.environ, 'GTK_MODULES': 'gail:atk-bridge'},
+                    )
+        except Exception:
+            self.restore_theme(self.journal.directory, force=True)
+            raise
+
+        return {
+            'status': 'applied_full_desert_desktop_and_verified',
+            'settings_count': len(entries),
+            'full_desktop_profile_applied': True,
+            'panel_applied': backup_doc['panel_applied'],
+            'application_identity_applied': backup_doc['identity_applied'],
+        }
+
+    def restore_theme(self, source, force=False):
         source = Path(source)
         if source.parent != self.journal.directory.parent or source.is_symlink():
             raise ValueError('Restore must reference a run in this user state directory')
         p = source / 'theme-backup.json'
         if p.is_symlink():
             raise ValueError('Symlinked theme backup')
-        rows = json.loads(p.read_text())['entries']
-        expected = {(c, p): v for c, p, v in BASE_SETTINGS}
-        if len(rows) != len(expected) or len({(r['channel'], r['property']) for r in rows}) != len(expected):
-            raise ValueError('Invalid theme backup entries')
-        todo = []
+        doc = json.loads(p.read_text())
+        schema = doc.get('schema', 1)
+
+        if schema == 1:
+            rows = doc['entries']
+            expected = {(c, prop): v for c, prop, v in BASE_SETTINGS}
+            if len(rows) != len(expected) or len({(r['channel'], r['property']) for r in rows}) != len(expected):
+                raise ValueError('Invalid theme backup entries')
+            todo = []
+            for row in rows:
+                key = (row['channel'], row['property'])
+                if key not in expected or row['applied'] != expected[key] or not isinstance(row['before'], str) or '\n' in row['before']:
+                    raise ValueError('Invalid backup value')
+                current = self.command(['/usr/bin/xfconf-query', '-c', key[0], '-p', key[1]])['stdout'].rstrip('\n')
+                if current == row['before']:
+                    continue
+                if not force and (not row.get('write_started') or current != row['applied']):
+                    raise RuntimeError('Edit tema pengguna dilindungi; tidak menimpa: ' + row['property'])
+                todo.append(row)
+            for row in reversed(todo):
+                self.command(['/usr/bin/xfconf-query', '-c', row['channel'], '-p', row['property'], '-s', row['before']])
+            self.report['theme_restore'] = {'restored_properties': len(todo), 'packages_removed': False}
+            self.save()
+            return len(todo)
+
+        if schema != 2:
+            raise ValueError('Unsupported theme backup schema')
+
+        rows = doc.get('entries', [])
         for row in rows:
-            key = (row['channel'], row['property'])
-            if key not in expected or row['applied'] != expected[key] or not isinstance(row['before'], str) or '\n' in row['before']:
-                raise ValueError('Invalid backup value')
-            current = self.command(['/usr/bin/xfconf-query', '-c', key[0], '-p', key[1]])['stdout'].rstrip('\n')
-            if current == row['before']:
+            if row.get('channel') not in ALLOWED_RESTORE_CHANNELS or not str(row.get('property', '')).startswith('/'):
+                raise ValueError('Invalid backup channel/property')
+        restored = 0
+        for row in reversed(rows):
+            if not row.get('write_started'):
                 continue
-            if not row.get('write_started') or current != row['applied']:
-                raise RuntimeError('Edit tema pengguna dilindungi; tidak menimpa: ' + row['property'])
-            todo.append(row)
-        for row in reversed(todo):
-            self.command(['/usr/bin/xfconf-query', '-c', row['channel'], '-p', row['property'], '-s', row['before']])
-        self.report['theme_restore'] = {'restored_properties': len(todo), 'packages_removed': False}
+            existed_now, current = self._xfconf_get(row['channel'], row['property'])
+            if row.get('existed'):
+                if current == row['before']:
+                    continue
+                if not force and existed_now and current != row['applied']:
+                    continue
+                self._xfconf_set(row['channel'], row['property'], row.get('type', 'string'), row['before'], existed=existed_now)
+                restored += 1
+            elif existed_now:
+                if not force and current != row['applied']:
+                    continue
+                self.command(['/usr/bin/xfconf-query', '-c', row['channel'], '-p', row['property'], '-r'], check=False)
+                restored += 1
+
+        if doc.get('identity_applied') and Path('/usr/bin/desert-application-identity').is_file():
+            self.command(['/usr/bin/desert-application-identity', '--rollback', '--force'], check=False)
+
+        panel_row = None
+        for frow in doc.get('files', []):
+            rel = frow['relpath']
+            if rel == '.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml':
+                panel_row = frow
+                continue
+            if frow.get('applied_sha256') is None and not force:
+                continue
+            dst = core.safe_path(self.home, rel)
+            if frow['existed'] and frow.get('before_b64') is not None:
+                core.atomic(dst, base64.b64decode(frow['before_b64']), mode=frow.get('mode') or 0o644)
+                restored += 1
+            elif dst.is_file():
+                dst.unlink()
+                restored += 1
+
+        if doc.get('panel_applied') and panel_row is not None:
+            if Path('/usr/bin/xfce4-panel').is_file():
+                self.command(['/usr/bin/xfce4-panel', '--quit'], check=False)
+            self.command(['/usr/bin/xfconf-query', '-c', 'xfce4-panel', '-p', '/', '-r', '-R'], check=False)
+            panel_dst = core.safe_path(self.home, panel_row['relpath'])
+            if panel_row['existed'] and panel_row.get('before_b64') is not None:
+                core.atomic(panel_dst, base64.b64decode(panel_row['before_b64']), mode=panel_row.get('mode') or 0o644)
+                subprocess.run(['/usr/bin/pkill', '-u', str(os.getuid()), '-x', 'xfconfd'], check=False)
+            if Path('/usr/bin/xfce4-panel').is_file():
+                subprocess.Popen(
+                    ['/usr/bin/xfce4-panel', '--disable-wm-check'],
+                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                    start_new_session=True, umask=0o022,
+                )
+        if Path('/usr/bin/xfdesktop').is_file():
+            self.command(['/usr/bin/xfdesktop', '--reload'], check=False)
+
+        self.report['theme_restore'] = {'restored_properties': restored, 'packages_removed': False}
         self.save()
-        return len(todo)
+        return restored
 
     def install(self, consent=False):
         if not consent or not self.prepared:
@@ -272,41 +861,59 @@ class Engine:
         plan = self.prepared
         if core.installed_inventory(self.journal) != plan['before']:
             self.prepared = None
-            raise RuntimeError('Inventaris paket berubah; periksa rencana lagi')
+            raise RuntimeError('Inventaris paket berubah sejak rencana dibuat; klik "1. Periksa & buat rencana" lagi')
         if plan['stored'] and tree_digest(plan['stored']) != plan['stored_hashes']:
             self.prepared = None
             raise RuntimeError('Stored transaction berubah; rencana dibatalkan')
-        self.journal.event('explicit_GUI_consent', selected=plan['selected'], stored_hashes=plan['stored_hashes'],
-                           single_DNF_assumeyes_after_review=True, normal_PolicyKit_required=True)
+        self.journal.event(
+            'explicit_GUI_consent',
+            selected=plan['selected'],
+            stored_hashes=plan['stored_hashes'],
+            single_DNF_assumeyes_after_review=True,
+            normal_PolicyKit_required=True,
+        )
         self.report['status'] = 'memasang_satu_transaksi_DNF'
         self.save()
         self.prepared = None
         try:
             if plan['stored']:
-                self.command(['/usr/bin/pkexec', '/usr/bin/dnf5', *options(), '--assumeyes',
-                              'replay', plan['stored']], timeout=7200)
+                self.command(
+                    ['/usr/bin/pkexec', '/usr/bin/dnf5', *options(plan.get('extra_repos')), '--assumeyes',
+                     'replay', plan['stored']],
+                    timeout=7200,
+                )
             self.report['theme'] = self.apply_theme()
             self.report['mandatory_theme_status'] = 'applied_verified_xfconf'
             after = core.installed_inventory(self.journal)
             for row in self.report['optional_apps']:
                 if row['selected']:
                     found = {p: {k: v for k, v in after.items() if k.rsplit('.', 1)[0] == p} for p in row['packages']}
-                    row.update(installed_versions=found,
-                               status='providers_installed' if all(found.values()) else 'missing_after_transaction')
-            self.report['status'] = 'finished_theme_and_selected_providers' if all(
-                r['status'] in {'not_selected', 'providers_installed'} for r in self.report['optional_apps']) else 'finished_with_missing_packages'
+                    row.update(
+                        installed_versions=found,
+                        status='providers_installed' if all(found.values()) else 'missing_after_transaction',
+                    )
+            self.report['status'] = (
+                'selesai_desktop_DESERT_dan_aplikasi_pilihan_terpasang'
+                if all(r['status'] in {'not_selected', 'providers_installed'} for r in self.report['optional_apps'])
+                else 'finished_with_missing_packages'
+            )
         finally:
             after = core.installed_inventory(self.journal)
             core.write_json(self.journal.directory / 'rpm-after.json', after)
             for row in self.report['optional_apps']:
                 if row['selected']:
-                    row['final_package_presence'] = {p: {k: v for k, v in after.items() if k.rsplit('.', 1)[0] == p} for p in row['packages']}
+                    row['final_package_presence'] = {
+                        p: {k: v for k, v in after.items() if k.rsplit('.', 1)[0] == p}
+                        for p in row['packages']
+                    }
             delta = core.inventory_delta(plan['before'], after)
             core.write_json(self.journal.directory / 'rpm-delta.json', delta)
-            self.report['unexpected_forbidden_additions'] = [k for k in delta['added'] if forbidden(k.rsplit('.', 1)[0])]
+            self.report['unexpected_forbidden_additions'] = [
+                k for k in delta['added'] if forbidden(k.rsplit('.', 1)[0])
+            ]
             if self.report['unexpected_forbidden_additions']:
                 self.report['status'] = 'policy_violation_inspect_logs_no_auto_removal'
-            self.prepared = None  # Reusing a plan after a partial/error transaction is prohibited.
+            self.prepared = None
             self.save()
 
     def fail(self, error):

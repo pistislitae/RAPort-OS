@@ -139,12 +139,14 @@ class Journal:
         self.event('run_created', version=VERSION)
 
     def event(self, kind, **data):
-        with (self.directory / 'events.jsonl').open('a', encoding='utf-8') as f:
+        events_file = self.directory / 'events.jsonl'
+        with events_file.open('a', encoding='utf-8') as f:
+            os.chmod(events_file, 0o600)
             f.write(json.dumps({'time_utc': now(), 'event': kind, **data}, ensure_ascii=False) + '\n')
             f.flush()
             os.fsync(f.fileno())
 
-    def command(self, argv, *, timeout=180, echo=False):
+    def command(self, argv, *, timeout=180, echo=False, stream_output=True):
         self.sequence += 1
         ident = f'{self.sequence:04d}'
         self.event('command_started', id=ident, argv=argv, timeout_seconds=timeout)
@@ -153,14 +155,19 @@ class Journal:
         proc = None
         self.active = ident
         try:
+            # Always run child processes with standard 0022 umask so pkexec/dnf5 never writes
+            # 0600 /usr/lib/sysimage/libdnf5/*.toml system-state files (upstream dnf5#1908).
             proc = subprocess.Popen(argv, stdin=None if echo else subprocess.DEVNULL,
                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                    start_new_session=True, env={**os.environ, 'LC_ALL': 'C'})
+                                    start_new_session=True, umask=0o022,
+                                    env={**os.environ, 'LC_ALL': 'C'})
             selector = selectors.DefaultSelector()
             streams = []
             try:
                 for pipe, key in [(proc.stdout, 'stdout'), (proc.stderr, 'stderr')]:
-                    out = (self.directory / result[key + '_file']).open('wb')
+                    log_path = self.directory / result[key + '_file']
+                    out = log_path.open('wb')
+                    os.chmod(log_path, 0o600)
                     streams.append(out)
                     selector.register(pipe, selectors.EVENT_READ, (key, out))
                 started = time.monotonic()
@@ -175,7 +182,7 @@ class Journal:
                         key, out = item.data
                         out.write(chunk)
                         out.flush()
-                        if self.on_output is not None:
+                        if stream_output and self.on_output is not None:
                             self.on_output(key, chunk.decode('utf-8', 'replace'))
                         if echo:
                             target = sys.stdout if key == 'stdout' else sys.stderr
@@ -216,7 +223,10 @@ class Journal:
 
 
 def installed_inventory(journal):
-    result = journal.command(['rpm', '-qa', '--qf', '%{NAME}|%{ARCH}|%{EPOCHNUM}:%{VERSION}-%{RELEASE}\n'])
+    result = journal.command(
+        ['rpm', '-qa', '--qf', '%{NAME}|%{ARCH}|%{EPOCHNUM}:%{VERSION}-%{RELEASE}\n'],
+        stream_output=False,
+    )
     if result['returncode'] != 0:
         raise RuntimeError('Cannot snapshot installed RPMs; refusing package changes')
     return rpm_rows(result['stdout'])
@@ -527,7 +537,6 @@ def run(args, home=None):
     if os.getuid() == 0:
         raise RuntimeError('Run as the logged-in desktop user, NOT sudo/root')
     home = Path.home() if home is None else Path(home)
-    os.umask(0o077)
     base = safe_path(home, '.local/state/desert-laptop-installer')
     base.mkdir(parents=True, mode=0o700, exist_ok=True)
     base.chmod(0o700)

@@ -18,9 +18,10 @@ python3 laptop_preflight.py
 
 Tidak perlu sudo. Hanya baca, tanpa jaringan, instalasi atau perubahan konfigurasi. Tidak mengambil username/hostname/serial/MAC/IP/UUID. Tinjau JSON sebelum membagikan. Halaman unduhan Fedora tidak membuktikan versi, arsitektur atau sesi yang sedang terpasang.
 
-## GUI Installer: DESERT wajib, aplikasi pilihan, XFCE + DNF5
+## Tutorial Publik Lengkap & GUI Installer 0.3.0 (Fedora 45 XFCE + DNF5)
 
-**Pemasang CLI0.1 tidak lagi direkomendasikan untuk memasang seluruh katalog.** Gunakan GUI0.2. [Petunjuk dan batas lengkap](docs/GUI-INSTALLER-XFCE-DNF.md).
+- **[TUTORIAL LENGKAP PEMASANGAN DI LAPTOP FEDORA 45 XFCE (X11)](docs/TUTORIAL-LENGKAP-LAPTOP-FEDORA-XFCE.md)** — panduan publik langkah demi langkah mulai dari verifikasi SHA-256, penjelasan dan perbaikan otomatis error `packages.toml` (`dnf5#1908` / `umask 0022`), pemasangan Desktop DESERT Lengkap (Tema, Ikon, Kursur, Font, Wallpaper, XFWM4 & 4-Panel Docklike), pemilihan aplikasi opsional DNF5, hingga cara pemulihan (*rollback*) tema & panel.
+- **[Ringkasan Arsitektur GUI Installer 0.3.0](docs/GUI-INSTALLER-XFCE-DNF.md)**
 
 ```sh
 git clone --single-branch --branch testing/original-desert-unfinished https://github.com/pistislitae/RAPort-OS.git
@@ -28,7 +29,7 @@ cd RAPort-OS
 bash scripts/jalankan-installer-gui.sh
 ```
 
-Jalankan tanpa sudo. Checkbox basis DESERT terkunci wajib; aplikasi tambahan tidak dipilih otomatis. GUI memakai GTK3 native, XFCE tetap desktop, dan DNF5 satu-satunya backend pemasangan. Tidak ada Flatpak/APT atau pemasangan GNOME/Plasma. Dependency non-XFCE yang dilarang diblokir lewat solver DNF dan pemeriksaan stored transaction, bukan sekadar menyembunyikan nama aplikasi.
+Jalankan tanpa `sudo` sebagai pengguna desktop biasa. Checkbox basis DESERT terkunci wajib; aplikasi tambahan bersifat opsional (otomatis menandai paket yang `[sudah terpasang]`). GUI memakai GTK3 native, XFCE tetap sesi desktop, dan DNF5 satu-satunya backend pemasangan dengan `umask=0o022` bersih serta perbaikan otomatis izin `/usr/lib/sysimage/libdnf5` bila sebelumnya terkunci.
 
 Tinjau rencana dependency dalam GUI lalu konfirmasi sekali; DNF replay memakai satu persetujuan transaksi sistem (`--assumeyes`) sesudah persetujuan GUI dan autentikasi PolicyKit normal. Penyimpanan/unduhan rencana juga dikonfirmasi otomatis, tetapi tidak memasang paket. Tidak ada mengetik `y` per paket. Perubahan inventaris/hashes membatalkan rencana lama.
 
