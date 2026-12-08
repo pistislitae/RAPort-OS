@@ -823,6 +823,9 @@
     "jpeg8_static_run": 47997249053,
     "jpeg8_static_result": "ActualRPM SHAverified/signatureagainstCOPRkeypassed; actualELFSONAME8/versiondefinitionLIBJPEG_8.0/138JPEGexports verified. RPMnotinstalled/scriptletsnotexecuted. Sourcebuildprovenance/security/originalskippydynamicrequirements/decode/action parity remainopen.",
     "unity_action_run": 47997246111,
-    "unity_action_status": "queued/inprogress; latest actual outcome unknown"
+    "unity_action_status": "47997246111 authenticatedPASS:7independentchecks plus8setup andactualaction. Officialunitymodule/parser ownership,actualThunarmaps,D-Busmenu export,originalFile\u2192NewWindow andexactrestore; originalappmenulibsabsent. NarrowThunaractiononly.",
+    "unity_visual_open": "Manually reviewed authentic frame: global menu works but Thunar also retains local menubar. Need original reference comparison and Unity shell show/hide menubar semantics before visual100%claim. Qt/Electron/otherGTK untested.",
+    "jpeg8_source_review_run": 47998113268,
+    "jpeg8_security_open": "ActualSRPM signature/hash/specinspected. IJG8d1 notturbo; noPatchdirectivesobserved; specchangelog2018/functionalversion2016, binaryCOPRbuildhost20250819; currentsecurity/backports, originalsymbols/decode/overview action stillopen."
   }
 }

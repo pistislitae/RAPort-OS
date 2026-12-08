@@ -1,3 +1,7 @@
+## Hasil terbaru — bukan 100% parity
+
+47997246111 telah diautentikasi: exporter Unity dari RPM resmi Fedora menjalankan original panel File→New Window menjadi Thunar baru dan exactrestore;7checks+8setuplulus, originalappmenulibsabsent. Frameasli menunjukkan localmenubarThunar masihada: visual/lintasaplikasibelumditerima. JPEG8candidateCOPR actualRPM+SRPM signature/SHA/ELFSONAME8/LIBJPEG8.0/138exportsverified47997249053+47998113268; communitybukanofficial, beluminstall/action/securityaccepted, bukanlibjpeg-turbo. Detail `HASIL-RISET-MENDALAM-UNITY-JPEG8.md` diworkspace.126unit/safety141PASS. Rename tetapDITOLAK/fullparityfalse/mainfrozen.
+
 ## Uji lebih dalam; rename RAPort OS ditahan
 
 Arahan terbaru: semua fungsi harus setara dengan Desert OS sebelum rename Fedora menjadi **RAPort OS**. Belum ada rename. Gate`ci/branding_readiness.py` hanya laporan fail-closed, tidak mengubah branding/release; saat ini DITOLAK karena baseline perbandingan/aspek hardware/login/dependency dan kesetaraan perperilaku belum lengkap. Boundedpasses lama bukan100%parity.

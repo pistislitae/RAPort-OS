@@ -30,5 +30,11 @@
       "exported_jpeg_symbol_count": 138
     }
   ],
-  "provenance_limit": "In Fedora45-targeted community repository; build provenance, security maintenance and equivalence to Ubuntu libjpeg-turbo8 still need review. No official Fedora or original application acceptance claim."
+  "provenance_limit": "In Fedora45-targeted community repository; build provenance, security maintenance and equivalence to Ubuntu libjpeg-turbo8 still need review. No official Fedora or original application acceptance claim.",
+  "source_review_run": 47998113268,
+  "actual_binary_RPM_provenance_fields": "libjpeg8|8d1|4|x86_64|copr-hv-x86-64-02-prod-06320965-20250819-051255|1755583974|Fedora Copr - user aflyhorse|(none)|libjpeg8-8d1-4.src.rpm|BSD\n",
+  "source_RPM_signature_against_repository_key_passed": true,
+  "source_RPM_sha256_verified": "a63a47cf2e3cabdcef4d92587a747d1aaa4b717f1007e18143e291d65652060e",
+  "spec_patch_review": "Actual signed SRPM contains libjpeg8.spec, no downstream Patch directives observed; source IJG8d1, last spec changelog2018, last functional version entry2016. Current security/backport and originaldecodebehavior remain unaccepted. Fedora45-targeted repository is not proof of an fc45 native rebuild; inspected binary Release4/buildhost20250819.",
+  "security_acceptance": false
 }
