@@ -168,6 +168,10 @@ class Engine:
     def prepare(self, ids, original_rpm=None):
         self.prepared = None
         self.report.update(status='memeriksa_dan_merencanakan', selected=ids, original_rpm_requested=bool(original_rpm))
+        self.report['optional_apps'] = [{'id': ident, 'name': title, 'selected': ident in ids,
+                                        'packages': deps, 'status': 'selected' if ident in ids else 'not_selected',
+                                        'functional_acceptance': False}
+                                       for ident, title, deps, _ in APPS]
         self.save()
         self.target()
         packages = app_selection(ids)
@@ -181,10 +185,6 @@ class Engine:
             self.validate_theme()  # Mandatory: never install apps-only and call Desert done.
         before = core.installed_inventory(self.journal)
         core.write_json(self.journal.directory / 'rpm-before.json', before)
-        self.report['optional_apps'] = [{'id': ident, 'name': title, 'selected': ident in ids,
-                                        'packages': deps, 'status': 'selected' if ident in ids else 'not_selected',
-                                        'functional_acceptance': False}
-                                       for ident, title, deps, _ in APPS]
         for package in packages:
             if not package.startswith('/') and forbidden(package):
                 raise RuntimeError('Forbidden selected package: ' + package)
@@ -294,6 +294,9 @@ class Engine:
         finally:
             after = core.installed_inventory(self.journal)
             core.write_json(self.journal.directory / 'rpm-after.json', after)
+            for row in self.report['optional_apps']:
+                if row['selected']:
+                    row['final_package_presence'] = {p: {k: v for k, v in after.items() if k.rsplit('.', 1)[0] == p} for p in row['packages']}
             delta = core.inventory_delta(plan['before'], after)
             core.write_json(self.journal.directory / 'rpm-delta.json', delta)
             self.report['unexpected_forbidden_additions'] = [k for k in delta['added'] if forbidden(k.rsplit('.', 1)[0])]
@@ -303,6 +306,10 @@ class Engine:
             self.save()
 
     def fail(self, error):
-        self.report.update(status='gagal_atau_dibatalkan_periksa_log', error=str(error))
+        previous = self.report['status']
+        self.report.update(status='gagal_atau_dibatalkan_periksa_log', error=str(error), failed_stage=previous)
+        for row in self.report['optional_apps']:
+            if row['status'] == 'selected':
+                row['status'] = 'not_installed_plan_or_transaction_failed'
         self.journal.event('GUI_operation_failed', error=str(error))
         self.save()

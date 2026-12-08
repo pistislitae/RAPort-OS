@@ -18,22 +18,23 @@ python3 laptop_preflight.py
 
 Tidak perlu sudo. Hanya baca, tanpa jaringan, instalasi atau perubahan konfigurasi. Tidak mengambil username/hostname/serial/MAC/IP/UUID. Tinjau JSON sebelum membagikan. Halaman unduhan Fedora tidak membuktikan versi, arsitektur atau sesi yang sedang terpasang.
 
-## Pemasang kandidat laptop dengan log per fitur/paket
+## GUI Installer: DESERT wajib, aplikasi pilihan, XFCE + DNF5
 
-**Sekarang ada pemasang kandidat berlog, bukan installer produksi/full-Desert.** [Petunjuk lengkap dan rollback](docs/LAPTOP-CANDIDATE-INSTALLER.md). Laporan laptop yang diberikan pengguna cocok dengan target dasar Fedora45/Xfce/X11/x86_64 dan SELinux Enforcing; GPU/login/aplikasi tetap perlu pengujian nyata.
+**Pemasang CLI0.1 tidak lagi direkomendasikan untuk memasang seluruh katalog.** Gunakan GUI0.2. [Petunjuk dan batas lengkap](docs/GUI-INSTALLER-XFCE-DNF.md).
 
 ```sh
 git clone --single-branch --branch testing/original-desert-unfinished https://github.com/pistislitae/RAPort-OS.git
 cd RAPort-OS
-python3 scripts/laptop_installer.py plan --features all
-bash scripts/pasang-kandidat.sh
+bash scripts/jalankan-installer-gui.sh
 ```
 
-Jalankan **tanpa sudo**. Skrip pemasang memilih `all`, menampilkan plan, meminta konfirmasi `PASANG KANDIDAT`, lalu DNF meminta autentikasi normal dan persetujuan transaksi. **Tidak ada paket yang dipasang oleh perintah `plan`.** `--features` dapat membatasi pilihan; GUI add-on memakai Python GI/GTK3 native, bukan mengganti Python sistem.
+Jalankan tanpa sudo. Checkbox basis DESERT terkunci wajib; aplikasi tambahan tidak dipilih otomatis. GUI memakai GTK3 native, XFCE tetap desktop, dan DNF5 satu-satunya backend pemasangan. Tidak ada Flatpak/APT atau pemasangan GNOME/Plasma. Dependency non-XFCE yang dilarang diblokir lewat solver DNF dan pemeriksaan stored transaction, bukan sekadar menyembunyikan nama aplikasi.
 
-Log lengkap lokal: `~/.local/state/desert-laptop-installer/<RUN-ID>/` — ringkasan `report.txt`, `report.json`, jurnal waktu/argumen/exitcode, stdout/stderr penuh, inventaris dan delta dependency RPM, serta backup file add-on. Flatpak opsional mencatat inventory aplikasi/runtime/remote juga. Yang sudah ada/dipasang/gagal/dibatalkan/belum tersedia/diblokir/tidak dipilih dibedakan. Tidak ada upload log otomatis; periksa informasi sensitif sebelum membagikan.
+Tinjau rencana dependency dalam GUI lalu konfirmasi sekali; DNF replay memakai satu persetujuan transaksi sistem (`--assumeyes`) sesudah persetujuan GUI dan autentikasi PolicyKit normal. Penyimpanan/unduhan rencana juga dikonfirmasi otomatis, tetapi tidak memasang paket. Tidak ada mengetik `y` per paket. Perubahan inventaris/hashes membatalkan rencana lama.
 
-**Batas penting:** yang dipasang adalah provider fitur yang tersedia dan add-on, bukan otomatis seluruh integrasi33 fitur. Shell/layout dan integrasi administrasi yang belum diuji diblokir. Aset/helper asli tetap privat; tanpa RPM asli privat yang cocok, ini **tidak mentransformasi Fedora menjadi desktop DesertOS penuh**. Tidak ada autostart/profil/theme/panel rewrite. Rollback otomatis hanya file add-on; paket tidak dihapus/downgrade secara buta. Baca petunjuk sebelum memasang.
+Log lengkap lokal: `~/.local/state/desert-gui-installer/<RUN-ID>/`, mencakup stdout/stderr langsung dan tersimpan, waktu/argumen/exitcode, status pilihan/provider, inventaris/delta RPM dan backup pengaturan tema. Ada tombol **Ekspor log ZIP** dan **Pulihkan tema**. Pemulihan tema bukan rollback paket/sistem; tidak ada upload log otomatis atau penghapusan paket lama massal.
+
+**Sumber asli wajib, tidak ada pengganti palsu.** Checkout/ZIP publik tidak menyertakan aset/RPM DesertOS asli. Tanpa basis asli yang sudah terverifikasi atau RPM privat kandidat yang tepat, pemasang berhenti sebelum memasang aplikasi. Paket privat khusus penerima dapat menyertakan RPM evaluasi, tetapi tidak dipromosikan menjadi rilis publik/produksi. Penerapan GTK/ikon/xfwm melalui xfconf bukan bukti seluruh panel/wallpaper/perilaku asli, boot/hardware, atau seluruh fitur Winux/Zorin Pro telah selesai.
 
 ## Mencoba add-on tanpa memasang port desktop penuh
 

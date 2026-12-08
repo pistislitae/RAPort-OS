@@ -147,6 +147,30 @@ class GUIEngineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.engine.restore_theme(self.engine.journal.directory)
 
+    def test_log_streams_before_process_exit(self):
+        seen = []
+        path = self.home / 'stream-journal'
+        journal = eng.core.Journal(path, on_output=lambda key, text: seen.append((key, text, (path / '0001.command.json').exists())))
+        result = journal.command([sys.executable, '-c', 'import sys,time;print("first",flush=True);time.sleep(0.1);print("last",file=sys.stderr,flush=True)'])
+        self.assertEqual(result['returncode'], 0)
+        self.assertTrue(any('first' in text for _, text, _ in seen))
+        self.assertTrue(all(not finished for _, _, finished in seen))
+
+    def test_GUI_source_bundle_is_reproducible_and_has_no_private_payload(self):
+        import build_gui_installer_bundle as bundle
+        import zipfile
+        a, b = self.home / 'a.zip', self.home / 'b.zip'
+        commit = 'd6ebe95c023958710c10dffe40b230cd2e2712b8'
+        bundle.build(a, commit, 48110762556)
+        bundle.build(b, commit, 48110762556)
+        self.assertEqual(a.read_bytes(), b.read_bytes())
+        with zipfile.ZipFile(a) as z:
+            self.assertTrue(any(n.endswith('desert_installer_gui.py') for n in z.namelist()))
+            self.assertFalse(any(n.endswith(('.rpm', '.sealed', '.key')) for n in z.namelist()))
+            manifest = json.loads(z.read('desert-gui-installer-0.2.0/MANIFEST.json'))
+            self.assertTrue(manifest['mandatory_Desert'])
+            self.assertFalse(manifest['private_original_assets_included'])
+
     def test_GUI_does_not_load_GI_until_main(self):
         # Importing code/policy tests on a headless system is not a GUI proof.
         import desert_installer_gui

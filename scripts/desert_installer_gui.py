@@ -46,6 +46,9 @@ def main():
     filt.set_name('RPM')
     filt.add_pattern('*.rpm')
     chooser.add_filter(filt)
+    private_base = Path(__file__).resolve().parents[1] / 'base/desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm'
+    if private_base.is_file():
+        chooser.set_filename(str(private_base))  # Preselect only; validate + consent still required.
     file_row.pack_start(chooser, True, True, 0)
     root.pack_start(file_row, False, False, 0)
     paned = Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL)
@@ -82,9 +85,11 @@ def main():
     install_button = Gtk.Button(label='2. Pasang pilihan + terapkan DESERT')
     install_button.set_sensitive(False)
     export_button = Gtk.Button(label='Ekspor log ZIP')
+    restore_button = Gtk.Button(label='Pulihkan tema')
     row.pack_start(plan_button, False, False, 0)
     row.pack_start(install_button, False, False, 0)
     row.pack_start(export_button, False, False, 0)
+    row.pack_start(restore_button, False, False, 0)
     row.pack_end(spinner, False, False, 0)
     root.pack_start(row, False, False, 0)
     footer = Gtk.Label(xalign=0, selectable=True)
@@ -188,6 +193,29 @@ def main():
             status.set_text('Log diekspor lokal: ' + str(destination))
         dialog.destroy()
 
+    def restore(unused):
+        if ready['busy']:
+            return
+        dialog = Gtk.FileChooserDialog(title='Pilih theme-backup.json dari run sebelumnya (paket tetap dipertahankan)', parent=window,
+                                      action=Gtk.FileChooserAction.OPEN)
+        dialog.add_buttons(Gtk.STOCK_CANCEL, Gtk.ResponseType.CANCEL, Gtk.STOCK_OPEN, Gtk.ResponseType.OK)
+        if dialog.run() == Gtk.ResponseType.OK:
+            source = Path(dialog.get_filename())
+            dialog.destroy()
+            if source.name != 'theme-backup.json':
+                status.set_text('Pilih theme-backup.json yang dibuat pemasang ini.')
+                return
+            confirm = Gtk.MessageDialog(transient_for=window, modal=True, message_type=Gtk.MessageType.QUESTION,
+                                        buttons=Gtk.ButtonsType.OK_CANCEL, text='Pulihkan pengaturan tema sebelum run tersebut?')
+            confirm.format_secondary_text('Tidak menghapus paket. Edit pengguna yang berbeda dari nilai terapan akan dilindungi.')
+            answer = confirm.run()
+            confirm.destroy()
+            if answer == Gtk.ResponseType.OK:
+                invalidate()
+                work(lambda: engine.restore_theme(source.parent), lambda count: status.set_text(str(count) + ' properti tema dipulihkan. Paket tetap ada.'))
+        else:
+            dialog.destroy()
+
     def closing(*unused):
         if ready['busy']:
             status.set_text('Operasi masih berjalan. Jangan tutup pemasang/transaksi DNF di tengah jalan.')
@@ -199,6 +227,7 @@ def main():
     plan_button.connect('clicked', plan)
     install_button.connect('clicked', install)
     export_button.connect('clicked', export)
+    restore_button.connect('clicked', restore)
     window.connect('delete-event', closing)
     window.show_all()
     if args.smoke:
@@ -206,6 +235,7 @@ def main():
         plan_button.set_sensitive(False)
         chooser.set_sensitive(False)
         export_button.set_sensitive(False)
+        restore_button.set_sensitive(False)
         append('UJI GUI NYATA SAJA — semua operasi instalasi dinonaktifkan. Tidak memalsukan aset atau penerimaan laptop.')
         status.set_text('CI visual smoke: basis DESERT belum disediakan; tidak ada klaim tema telah diterapkan.')
         def capture():

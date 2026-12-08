@@ -2,6 +2,14 @@
 
 **Main `43dc29ae6a8656e744b919567ec6922cac498ff6` dan release tetap dibekukan. Rename RAPort OS belum dilakukan.**
 
+## GUI0.2 — DESERT wajib, aplikasi pilihan, XFCE/DNF-only
+
+GUI GTK3 native dengan basis DESERT wajib, aplikasi opsional tidak dicentang otomatis, stored DNF5 transaction dan satu konfirmasi GUI sebelum satu replay berprivilege, log langsung/ekspor serta restore tiga properti tema sudah diimplementasikan. GNOME/KDE/Plasma dan dependensi keluarganya dibatasi solver; tidak ada Flatpak/APT atau penghapusan paket lama. **Katalog CLI0.1 sebelumnya tidak sesuai batas XFCE dan tidak direkomendasikan untuk all.**
+
+Run **48110762556 SUCCESS**, source `d6ebe95c023958710c10dffe40b230cd2e2712b8`: transaksi DNF5 paket publik benar-benar disimpan sebagai pengguna biasa, inventaris RPM tetap sama; GUI native benar-benar dibuka dan ditangkap pada Xvfb (mode smoke, instalasi dinonaktifkan, tanpa tema asli). Run48110220490 gagal karena prompt download store-only; hasil kegagalan disimpan, lalu diperbaiki dan diuji ulang. Run push48110223220 hanya source tests dan **bukan** bukti job GUI.
+
+**Ini belum seluruh Winux/Zorin Pro atau DesertOS penuh.** Basis asli tetap privat; paket penerima privat dapat menyertakan RPM evaluasi yang hash-nya diverifikasi, bukan rilis publik. Full behavior/current-repository/security, replay dengan PolicyKit normal dan penerapan asli pada laptop masih memerlukan bukti. [Panduan GUI](GUI-INSTALLER-XFCE-DNF.md).
+
 ## Pemasang kandidat laptop berlog — tersedia, bukan full-desktop release
 
 Permintaan pengguna untuk melanjutkan pemasang kini diwujudkan pada `scripts/laptop_installer.py` dan `scripts/pasang-kandidat.sh`. Laporan preflight laptop yang diberikan pengguna cocok dengan target dasar Fedora45/Xfce/X11/x86_64/SELinux Enforcing. Pemasang dapat memasang **provider fitur yang tersedia dan add-on** secara eksplisit, dengan autentikasi normal, rencana, per-command stdout/stderr/waktu/exitcode, inventaris/delta RPM dan Flatpak, serta backup file lokal yang dapat dipulihkan tanpa menimpa edit pengguna. Tidak ada perubahan laptop dijalankan dari sesi ini.

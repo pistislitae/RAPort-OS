@@ -1,3 +1,5 @@
+> **HISTORIS v0.1: jangan gunakan alur seluruh katalog ini untuk permintaan XFCE/DNF-only. Gunakan [GUI0.2](GUI-INSTALLER-XFCE-DNF.md). Tidak ada penghapusan otomatis paket lama.**
+
 # Pemasang kandidat laptop + log lengkap — bukan release penuh
 
 Target: **Fedora45 / Xfce / X11 / x86_64 / SELinux Enforcing**. Laporan preflight yang diberikan pengguna sudah cocok dengan target dasar (Python sistem3.15, glibc2.44, AMD Vega). Ini menghapus ketidakpastian versi/sesi target pengguna, **bukan** bukti fungsi GPU, boot/login atau SELinux aplikasi.
