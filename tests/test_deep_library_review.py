@@ -241,3 +241,14 @@ class Fedora45HistoricalPythonPin(unittest.TestCase):
         with self.assertRaises(ValueError):m.main('arbitrary-repo')
         self.assertIn("'Fedora45_repository_only_compliance':False",s)
         self.assertIn('signature_verified_against_existing_official_key',s)
+
+class Fedora45SignedCohortContract(unittest.TestCase):
+    def test_cohort_uses_exact_45_core_and_explicitly_identifies_carried_builds(self):
+        import repository_python_runtime_review as m,inspect
+        self.assertEqual(len(m.F45_COHORT),7)
+        self.assertEqual({x[3]:x[2] for x in m.F45_COHORT if x[3] in ['python3','python3-libs']},{'python3':'2.fc45','python3-libs':'2.fc45'})
+        self.assertEqual({x[3] for x in m.F45_COHORT if x[2].endswith('fc44')},{'python3-cairo','python3-ephem'})
+        self.assertIn('data/sigcache/f577861e/',inspect.getsource(m.download_f45_cohort))
+        self.assertIn('Extension RPM does not require actual Python3.14 ABI',inspect.getsource(m.prepare))
+        self.assertIn('F45_FINGERPRINT',inspect.getsource(m.prepare))
+        self.assertIn("'current_Fedora45_repository_only_compliance':False",inspect.getsource(m.runtime))

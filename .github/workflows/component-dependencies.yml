@@ -5,7 +5,7 @@ on:
       mode:
         description: Component provider probe or actual repository search audit
         type: choice
-        options: [component-probe, repository-library-search, jpeg8-deep-review, python314-release-review, python314-runtime-review, python314-fedora45-history-review]
+        options: [component-probe, repository-library-search, jpeg8-deep-review, python314-release-review, python314-runtime-review, python314-fedora45-history-review, python314-fedora45-runtime-review]
         default: component-probe
       source_run_id:
         description: 'Completed extraction run containing safe-report.json (not a secret)'
@@ -153,25 +153,38 @@ jobs:
           if-no-files-found: error
 
   python314-runtime-review:
-    if: inputs.mode == 'python314-runtime-review'
+    if: inputs.mode == 'python314-runtime-review' || inputs.mode == 'python314-fedora45-runtime-review'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Build only official Fedora45 inspection and shared-library environment
-        run: |
-          docker build -f ci/Dockerfile.repository-python-review -t repository-python-review .
+      - uses: docker/setup-buildx-action@v3
+      - name: Cache only public official Fedora inspection dependencies
+        uses: docker/build-push-action@v6
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: false
+        with:
+          context: .
+          file: ci/Dockerfile.repository-python-review
+          tags: repository-python-review
+          load: true
+          cache-from: type=gha,scope=official-python-inspection-f45
+          cache-to: type=gha,mode=max,scope=official-python-inspection-f45
       - name: Verify actual historical official RPM and prepare signed RPM process prefix
         run: |
           mkdir -p "$RUNNER_TEMP/repository-python-prefix" artifacts/repository-python-runtime
           chmod 0777 artifacts/repository-python-runtime
-          docker run --rm -e GITHUB_ACTIONS=true \
+          docker run --rm -e GITHUB_ACTIONS=true -e COHORT_MODE="${{ inputs.mode }}" \
             -v "$RUNNER_TEMP/repository-python-prefix:/review" \
             -v "$PWD/artifacts/repository-python-runtime:/out" repository-python-review bash -euc '
-              python3 review_official_historical_python.py /out --keep-verified-rpm /review/rpms
-              python3 repository_python_runtime_review.py prepare /review /out
+              if [ "$COHORT_MODE" = python314-fedora45-runtime-review ]; then
+                python3 -c "from repository_python_runtime_review import prepare; from pathlib import Path; prepare(Path(\"/review\"),Path(\"/out\"),\"45\")"
+              else
+                python3 review_official_historical_python.py /out --keep-verified-rpm /review/rpms
+                python3 repository_python_runtime_review.py prepare /review /out
+              fi
             '
       - name: Run actual RPM interpreter and bindings unprivileged networkless read-only
         run: |
@@ -184,7 +197,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: official-Fedora-RPM-Python314-isolated-runtime-review
+          name: ${{ inputs.mode == 'python314-fedora45-runtime-review' && 'official-Fedora45-signed-Python314-prefix-runtime-review' || 'official-Fedora-RPM-Python314-isolated-runtime-review' }}
           path: artifacts/repository-python-runtime/
           retention-days: 7
           if-no-files-found: error

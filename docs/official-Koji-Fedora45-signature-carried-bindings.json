@@ -1,0 +1,447 @@
+[
+  {
+    "build": {
+      "build_id": 2909378,
+      "cg_id": null,
+      "completion_time": "2026-01-18 08:16:16.275438+00:00",
+      "completion_ts": 1768724176.275438,
+      "creation_event_id": 164898553,
+      "creation_time": "2026-01-18 03:32:39.917989+00:00",
+      "creation_ts": 1768707159.917989,
+      "draft": false,
+      "epoch": null,
+      "extra": {
+        "source": {
+          "original_url": "git+https://src.fedoraproject.org/rpms/pycairo.git#eb7b1d12aa9e4695e1b7a4f814d35a19c2988c03"
+        }
+      },
+      "id": 2909378,
+      "name": "pycairo",
+      "nvr": "pycairo-1.28.0-5.fc44",
+      "owner_id": 3445,
+      "owner_name": "releng",
+      "package_id": 946,
+      "package_name": "pycairo",
+      "promoter_id": null,
+      "promoter_name": null,
+      "promotion_time": null,
+      "promotion_ts": null,
+      "release": "5.fc44",
+      "source": "git+https://src.fedoraproject.org/rpms/pycairo.git#eb7b1d12aa9e4695e1b7a4f814d35a19c2988c03",
+      "start_time": "2026-01-18 03:32:39.912983+00:00",
+      "start_ts": 1768707159.912983,
+      "state": 1,
+      "task_id": 141190284,
+      "version": "1.28.0",
+      "volume_id": 0,
+      "volume_name": "DEFAULT",
+      "cg_name": null
+    },
+    "queried_NVR": "pycairo-1.28.0-5.fc44",
+    "RPMs": [
+      {
+        "RPM": {
+          "arch": "x86_64",
+          "build_id": 2909378,
+          "buildroot_id": 65199650,
+          "buildtime": 1768707328,
+          "draft": false,
+          "epoch": null,
+          "external_repo_id": 0,
+          "external_repo_name": "INTERNAL",
+          "extra": null,
+          "id": 45774772,
+          "metadata_only": false,
+          "name": "python3-cairo",
+          "nvr": "python3-cairo-1.28.0-5.fc44",
+          "payloadhash": "26994fd58f1fbda346b5dfa5eca8de52",
+          "release": "5.fc44",
+          "sha1header": null,
+          "sha256header": null,
+          "sha3_256header": null,
+          "sigmd5": null,
+          "size": 133088,
+          "version": "1.28.0"
+        },
+        "requires": [
+          {
+            "name": "libc.so.6()(64bit)",
+            "version": "",
+            "flags": 16384,
+            "type": 0
+          },
+          {
+            "name": "libc.so.6(GLIBC_2.14)(64bit)",
+            "version": "",
+            "flags": 16384,
+            "type": 0
+          },
+          {
+            "name": "libc.so.6(GLIBC_2.2.5)(64bit)",
+            "version": "",
+            "flags": 16384,
+            "type": 0
+          },
+          {
+            "name": "libc.so.6(GLIBC_2.4)(64bit)",
+            "version": "",
+            "flags": 16384,
+            "type": 0
+          },
+          {
+            "name": "libc.so.6(GLIBC_ABI_DT_RELR)(64bit)",
+            "version": "",
+            "flags": 16384,
+            "type": 0
+          },
+          {
+            "name": "libcairo.so.2()(64bit)",
+            "version": "",
+            "flags": 16384,
+            "type": 0
+          },
+          {
+            "name": "python(abi)",
+            "version": "3.14",
+            "flags": 16392,
+            "type": 0
+          },
+          {
+            "name": "rpmlib(CompressedFileNames)",
+            "version": "3.0.4-1",
+            "flags": 16777226,
+            "type": 0
+          },
+          {
+            "name": "rpmlib(FileDigests)",
+            "version": "4.6.0-1",
+            "flags": 16777226,
+            "type": 0
+          },
+          {
+            "name": "rpmlib(PartialHardlinkSets)",
+            "version": "4.0.4-1",
+            "flags": 16777226,
+            "type": 0
+          },
+          {
+            "name": "rpmlib(PayloadFilesHavePrefix)",
+            "version": "4.0-1",
+            "flags": 16777226,
+            "type": 0
+          },
+          {
+            "name": "rpmlib(PayloadIsZstd)",
+            "version": "5.4.18-1",
+            "flags": 16777226,
+            "type": 0
+          },
+          {
+            "name": "rtld(GNU_HASH)",
+            "version": "",
+            "flags": 16384,
+            "type": 0
+          }
+        ],
+        "signatures": [
+          {
+            "rpm_id": 45774772,
+            "sighash": "6eb60a607e97384360f060ceda1406e1",
+            "sigkey": ""
+          },
+          {
+            "rpm_id": 45774772,
+            "sighash": "850c4deaf7fb74b1cd4c499cd8046edc",
+            "sigkey": "6d9f90a6"
+          },
+          {
+            "rpm_id": 45774772,
+            "sighash": "69ac4b6615c60b133d5cf6ca42305882",
+            "sigkey": "f577861e"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "build": {
+      "build_id": 2950022,
+      "cg_id": null,
+      "completion_time": "2026-03-01 11:02:34.414654+00:00",
+      "completion_ts": 1772362954.414654,
+      "creation_event_id": 167561202,
+      "creation_time": "2026-03-01 10:59:43.728388+00:00",
+      "creation_ts": 1772362783.728388,
+      "draft": false,
+      "epoch": null,
+      "extra": {
+        "source": {
+          "original_url": "git+https://src.fedoraproject.org/rpms/python-ephem.git#5487becf5a93751edbc42f5c66f8bd9c7591e4c6"
+        }
+      },
+      "id": 2950022,
+      "name": "python-ephem",
+      "nvr": "python-ephem-4.2.1-1.fc45",
+      "owner_id": 1588,
+      "owner_name": "smani",
+      "package_id": 32316,
+      "package_name": "python-ephem",
+      "promoter_id": null,
+      "promoter_name": null,
+      "promotion_time": null,
+      "promotion_ts": null,
+      "release": "1.fc45",
+      "source": "git+https://src.fedoraproject.org/rpms/python-ephem.git#5487becf5a93751edbc42f5c66f8bd9c7591e4c6",
+      "start_time": "2026-03-01 10:59:43.723886+00:00",
+      "start_ts": 1772362783.723886,
+      "state": 2,
+      "task_id": 142889764,
+      "version": "4.2.1",
+      "volume_id": 0,
+      "volume_name": "DEFAULT",
+      "cg_name": null
+    },
+    "queried_NVR": "python-ephem-4.2.1-1.fc45",
+    "RPMs": [
+      {
+        "RPM": {
+          "arch": "x86_64",
+          "build_id": 2950022,
+          "buildroot_id": 66284552,
+          "buildtime": 1772362883,
+          "draft": false,
+          "epoch": null,
+          "external_repo_id": 0,
+          "external_repo_name": "INTERNAL",
+          "extra": null,
+          "id": 46391189,
+          "metadata_only": false,
+          "name": "python3-ephem",
+          "nvr": "python3-ephem-4.2.1-1.fc45",
+          "payloadhash": "ea5e56ae96a3aae708ac0be5c9575e50",
+          "release": "1.fc45",
+          "sha1header": null,
+          "sha256header": null,
+          "sha3_256header": null,
+          "sigmd5": null,
+          "size": 1391985,
+          "version": "4.2.1"
+        },
+        "requires": [],
+        "signatures": []
+      }
+    ]
+  },
+  {
+    "build": {
+      "build_id": 2910171,
+      "cg_id": null,
+      "completion_time": "2026-01-18 09:02:37.782190+00:00",
+      "completion_ts": 1768726957.78219,
+      "creation_event_id": 164904219,
+      "creation_time": "2026-01-18 05:14:15.900437+00:00",
+      "creation_ts": 1768713255.900437,
+      "draft": false,
+      "epoch": null,
+      "extra": {
+        "source": {
+          "original_url": "git+https://src.fedoraproject.org/rpms/python-ephem.git#307d33d3bbe6aa7c146982656880525b7b1366f9"
+        }
+      },
+      "id": 2910171,
+      "name": "python-ephem",
+      "nvr": "python-ephem-4.2-7.fc44",
+      "owner_id": 3445,
+      "owner_name": "releng",
+      "package_id": 32316,
+      "package_name": "python-ephem",
+      "promoter_id": null,
+      "promoter_name": null,
+      "promotion_time": null,
+      "promotion_ts": null,
+      "release": "7.fc44",
+      "source": "git+https://src.fedoraproject.org/rpms/python-ephem.git#307d33d3bbe6aa7c146982656880525b7b1366f9",
+      "start_time": "2026-01-18 05:14:15.891466+00:00",
+      "start_ts": 1768713255.891466,
+      "state": 1,
+      "task_id": 141194351,
+      "version": "4.2",
+      "volume_id": 0,
+      "volume_name": "DEFAULT",
+      "cg_name": null
+    },
+    "queried_NVR": "python-ephem-4.2-7.fc44",
+    "RPMs": [
+      {
+        "RPM": {
+          "arch": "x86_64",
+          "build_id": 2910171,
+          "buildroot_id": 65201756,
+          "buildtime": 1768713376,
+          "draft": false,
+          "epoch": null,
+          "external_repo_id": 0,
+          "external_repo_name": "INTERNAL",
+          "extra": null,
+          "id": 45777232,
+          "metadata_only": false,
+          "name": "python3-ephem",
+          "nvr": "python3-ephem-4.2-7.fc44",
+          "payloadhash": "2f8cdc906d91063c0cac132a653d21e5",
+          "release": "7.fc44",
+          "sha1header": null,
+          "sha256header": null,
+          "sha3_256header": null,
+          "sigmd5": null,
+          "size": 1391168,
+          "version": "4.2"
+        },
+        "requires": [
+          {
+            "name": "glibc",
+            "version": "2.42.9000-22",
+            "flags": 16396,
+            "type": 0
+          },
+          {
+            "name": "libc.so.6()(64bit)",
+            "version": "",
+            "flags": 16384,
+            "type": 0
+          },
+          {
+            "name": "libc.so.6(GLIBC_2.14)(64bit)",
+            "version": "",
+            "flags": 16384,
+            "type": 0
+          },
+          {
+            "name": "libc.so.6(GLIBC_2.2.5)(64bit)",
+            "version": "",
+            "flags": 16384,
+            "type": 0
+          },
+          {
+            "name": "libc.so.6(GLIBC_2.3)(64bit)",
+            "version": "",
+            "flags": 16384,
+            "type": 0
+          },
+          {
+            "name": "libc.so.6(GLIBC_2.3.4)(64bit)",
+            "version": "",
+            "flags": 16384,
+            "type": 0
+          },
+          {
+            "name": "libc.so.6(GLIBC_2.38)(64bit)",
+            "version": "",
+            "flags": 16384,
+            "type": 0
+          },
+          {
+            "name": "libc.so.6(GLIBC_2.4)(64bit)",
+            "version": "",
+            "flags": 16384,
+            "type": 0
+          },
+          {
+            "name": "libc.so.6(GLIBC_ABI_DT_RELR)(64bit)",
+            "version": "",
+            "flags": 16384,
+            "type": 0
+          },
+          {
+            "name": "libm.so.6()(64bit)",
+            "version": "",
+            "flags": 16384,
+            "type": 0
+          },
+          {
+            "name": "libm.so.6(GLIBC_2.2.5)(64bit)",
+            "version": "",
+            "flags": 16384,
+            "type": 0
+          },
+          {
+            "name": "libm.so.6(GLIBC_2.29)(64bit)",
+            "version": "",
+            "flags": 16384,
+            "type": 0
+          },
+          {
+            "name": "libm.so.6(GLIBC_2.38)(64bit)",
+            "version": "",
+            "flags": 16384,
+            "type": 0
+          },
+          {
+            "name": "libm.so.6(GLIBC_2.43)(64bit)",
+            "version": "",
+            "flags": 16384,
+            "type": 0
+          },
+          {
+            "name": "python(abi)",
+            "version": "3.14",
+            "flags": 16392,
+            "type": 0
+          },
+          {
+            "name": "rpmlib(CompressedFileNames)",
+            "version": "3.0.4-1",
+            "flags": 16777226,
+            "type": 0
+          },
+          {
+            "name": "rpmlib(FileDigests)",
+            "version": "4.6.0-1",
+            "flags": 16777226,
+            "type": 0
+          },
+          {
+            "name": "rpmlib(PartialHardlinkSets)",
+            "version": "4.0.4-1",
+            "flags": 16777226,
+            "type": 0
+          },
+          {
+            "name": "rpmlib(PayloadFilesHavePrefix)",
+            "version": "4.0-1",
+            "flags": 16777226,
+            "type": 0
+          },
+          {
+            "name": "rpmlib(PayloadIsZstd)",
+            "version": "5.4.18-1",
+            "flags": 16777226,
+            "type": 0
+          },
+          {
+            "name": "rtld(GNU_HASH)",
+            "version": "",
+            "flags": 16384,
+            "type": 0
+          }
+        ],
+        "signatures": [
+          {
+            "rpm_id": 45777232,
+            "sighash": "02fdf3b23d9b96531a22d73e0e26e45c",
+            "sigkey": ""
+          },
+          {
+            "rpm_id": 45777232,
+            "sighash": "0f084de66b77c318b4811e39d36e0e36",
+            "sigkey": "6d9f90a6"
+          },
+          {
+            "rpm_id": 45777232,
+            "sighash": "85210341305ce3f64647492535a7f074",
+            "sigkey": "f577861e"
+          }
+        ]
+      }
+    ]
+  }
+]

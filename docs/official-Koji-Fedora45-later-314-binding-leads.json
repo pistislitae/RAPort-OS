@@ -1,0 +1,80 @@
+[
+  {
+    "package": "pycairo",
+    "actual_Fedora45_builds_before_July": [
+      {
+        "build_id": 3006867,
+        "completion_time": "2026-06-03 19:41:10.426659+00:00",
+        "completion_ts": 1780515670.426659,
+        "creation_event_id": 172723614,
+        "creation_time": "2026-06-03 19:35:11.349806+00:00",
+        "creation_ts": 1780515311.349806,
+        "draft": false,
+        "epoch": null,
+        "extra": {
+          "source": {
+            "original_url": "git+https://src.fedoraproject.org/rpms/pycairo.git#1b1b3875044a38dff75c796ab7a5b78fd2e310ed"
+          }
+        },
+        "name": "pycairo",
+        "nvr": "pycairo-1.28.0-6.fc45",
+        "owner_id": 5025,
+        "owner_name": "ksurma",
+        "package_id": 946,
+        "package_name": "pycairo",
+        "promoter_id": null,
+        "promoter_name": null,
+        "promotion_time": null,
+        "promotion_ts": null,
+        "release": "6.fc45",
+        "source": "git+https://src.fedoraproject.org/rpms/pycairo.git#1b1b3875044a38dff75c796ab7a5b78fd2e310ed",
+        "start_time": "2026-06-03 19:35:11.344814+00:00",
+        "start_ts": 1780515311.344814,
+        "state": 1,
+        "task_id": 146211967,
+        "version": "1.28.0",
+        "volume_id": 0,
+        "volume_name": "DEFAULT"
+      }
+    ]
+  },
+  {
+    "package": "python-ephem",
+    "actual_Fedora45_builds_before_July": [
+      {
+        "build_id": 3007048,
+        "completion_time": "2026-06-03 20:26:46.052159+00:00",
+        "completion_ts": 1780518406.052159,
+        "creation_event_id": 172725476,
+        "creation_time": "2026-06-03 20:23:26.617773+00:00",
+        "creation_ts": 1780518206.617773,
+        "draft": false,
+        "epoch": null,
+        "extra": {
+          "source": {
+            "original_url": "git+https://src.fedoraproject.org/rpms/python-ephem.git#c44674381b61d6ecf91d8405043ac9292aa05802"
+          }
+        },
+        "name": "python-ephem",
+        "nvr": "python-ephem-4.2.1-2.fc45",
+        "owner_id": 5025,
+        "owner_name": "ksurma",
+        "package_id": 32316,
+        "package_name": "python-ephem",
+        "promoter_id": null,
+        "promoter_name": null,
+        "promotion_time": null,
+        "promotion_ts": null,
+        "release": "2.fc45",
+        "source": "git+https://src.fedoraproject.org/rpms/python-ephem.git#c44674381b61d6ecf91d8405043ac9292aa05802",
+        "start_time": "2026-06-03 20:23:26.613905+00:00",
+        "start_ts": 1780518206.613905,
+        "state": 1,
+        "task_id": 146213192,
+        "version": "4.2.1",
+        "volume_id": 0,
+        "volume_name": "DEFAULT"
+      }
+    ]
+  }
+]

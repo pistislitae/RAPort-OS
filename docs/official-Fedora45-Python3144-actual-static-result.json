@@ -1,0 +1,31 @@
+{
+  "source": "Official Fedora Koji historical python3.14 build 3.14.4-2.fc45; not claimed available in current Fedora45 repositories",
+  "historical_build_release": "45",
+  "RPM_sha256": "e5a12731fb8e8594faf5be8582958c4313ab257a51d8aa472fcdaacdfd3787db",
+  "actual_RPM_provenance": "python3-libs|3.14.4-2.fc45|x86_64|Fedora Project|buildvm-x86-26.rdu3.fedoraproject.org|python3.14-3.14.4-2.fc45.src.rpm\n",
+  "official_key_fingerprint_pinned_from": "https://fedoraproject.org/security/",
+  "expected_official_Fedora45_key_fingerprint": "4F50A6114CD5C6976A7F1179655A4B02F577861E",
+  "signature_verified_against_existing_official_key": true,
+  "actual_historical_library_inspection": [
+    {
+      "RPM_member": "./usr/lib64/libpython3.14.so.1.0",
+      "library_sha256": "081e23c061b48f2c6fb3a5ff8db6eb81257463aeff55674eb8b4aa7ae85f5b57",
+      "actual_PyRuntime_symbols": [
+        "1812: 00000000005f3420 0x4d4b0 OBJECT  GLOBAL DEFAULT   29 _PyRuntime"
+      ],
+      "actual_PyRuntime_bytes": 316592,
+      "original_size_prerequisite_matches": true
+    }
+  ],
+  "exact_historical_NVR_current_updates_query": {
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "Updating and loading repositories:\nRepositories loaded.\n"
+  },
+  "scope_limit": "Even an exact size match is not full ABI/API equality. Historical build security maintenance, dependency/module closure, current repo availability, safe isolated original actions and user-approved deployment remain open. Never replace Fedora45 system Python with Fedora44 packages.",
+  "run": 48048825432,
+  "source_commit": "da8a57ec75ef042ae6932d93a22c4cb9818bcb42",
+  "actual_report_SHA256": "5679876af3087511eba0426ebfe3020e0100a062d3ff42b1aea8b7d619b92fb7",
+  "current_Fedora45_repository_only_compliance": false,
+  "full_parity": false
+}

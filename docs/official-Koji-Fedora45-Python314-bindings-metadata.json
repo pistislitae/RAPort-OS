@@ -1,0 +1,130 @@
+[
+  {
+    "queried_NVR": "pygobject3-3.56.2-1.fc45",
+    "actual_build": {
+      "build_id": 2966996,
+      "cg_id": null,
+      "completion_time": "2026-03-25 16:30:34.282288+00:00",
+      "completion_ts": 1774456234.282288,
+      "creation_event_id": 168831969,
+      "creation_time": "2026-03-25 16:27:16.936824+00:00",
+      "creation_ts": 1774456036.936824,
+      "draft": false,
+      "epoch": null,
+      "extra": {
+        "source": {
+          "original_url": "git+https://src.fedoraproject.org/rpms/pygobject3.git#98d7d3a3c68347bfbc9bbec2ddd1c0a1ccd4b420"
+        }
+      },
+      "id": 2966996,
+      "name": "pygobject3",
+      "nvr": "pygobject3-3.56.2-1.fc45",
+      "owner_id": 491,
+      "owner_name": "mcrha",
+      "package_id": 12469,
+      "package_name": "pygobject3",
+      "promoter_id": null,
+      "promoter_name": null,
+      "promotion_time": null,
+      "promotion_ts": null,
+      "release": "1.fc45",
+      "source": "git+https://src.fedoraproject.org/rpms/pygobject3.git#98d7d3a3c68347bfbc9bbec2ddd1c0a1ccd4b420",
+      "start_time": "2026-03-25 16:27:16.931560+00:00",
+      "start_ts": 1774456036.93156,
+      "state": 1,
+      "task_id": 143682310,
+      "version": "3.56.2",
+      "volume_id": 0,
+      "volume_name": "DEFAULT",
+      "cg_name": null
+    },
+    "actual_RPMs": [
+      {
+        "RPM": {
+          "arch": "x86_64",
+          "build_id": 2966996,
+          "buildroot_id": 66803521,
+          "buildtime": 1774456119,
+          "draft": false,
+          "epoch": null,
+          "external_repo_id": 0,
+          "external_repo_name": "INTERNAL",
+          "extra": null,
+          "id": 46668606,
+          "metadata_only": false,
+          "name": "python3-gobject-base",
+          "nvr": "python3-gobject-base-3.56.2-1.fc45",
+          "payloadhash": "bc3d00629baae37dc5b969c3a37373ba",
+          "release": "1.fc45",
+          "sha1header": null,
+          "sha256header": null,
+          "sha3_256header": null,
+          "sigmd5": null,
+          "size": 399816,
+          "version": "3.56.2"
+        },
+        "signatures": [
+          {
+            "rpm_id": 46668606,
+            "sighash": "d5e7174fb4069a537090defc07f106da",
+            "sigkey": ""
+          },
+          {
+            "rpm_id": 46668606,
+            "sighash": "7329c1e9896cd141e3d825ee0a2f238a",
+            "sigkey": "f577861e"
+          }
+        ]
+      },
+      {
+        "RPM": {
+          "arch": "x86_64",
+          "build_id": 2966996,
+          "buildroot_id": 66803521,
+          "buildtime": 1774456119,
+          "draft": false,
+          "epoch": null,
+          "external_repo_id": 0,
+          "external_repo_name": "INTERNAL",
+          "extra": null,
+          "id": 46668609,
+          "metadata_only": false,
+          "name": "python3-gobject",
+          "nvr": "python3-gobject-3.56.2-1.fc45",
+          "payloadhash": "fed37aa2d76a5a4ef028983dc53c87c8",
+          "release": "1.fc45",
+          "sha1header": null,
+          "sha256header": null,
+          "sha3_256header": null,
+          "sigmd5": null,
+          "size": 18555,
+          "version": "3.56.2"
+        },
+        "signatures": [
+          {
+            "rpm_id": 46668609,
+            "sighash": "3b947819bb69dbc99e93a20fc5a963e0",
+            "sigkey": ""
+          },
+          {
+            "rpm_id": 46668609,
+            "sighash": "3f58e34deb8305b7bea40427b75cbcde",
+            "sigkey": "f577861e"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "queried_NVR": "python-pillow-12.1.0-2.fc45",
+    "actual_build": null
+  },
+  {
+    "queried_NVR": "pycairo-1.28.0-5.fc45",
+    "actual_build": null
+  },
+  {
+    "queried_NVR": "python-ephem-4.2-7.fc45",
+    "actual_build": null
+  }
+]

@@ -1,0 +1,103 @@
+[
+  {
+    "queried_package": "python-pillow",
+    "actual_package": {
+      "id": 15640,
+      "name": "python-pillow"
+    },
+    "Fedora45_builds": [
+      {
+        "build_id": 2971932,
+        "completion_time": "2026-04-02 08:30:02.900897+00:00",
+        "completion_ts": 1775118602.900897,
+        "creation_event_id": 169257115,
+        "creation_time": "2026-04-02 08:23:04.822497+00:00",
+        "creation_ts": 1775118184.822497,
+        "draft": false,
+        "epoch": null,
+        "extra": {
+          "source": {
+            "original_url": "git+https://src.fedoraproject.org/rpms/python-pillow.git#33042d3a32086671d66f50adabce8c1cf99f8738"
+          }
+        },
+        "name": "python-pillow",
+        "nvr": "python-pillow-12.2.0-1.fc45",
+        "owner_id": 1588,
+        "owner_name": "smani",
+        "package_id": 15640,
+        "package_name": "python-pillow",
+        "promoter_id": null,
+        "promoter_name": null,
+        "promotion_time": null,
+        "promotion_ts": null,
+        "release": "1.fc45",
+        "source": "git+https://src.fedoraproject.org/rpms/python-pillow.git#33042d3a32086671d66f50adabce8c1cf99f8738",
+        "start_time": "2026-04-02 08:23:04.818763+00:00",
+        "start_ts": 1775118184.818763,
+        "state": 1,
+        "task_id": 143957925,
+        "version": "12.2.0",
+        "volume_id": 0,
+        "volume_name": "DEFAULT"
+      },
+      {
+        "build_id": 2936473,
+        "completion_time": "2026-02-11 08:55:47.512315+00:00",
+        "completion_ts": 1770800147.512315,
+        "creation_event_id": 166467248,
+        "creation_time": "2026-02-11 08:46:39.265963+00:00",
+        "creation_ts": 1770799599.265963,
+        "draft": false,
+        "epoch": null,
+        "extra": {
+          "source": {
+            "original_url": "git+https://src.fedoraproject.org/rpms/python-pillow.git#0294bcdc6d9f82d14fa32cbe4b42a60e6b6b2c9c"
+          }
+        },
+        "name": "python-pillow",
+        "nvr": "python-pillow-12.1.1-1.fc45",
+        "owner_id": 1588,
+        "owner_name": "smani",
+        "package_id": 15640,
+        "package_name": "python-pillow",
+        "promoter_id": null,
+        "promoter_name": null,
+        "promotion_time": null,
+        "promotion_ts": null,
+        "release": "1.fc45",
+        "source": "git+https://src.fedoraproject.org/rpms/python-pillow.git#0294bcdc6d9f82d14fa32cbe4b42a60e6b6b2c9c",
+        "start_time": "2026-02-11 08:46:39.261186+00:00",
+        "start_ts": 1770799599.261186,
+        "state": 1,
+        "task_id": 142187545,
+        "version": "12.1.1",
+        "volume_id": 0,
+        "volume_name": "DEFAULT"
+      }
+    ]
+  },
+  {
+    "queried_package": "pillow",
+    "actual_package": null
+  },
+  {
+    "queried_package": "pycairo",
+    "actual_package": {
+      "id": 946,
+      "name": "pycairo"
+    },
+    "Fedora45_builds": []
+  },
+  {
+    "queried_package": "python-pycairo",
+    "actual_package": null
+  },
+  {
+    "queried_package": "python-ephem",
+    "actual_package": {
+      "id": 32316,
+      "name": "python-ephem"
+    },
+    "Fedora45_builds": []
+  }
+]
