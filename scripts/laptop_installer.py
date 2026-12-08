@@ -226,7 +226,7 @@ def probe_rpm(journal, name, inventory):
     if installed:
         return row
     result = journal.command(['dnf', 'repoquery', '--available', '--queryformat',
-                              '%{name}|%{evr}|%{arch}|%{repoid}', name], timeout=300)
+                              r'%{name}|%{evr}|%{arch}|%{repoid}\n', name], timeout=300)
     providers = []
     for line in result['stdout'].splitlines():
         values = line.split('|')
@@ -490,26 +490,33 @@ def install_providers(journal, report, home, allow_flatpak):
         checkpoint(journal, report)
 
 
-def install_original(journal, path, report):
-    if path is None:
-        return {'status': 'not_supplied_private_artifact', 'desktop_transformation_performed': False,
-                'reason': 'Original assets/RPM remain private. Add-on installation is not the full Desert desktop.'}
+def validate_original(journal, path):
     path = Path(path).resolve()
     if not path.is_file() or sha(path.read_bytes()) != ORIGINAL_SHA256:
         raise ValueError('Original evaluation RPM absent or SHA256 does not match authenticated candidate5.5.10')
     metadata = journal.command(['rpm', '-qp', '--qf', '%{NAME}|%{VERSION}|%{RELEASE}|%{ARCH}', str(path)])
     if metadata['returncode'] != 0 or metadata['stdout'].strip() != ORIGINAL_NEVRA:
         raise ValueError('Unexpected original evaluation RPM identity')
+    return path
+
+
+def install_original(journal, path, report):
+    if path is None:
+        return {'status': 'not_supplied_private_artifact', 'desktop_transformation_performed': False,
+                'reason': 'Original assets/RPM remain private. Add-on installation is not the full Desert desktop.'}
+    path = validate_original(journal, path)
     if not shutil.which('pkexec'):
         return {'status': 'failed_missing_pkexec'}
     result = journal.command(['pkexec', 'dnf', '--setopt=install_weak_deps=False',
                               '--setopt=allow_vendor_change=False', 'install', str(path)], timeout=7200, echo=True)
     verify = journal.command(['rpm', '-q', '--qf', '%{NAME}|%{VERSION}|%{RELEASE}|%{ARCH}', 'desert-original-evaluation'])
     present = verify['returncode'] == 0 and verify['stdout'].strip() == ORIGINAL_NEVRA
+    integrity = journal.command(['rpm', '-V', 'desert-original-evaluation']) if present else None
+    intact = present and integrity['returncode'] == 0
     if 'error' in result or result.get('process_termination_unconfirmed'):
         raise RuntimeError('Uncertain original RPM transaction; inspect logs before retry')
-    return {'status': 'installed_evaluation_only' if result['returncode'] == 0 and present else 'failed_or_cancelled',
-            'command': result['id'], 'package_present_after': present,
+    return {'status': 'installed_evaluation_only' if result['returncode'] == 0 and intact else 'failed_or_cancelled',
+            'command': result['id'], 'package_present_after': present, 'RPM_file_verification_passed': intact,
             'profile_applied': False, 'boot_login_hardware_acceptance': False}
 
 
@@ -548,6 +555,11 @@ def run(args, home=None):
                 raise RuntimeError('Requires actual Fedora45/Xfce/X11/x86_64; see preflight.json')
             if facts['SELinux_mode'] != 'Enforcing':
                 raise RuntimeError('Candidate requires SELinux Enforcing; do not disable security to install')
+            if args.original_rpm:
+                validate_original(journal, args.original_rpm)
+                report['original'] = {'status': 'SHA256_and_NEVRA_validated_not_installed', 'expected_sha256': ORIGINAL_SHA256}
+            else:
+                report['original'] = {'status': 'not_supplied_private_artifact', 'desktop_transformation_performed': False}
             before = installed_inventory(journal)
             write_json(journal.directory / 'rpm-before.json', before)
             if args.flatpak:
@@ -574,10 +586,14 @@ def run(args, home=None):
             checkpoint(journal, report)
             install_providers(journal, report, home, args.flatpak)
             if not args.skip_addon:
+                report['addon'] = {'status': 'installing_local_files'}
+                checkpoint(journal, report)
                 report['addon'] = install_addon(journal, home)
                 checkpoint(journal, report)
             else:
                 report['addon'] = {'status': 'skipped_by_user'}
+            report['original'] = {'status': 'installing_evaluation_RPM' if args.original_rpm else 'not_supplied_private_artifact'}
+            checkpoint(journal, report)
             report['original'] = install_original(journal, args.original_rpm, report)
             failed = any(p['status'] in {'failed_or_cancelled', 'failed_missing_pkexec_or_dnf', 'query_failed'}
                          for row in report['features'] for p in row['packages'])
@@ -592,12 +608,25 @@ def run(args, home=None):
                 for pkg in row['packages']:
                     if pkg['status'] == 'installing':
                         pkg['status'] = 'interrupted_or_uncertain'
+            for key in ['addon', 'original']:
+                if report.get(key, {}).get('status', '').startswith('installing'):
+                    report[key]['status'] = 'interrupted_or_failed_inspect_journal'
             journal.event('run_error', error=report['error'])
             return journal.directory, 2
         finally:
             if before is not None:
                 try:
                     after = installed_inventory(journal)
+                    if args.action == 'install':
+                        for row in report['features']:
+                            for pkg in row['packages']:
+                                if pkg['ecosystem'] == 'rpm' and pkg['status'] in {'installed', 'already_installed'}:
+                                    found = {k: v for k, v in after.items() if k.rsplit('.', 1)[0] == pkg['package']}
+                                    pkg['final_installed_versions'] = found
+                                    if not found:
+                                        pkg['status'] = 'missing_at_final_verification'
+                                        report['status'] = 'finished_with_failures'
+                            row['status'] = feature_status(row)
                     write_json(journal.directory / 'rpm-after.json', after)
                     write_json(journal.directory / 'rpm-delta.json', inventory_delta(before, after))
                 except (Exception, KeyboardInterrupt) as error:
@@ -635,7 +664,10 @@ def main():
             print(f['id'] + ': ' + f['name'] + (' [BLOCKED: ' + BLOCKED[f['id']] + ']' if f['id'] in BLOCKED else ' [provider installation only]'))
         return 0
     try:
-        _, code = run(args)
+        directory, code = run(args)
+        final = json.loads((directory / 'report.json').read_text())
+        if final['status'] in {'failed', 'finished_with_failures', 'interrupted_inspect_before_retry'} or final.get('final_inventory_error') or final.get('final_flatpak_inventory_error'):
+            return 2
         return code
     except (Exception, KeyboardInterrupt) as error:
         print('STOP:', str(error) or type(error).__name__, file=sys.stderr)

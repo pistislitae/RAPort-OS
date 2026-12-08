@@ -36,6 +36,9 @@ def main():
     if before != after:
         raise RuntimeError('Metadata probe must not install catalogue applications')
     journal.event('probe_finished', metadata_only=True)
+    runtime = next(row for row in rows if row['id'] == 'addon-runtime')
+    if not all(p['status'] in {'available', 'already_installed'} for p in runtime['packages']):
+        raise RuntimeError('Native GTK/GI baseline providers unresolved: inspect DNF formatting/repositories')
     errors = [p for row in rows for p in row['packages'] if p['status'] == 'query_failed']
     if errors:
         raise RuntimeError('Repository query errors: inspect command logs')

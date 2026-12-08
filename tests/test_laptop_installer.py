@@ -104,6 +104,11 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(len(row['providers']), 1)
         self.assertEqual(row['providers'][0]['repo'], 'updates')
 
+    def test_DNF5_queryformat_explicit_record_separator(self):
+        li.probe_rpm(self.journal, 'firefox', {})
+        argv = self.journal.calls[0]
+        self.assertTrue(argv[argv.index('--queryformat') + 1].endswith(r'\n'))
+
     def test_empty_success_query_not_available(self):
         self.assertEqual(li.probe_rpm(self.journal, 'wine', {})['status'], 'unavailable')
 
