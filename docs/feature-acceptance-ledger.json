@@ -9,7 +9,7 @@
   "active_software_experiment": {
     "run": 47990798549,
     "source": "70d331de035ef070b93002f25149d6f4b4caadee",
-    "outcome": "queued; explicit native flatpak-libs dependency + real nativeGI import/owner and DNFcatalog gates; actual result unknown"
+    "outcome": "failure/authenticated; nativeFedoraFlatpakGI passed and originalUI/title/alive nowpassed and manuallyviewed, originalSearchFAILED (search entry not opened); no repo-onlyruntimecompliance"
   },
   "behaviors": [
     {
@@ -525,9 +525,11 @@
     },
     {
       "behavior": "Software:actual_original_window_and_native_RPM_catalog",
-      "status": "pending_or_failed_not_accepted",
-      "evidence_runs": [],
-      "scope": "47989318977 native DNFcatalog now68267packages/errors0, realRPM init_system completed; originalUIstill exits1 explicitly requests Flatpak1.0GI. Native flatpak-libs added for retry; title/search/end-to-end remain unaccepted."
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47990798549
+      ],
+      "scope": "Authenticated nativeRPMAPI/68267DNFcatalog plus actual original Software title/window/liveness, actual Flatpak/AppStream typelib owned by flatpak-libs FedoraProject; genuineframe manually inspected. UIsearch FAILED. Private-built Python/GI still used; NOT Fedora-repository-only dependency acceptance or UI transaction acceptance."
     },
     {
       "behavior": "Software:search_native_package_from_original_UI",
@@ -599,9 +601,11 @@
     },
     {
       "behavior": "theme_helper:one_shot_native_actions",
-      "status": "pending_or_failed_not_accepted",
-      "evidence_runs": [],
-      "scope": "47983109689 syscalls prove actual original helper loads native ephem, attempts where-am-i, sets native xfconf/gsettings and exits0. Old liveness gate invalid model; new actual action/counterfactual/restoration gate pending, not converting prior failure to green."
+      "status": "accepted_bounded",
+      "evidence_runs": [
+        47989941291
+      ],
+      "scope": "Authenticated five current checks: real original helper changes three native xfconf and three gsettings values from counterfactual DESERT\u2192DESERT-Dark; originalELF/realephem/exact userstate restore. Tested private-built Python/ephem runtime, NOT actual Fedora-repository-only dependency compliance, location/solar/scheduling/LightDM policy."
     },
     {
       "behavior": "theme_helper:location_provider",
@@ -755,20 +759,22 @@
       "behavior": "Fedora_repository_only_runtime_dependency_closure",
       "status": "pending_or_failed_not_accepted",
       "evidence_runs": [],
-      "scope": "Actual repository packages required; private-built Python/GI/Pillow/JPEG8/ephem/GLX glue not accepted as repository-package compliance. Search APT/DNF before install; exact provider ABI/API/actions required."
+      "scope": "Actual47992755616:91APT+91DNFsearches,86capabilityqueries/errors0; actualFedoraRPMs installed. Four exactproviders unresolved:appmenuGTKmodule/parser,wckbuttons,JPEG8. Privatebuilds notrepo compliance; sourcefallbacknotused."
     },
     {
       "behavior": "Original_ELF_compatibility_with_actual_Fedora_repository_runtime",
       "status": "pending_or_failed_not_accepted",
-      "evidence_runs": [],
-      "scope": "Keep originalELF/UI, test exact repository Python/PyGObject/Pillow/JPEG/ephem providers. If original ABI cannot match available official RPMs, mark blocker, never relabel source-built workaround as Fedora repository package."
+      "evidence_runs": [
+        47992755616
+      ],
+      "scope": "FAILED prerequisite:actualFedora python3.14-libs3.14.10 _PyRuntime316616 vs original316592; GI/Pillow/ephemFedoraRPMs importunderPython315 but not314. No originalELF execution or ABI bypass. Check otheractualrepositoryversions and314dist providers next; no fake symlink/sourcefallback."
     }
   ],
   "excluded_not_original": [
     "L4ki/Blur-Glassy absent from inspected original inventories; removed, not an unfinished DesertOS requirement"
   ],
   "native_theme_action_experiment": {
-    "status": "in_progress; actual result unknown",
+    "status": "success/authenticated five actual action gates; private-built runtime not repo-onlycompliance; location/solar/login remainopen",
     "old_failed_gate_runs_unchanged": [
       47982022350,
       47983109689
@@ -781,5 +787,14 @@
     "run": 47989318977,
     "source": "2431f72906d04542417db475bfe0d91f7170ebfb",
     "outcome": "overallFAIL authenticated; real DNF available catalog68267 loaded/errors0 and repeated6native transaction checks pass; originalUIexits1 explicitly requests gir1.2-flatpak-1.0; mapped flatpak-libs for next trial"
+  },
+  "repository_package_discovery": {
+    "first_run": 47992137326,
+    "first_result": "91APT and91DNF actualsearches succeed;80/86capabilities havecandidateproviders,2noSONAMEprovider and4filemetadataqueryerrors (not absence)",
+    "active_run": null,
+    "source": "fe920442a40c8735b4f2859cdb9e18b00570b1b6",
+    "status": "inspectioncompleted; search91APT/91DNF,86capabilityqueries/errors0,82candidateproviders/4unresolved. Actual8FedoraRPMs installpassed; repositoryPython314ABI andGI/Pillow/ephemimportsFAILED. Nextactualbaseversion/version-specificpackagequeries planned. Fullgoalstillfalse.",
+    "full_repository_dependency_compliance": false,
+    "latest_run": 47992755616
   }
 }

@@ -110,6 +110,10 @@
     "/usr/lib64/girepository-1.0/Flatpak-1.0.typelib",
     "/usr/lib64/xfce4/panel/plugins/libdocklike.so",
     "/usr/lib64/xfce4/panel/plugins/libwckbuttons.so",
-    "/usr/lib64/gtk-3.0/modules/libappmenu-gtk-module.so"
+    "/usr/lib64/gtk-3.0/modules/libappmenu-gtk-module.so",
+    "python3.14dist(pygobject)",
+    "python3.14dist(pillow)",
+    "python3.14dist(ephem)",
+    "libjpeg.so.8(LIBJPEG_8.0)(64bit)"
   ]
 }
