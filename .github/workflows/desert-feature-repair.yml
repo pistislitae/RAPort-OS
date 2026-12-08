@@ -101,8 +101,8 @@ jobs:
           import json
           from pathlib import Path
           r=json.loads(Path('artifacts/original-feature-repair/feature-status.json').read_text())
-          mode=r['selected_capture_mode']
-          assert r['modes'][mode]['runtime_completed'] and not r['modes'][mode]['missing_required_checks'] and r['modes'][mode]['all_scoped_checks_passed'], 'Original feature checks remain incomplete; inspect retained scoped evidence, no parity claim'
+          for mode in ['picom-xrender','xfwm']:
+              assert r['modes'][mode]['runtime_completed'] and not r['modes'][mode]['missing_required_checks'] and r['modes'][mode]['all_scoped_checks_passed'], mode+': original feature checks remain incomplete; inspect current vs retained evidence, no parity claim'
           PYTEST
       - name: Remove disposable original payload and scratch
         if: always()

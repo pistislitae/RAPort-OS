@@ -614,6 +614,12 @@ class Probe:
         movie=Path('/usr/share/desert-lightdm/themes/desert/img/video/movie.mp4')
         valid=movie.is_file() and movie.stat().st_size==6141570 and sha(movie)=='f3c676c8f486c1bc67f2c24ea5518fdf330db2d016b8a19adadac150d724905a'
         self.result['original_default_movie_hash_verified']=valid
+        codecs=self.run(['rpm','-q','openh264','gstreamer1-plugin-openh264'])
+        (self.out/'native-h264-packages.txt').write_text(codecs.stdout+codecs.stderr)
+        decode=self.run(['gst-launch-1.0','-q','filesrc','location='+str(movie),'!','decodebin','!','fakesink','sync=false'],timeout=90)
+        (self.out/'exact-original-movie-native-decode.log').write_text(decode.stdout+decode.stderr)
+        self.result['exact_original_movie_native_decode']={'exit_code':decode.returncode,'codec_packages_installed':codecs.returncode==0,'asset_sha256':sha(movie) if movie.is_file() else None}
+        valid=valid and codecs.returncode==0 and decode.returncode==0
         settings=self.spawn(['/usr/local/bin/desert-settings'],'original-settings',env={**os.environ,'GST_DEBUG':'3','GST_DEBUG_FILE':str(self.out/'settings-gstreamer.log'),'GST_GL_WINDOW':'x11','GST_GL_PLATFORM':'glx','GST_GL_API':'opengl'});time.sleep(4)
         activated=self.activate_named('Video Wallpapers');time.sleep(2)
         widgets=self.widgets()

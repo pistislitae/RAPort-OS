@@ -13,33 +13,21 @@ An **in-progress port of the original DesertOS desktop layer onto an existing Fe
 
 ## Latest verified functional milestone
 
-[Run47847293989](https://github.com/pistislitae/RAPort-OS/actions/runs/47847293989), source commit `6d03ab40a17857c891fa06c619d66a31b70b050a`:
+[Run47852738688](https://github.com/pistislitae/RAPort-OS/actions/runs/47852738688), original code `268eec025ca001cd4e722b44538cd0929814cfeb`: **44 of45 mandatory scoped checks pass on BOTH XRender and XFWM; none missing. Only `original_settings_page_video_wallpapers` fails.** This is not a percentage of desktop parity.
 
-| Original feature / behavior | Recorded result |
-|---|---|
-| Six custom panel plugins loaded together; original helper hashes | Scoped pass |
-| Global menu New Window | Pass: creates a real new native Thunar window/XID |
-| Bottom-right hotcorner | Pass: original daemon opens original launcher; no-daemon baseline does not |
-| Calendar next year, event dialog and original event-store save | Pass |
-| Calculator2+3=5 | Pass: actual display, not its5key |
-| Control Center volume | Pass on a virtual audio sink, not physical hardware |
-| Settings window/native library mapping, Home and Wallpapers | Scoped passes; Video Wallpapers exits1 and blocks later page tests |
-| Original video sample in xwinwrap/mpv | Numeric playback progress passes in both XRender and XFWM |
-| Dynamic workspaces | Add/remove still failing |
-| Picom GLX original effects | Black capture rejected; no parity claim |
-| RPM transaction and original profile | Install/rpm-V/hash/erase/rollback/reinstall and23-file profile apply/rollback pass in disposable Fedora |
+Newly proven: all nine safe original Settings pages; real panel-height xfconf changes28→29→28 through original Settings; top-left original system menu; top-right original skippy overview; native dynamic workspace growth/shrink2→3→2 with an anchored two-window fixture. Earlier proven original global menu, calendar, calculator, virtual volume, launcher, six simultaneous plugins and numeric wallpaper-video progress remain accepted within their recorded scopes.
 
-Both XRender and XFWM completed31/44 scoped checks successfully,13failed and none missing. These failures include later Settings tests blocked by the Video page exit, and an overview test with an incorrect corner-mapping assumption; they are not proof of13independent broken components. These counts describe test coverage/outcomes, **not a percentage of DesertOS parity**. A failed final incomplete-scope assertion is deliberate; build/install success alone is not acceptance. The original Settings Home may display its built-in DESERT/5.5 fallback without `/etc/lsb-release`; that label is not the OS identity of the Fedora container.
+**Failed-only repair:** GStreamer identified the absent exact original `/usr/share/desert-lightdm/themes/desert/img/video/movie.mp4`. The stage now requires its original6,141,570bytes/SHA256 `f3c676c8f486c1bc67f2c24ea5518fdf330db2d016b8a19adadac150d724905a`; no substitute video. [Focused run47956375291](https://github.com/pistislitae/RAPort-OS/actions/runs/47956375291), code `03c1ff04e9e77a2eeb7bbf0a5a5f1a7383b2b308`, is pending acceptance. It does NOT re-execute previously passed feature actions. Its report explicitly distinguishes current checks from `retained-not-retested` records pinned to the preceding report and unchanged original helper hashes. Do not describe retained passes as fresh reruns.66local unit tests pass; runtime outcome not yet known.
 
-Source-only native JPEG8 build passed211upstream CTests. The unchanged original skippy ELF uses an isolated Fedora-built JPEG8 dependency and per-process launcher; no JPEG6→8 symlink or Ubuntu library. RPM rollback preserves23original profile files and2byte-identical preexisting native/shared paths while erasing every newly introduced payload file. Package hashes, including native dependencies, remain verified.
+The external L4ki/Blur-Glassy Plasma theme and GTK palette adaptation were removed at user direction: no matching component was identified in the reviewed39,780-file original inventory, live inventory or1,639-file reference archive. See [inspection receipt](docs/excluded-external-theme.json). This is not a new DesertOS requirement.
 
-Run47841276276 was incorrectly green after a diagnostic crash; **not accepted as a runtime pass**. Fixed in6d826ff: use absolute isolated native interpreter; an independent fail-closed contract, sealer recomputation and final workflow assertion require completed status and every mandatory test. Crashed/missing/partial checks must never count as passes.
+Native JPEG8 passed211upstream CTests; original skippy ELF is unchanged with process-scoped native dependencies. RPM transaction/install/hash/erase/reinstall and23-file profile apply/rollback passed;2identical preexisting native/shared files are preserved. No Ubuntu runtime libraries or JPEG6→8 symlink.
 
-[Active follow-up47852738688](https://github.com/pistislitae/RAPort-OS/actions/runs/47852738688), code268eec025ca001cd4e722b44538cd0929814cfeb, is NOT yet runtime-verified. It uses the actual original corner configuration (system menu top-left, skippy top-right, xfdashboard bottom-left, launcher bottom-right); tests native workspace growth with two normal windows so the first workspace stays occupied; isolates Settings Video last so independent pages/actions can be tested; adds native Mesa/GStreamer dependencies and GL diagnostics. The corrected contract contains45required checks.64local unit tests passed, not a substitute for runtime evidence.
+Run47841276276's earlier false green is NOT accepted as runtime proof. The independent required-check/completion contract, sealer recomputation and workflow gate reject missing checks/crashes. GLX black captures remain rejected. Original Settings Home's DESERT/5.5 fallback is not Fedora container identity.
 
 ## Still incomplete
 
-- Full Settings functionality, all dock/menu/corner actions, dynamic workspaces, tiling, all original autostarts, weather and adaptive accent.
+- Full Settings functionality, all dock/menu/corner actions, tiling, all original autostarts, weather and adaptive accent.
 - Original Software Center depends on `apt.debfile`/python-apt/apt-get; it is **not** a functional native Fedora package manager port. No Ubuntu Python-apt runtime or replacement UI is being passed off as a solution.
 - Automatic theme daemon uses ephem/location tooling and touches the original greeter theme; its behavior has not been accepted.
 - Original GLX dual-Kawase blur, rounding/animations, physical GPU/devices, video login/PAM/SELinux and full boot validation.
