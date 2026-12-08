@@ -9,5 +9,17 @@
   "defect": "Screenshot10-original-settings-panel still shows Home/Device Information although Atspi and actual xfconf demonstrate Panel action succeeded",
   "reference_image_not_substituted": true,
   "raw_capture_review_required": true,
-  "interpretation": "Functional scope passed, GLX dynamic visual rendering remains defective; do not label screenshot as Panel proof or full original UI parity."
+  "interpretation": "Functional scope passed, GLX dynamic visual rendering remains defective; do not label screenshot as Panel proof or full original UI parity.",
+  "latest_rejected_visual_run": 47964599022,
+  "five_variants_all_rejected": [
+    "unchanged",
+    "stencil",
+    "sync-fence",
+    "no-frame-pacing",
+    "combined"
+  ],
+  "actual_frames_result": "Within each variant Home/Panel identical PNG SHA, RGB difference0, OCRDeviceInformation",
+  "cause_not_yet_localized": "GDK readback cache vs original GLX render, not yet established",
+  "active_independent_pixel_readback_run": 47966646086,
+  "acceptance": "Same-source actual Home/Panel headings AND pixel change; no mixed sources, no scene reconstruction or reference substitution"
 }
