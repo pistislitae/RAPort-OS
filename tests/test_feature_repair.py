@@ -30,6 +30,8 @@ class PrivatePackageSafety(unittest.TestCase):
                 os.chdir(tmp)
                 meta=Path('work/compat-overlay/opt/desert-compat');meta.mkdir(parents=True)
                 (meta/'runtime-provides.txt').write_text('')
+                # This test isolates helper byte preservation; resource identity has a separate runtime gate.
+                (meta/'settings-default-video.json').write_text('{}')
                 fs=Path('work/desert-desktop-full/desktop/filesystem-0');helper=fs/'usr/local/bin/desert-settings'
                 helper.parent.mkdir(parents=True);original=b'\x7fELF This file is packed with the UPX executable packer';helper.write_bytes(original)
                 apps=fs/'usr/share/applications';apps.mkdir(parents=True)

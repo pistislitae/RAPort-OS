@@ -202,8 +202,6 @@ b=Gtk.Box(orientation=Gtk.Orientation.VERTICAL);m=Gtk.MenuBar();f=Gtk.MenuItem(l
     result['video_with_xfdesktop_verified']=first2!=second2 and score2>0.1
     result['xfdesktop_video_frame_difference']=score2
     assert result['video_with_xfdesktop_verified'], 'Video not visibly advancing with xfdesktop running'
-    # Theme loading smoke check is not a screenshot-parity or blur test.
-    run('xfconf-query','-c','xsettings','-p','/Net/ThemeName','-n','-t','string','-s','Blur-Glassy-XFCE')
     result['status']='passed-bounded-smoke-tests'
 
 

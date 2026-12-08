@@ -5,7 +5,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 from desert_desktop_detail import stage as stage_desktop,sha
 from desert_binary_probe import PLUGINS
-from feature_acceptance import assess
+from feature_acceptance import assess,retain_validated_passes
 
 HELPERS=('desert-settings','desert-software','desert-theme-daemon','desert-corners',
  'desert-dynamic-workspaces','desert-calendar-notifications','desert-context-menu',
@@ -54,6 +54,13 @@ def stage():
                     if src.is_file() and not src.is_symlink():
                         dest=overlay/'usr/share'/data_name/src.relative_to(resource);dest.parent.mkdir(parents=True,exist_ok=True)
                         shutil.copy2(src,dest);dest.chmod(0o644)
+        default_video=base/'usr/share/desert-lightdm/themes/desert/img/video/movie.mp4'
+        if default_video.is_file() and not default_video.is_symlink():
+            expected='f3c676c8f486c1bc67f2c24ea5518fdf330db2d016b8a19adadac150d724905a'
+            if default_video.stat().st_size!=6141570 or sha(default_video)!=expected:raise RuntimeError('Original default video identity changed')
+            dest=overlay/'usr/share/desert-lightdm/themes/desert/img/video/movie.mp4';dest.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copy2(default_video,dest);dest.chmod(0o644)
+            (meta/'settings-default-video.json').write_text(json.dumps({'original_iso_path':str(default_video.relative_to(base)),'bytes':6141570,'sha256':expected,'reconstruction':False},indent=2))
         conf=base/'usr/local/bin/desert.conf'
         if conf.exists():shutil.copy2(conf,overlay/'usr/local/bin/desert.conf')
         for src in (base/'usr/share/applications').glob('desert-*.desktop'):
@@ -76,6 +83,7 @@ def stage():
                 if src.is_file() and not src.is_symlink():
                     dest=meta/'greeter-review'/src.relative_to(source);dest.parent.mkdir(parents=True,exist_ok=True)
                     shutil.copy2(src,dest);dest.chmod(0o644)
+    if not (meta/'settings-default-video.json').is_file():raise RuntimeError('Exact original Settings default movie missing from ISO extraction')
     videos=[p for p in root.rglob('*') if p.is_file() and not p.is_symlink() and p.suffix.lower() in ('.mp4','.webm') and 128000<p.stat().st_size<8*1024**2]
     if videos:
         src=min(videos,key=lambda p:(p.stat().st_size,str(p)))
@@ -139,7 +147,7 @@ class Probe:
         self.ps.append(p);return p
     def run(self,args,**kw):return subprocess.run(args,capture_output=True,text=True,timeout=kw.pop('timeout',12),**kw)
     def check(self,name,passed,detail=None):
-        self.test[name]={'passed':bool(passed)}
+        self.test[name]={'passed':bool(passed),'execution':'current'}
         if detail is not None:self.test[name]['detail']=detail
     def widgets(self):
         from gi.repository import Atspi,GLib
@@ -599,6 +607,26 @@ class Probe:
         except Exception as e:self.check('original_video_wallpaper_playback',False,type(e).__name__)
         if player.poll() is None:os.killpg(player.pid,signal.SIGTERM)
         self.run(['wmctrl','-k','off'])
+    def failed_only_settings_video(self):
+        helpers=json.loads(Path('/opt/desert-compat/helper-manifest.json').read_text())
+        retain_validated_passes(self.result,Path(__file__).with_name('validated-baseline.json'),helpers)
+        self.result['execution_mode']='failed-only; prior passes retained with source run, not re-executed'
+        movie=Path('/usr/share/desert-lightdm/themes/desert/img/video/movie.mp4')
+        valid=movie.is_file() and movie.stat().st_size==6141570 and sha(movie)=='f3c676c8f486c1bc67f2c24ea5518fdf330db2d016b8a19adadac150d724905a'
+        self.result['original_default_movie_hash_verified']=valid
+        settings=self.spawn(['/usr/local/bin/desert-settings'],'original-settings',env={**os.environ,'GST_DEBUG':'3','GST_DEBUG_FILE':str(self.out/'settings-gstreamer.log'),'GST_GL_WINDOW':'x11','GST_GL_PLATFORM':'glx','GST_GL_API':'opengl'});time.sleep(4)
+        activated=self.activate_named('Video Wallpapers');time.sleep(2)
+        widgets=self.widgets()
+        labels=[n for _,role,n,b in widgets if role=='label' and len(b)==4 and b[0]>=800 and b[2]>0 and b[3]>0]
+        passed=valid and activated and 'Video Wallpapers' in labels and settings.poll() is None
+        self.result['settings_video_focused']={'button_activated':activated,'content_label_visible':'Video Wallpapers' in labels,'process_exit_code':settings.poll(),'exact_original_movie_present':valid}
+        self.check('original_settings_page_video_wallpapers',passed)
+        (self.out/'settings-video-accessibility.json').write_text(json.dumps([{'role':r,'name':n,'box':b} for _,r,n,b in widgets],indent=2))
+        if passed:
+            self.shot('12-original-settings-video','Original Settings Video Wallpapers page; only formerly failed feature retested')
+            time.sleep(1.3)
+            self.shot('13-original-settings-video-later','Same original video preview1.3seconds later, no mocked frames')
+        if settings.poll() is None:os.killpg(settings.pid,signal.SIGTERM)
     def finish(self):
         self.result['passed_checks']=sum(v['passed'] for v in self.test.values());self.result['checks']=len(self.test)
         self.result.update(assess(self.result))
@@ -615,7 +643,11 @@ class Probe:
 
 def runtime():
     p=Probe()
-    try:p.setup();p.test_apps();p.video_test();p.result['status']='scoped-functional-tests-recorded'
+    try:
+        p.setup()
+        if os.environ.get('DESERT_TEST_FOCUS')=='failed-only':p.failed_only_settings_video()
+        else:p.test_apps();p.video_test()
+        p.result['status']='scoped-functional-tests-recorded'
     except Exception as e:
         p.result['status']='failed';(p.out/'error.txt').write_text(type(e).__name__+': '+str(e))
     finally:p.finish()

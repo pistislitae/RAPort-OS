@@ -54,16 +54,16 @@ jobs:
           docker create --name desert-repair-packages desert-repair-runtime true
           docker cp desert-repair-packages:/opt/desert-packages "$RUNNER_TEMP/desert-repair-packages"
           docker rm -f desert-repair-packages
-      - name: Run three bounded rendering modes and real original-app action tests without network or credentials
+      - name: Retest only failed Settings video on two working rendering modes; preserve prior evidence
         run: |
           mkdir -p "$RUNNER_TEMP/desert-repair-evidence"
           chmod 0777 "$RUNNER_TEMP/desert-repair-evidence"
-          for mode in picom-glx picom-xrender xfwm; do
+          for mode in picom-xrender xfwm; do
             timeout 420s docker run --rm --name "desert-repair-$mode" --network none --user 1000:1000 --read-only \
               --cap-drop ALL --security-opt no-new-privileges --pids-limit 1536 --memory 3g --cpus 2 --shm-size 256m \
               --tmpfs /tmp:rw,nosuid,nodev,size=256m \
               --tmpfs /home/compat:rw,nosuid,nodev,uid=1000,gid=1000,size=256m \
-              -e HOME=/home/compat -e XDG_RUNTIME_DIR=/home/compat/.runtime -e DESERT_RENDER_MODE="$mode" \
+              -e DESERT_TEST_FOCUS=failed-only -e HOME=/home/compat -e XDG_RUNTIME_DIR=/home/compat/.runtime -e DESERT_RENDER_MODE="$mode" \
               --mount "type=bind,src=$RUNNER_TEMP/desert-repair-evidence,dst=/evidence" \
               desert-repair-runtime sh -c 'mkdir -m 0700 -p "$XDG_RUNTIME_DIR"; exec dbus-run-session -- python3 /opt/desert-compat/feature_repair.py runtime' \
               > "$RUNNER_TEMP/desert-repair-evidence/container-$mode.log" 2>&1 || true

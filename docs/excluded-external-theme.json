@@ -1,0 +1,21 @@
+{
+  "decision": "remove_from_project_scope",
+  "requested_by_user": true,
+  "iso_sha256": "d217de2c2d1f96025d90c12fcfaa8a0977b64df6c0a3ee429783360e57e20c8d",
+  "checks": [
+    {
+      "evidence": "full extracted desktop file manifest",
+      "regular_files": 39780,
+      "blur_glassy_or_l4ki_path_matches": 0
+    },
+    {
+      "evidence": "1639-file component reference archive and selected theme/config text",
+      "matches": 0
+    },
+    {
+      "evidence": "live reference file manifest",
+      "matches": 0
+    }
+  ],
+  "limit": "No identified original DesertOS component or attribution found in inspected inventories; not an assertion about unknown third-party derivations."
+}

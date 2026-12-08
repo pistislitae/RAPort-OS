@@ -38,7 +38,7 @@ jobs:
       - name: Install runtime RPMs and verify owned files
         run: |
           dnf -y install artifacts/fedora45-addons/*.x86_64.rpm artifacts/fedora45-addons/*.noarch.rpm
-          rpm -V blur-glassy-plasma-theme blur-glassy-xfce-adaptation raport-xfce-appmenu raport-xwinwrap raport-xfce-addons
+          rpm -V raport-xfce-appmenu raport-xwinwrap raport-xfce-addons
           rpm -qa | sort > artifacts/fedora45-addons/installed-packages.txt
       - name: Bounded XFCE plugin and software-video smoke tests (not login/GPU)
         run: bash ci/test-addons.sh

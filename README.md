@@ -44,7 +44,6 @@ Run47841276276 was incorrectly green after a diagnostic crash; **not accepted as
 - Automatic theme daemon uses ephem/location tooling and touches the original greeter theme; its behavior has not been accepted.
 - Original GLX dual-Kawase blur, rounding/animations, physical GPU/devices, video login/PAM/SELinux and full boot validation.
 - Custom original application sources and complete redistribution rights remain unresolved. Unchanged binary compatibility is distinct from a native custom-source rebuild.
-- Required [L4ki/Blur-Glassy](https://github.com/L4ki/Blur-Glassy) is a separate KDE Plasma/Aurorae/QML source, not an XFCE plugin; a labelled GTK palette adaptation is not proof of this requirement or original DesertOS parity.
 
 ## Build/test and safety
 

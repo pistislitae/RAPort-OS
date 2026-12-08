@@ -1,6 +1,6 @@
 # Acceptance target: original DesertOS desktop on Fedora 45 Spin XFCE/X11
 
-The user's target is the original desktop's appearance AND behavior, not a Desert-inspired theme or replacement RAPort applications. The earlier add-on RPMs are useful independent builds but do not satisfy this target. Blur-Glassy is a separate requested package and is not a replacement for DesertOS assets.
+The user's target is the original desktop's appearance AND behavior, not a Desert-inspired theme or replacement RAPort applications. The earlier add-on RPMs are useful independent builds but do not satisfy this target. The previously requested external Plasma theme has been removed at user direction after no matching original component was found in reviewed DesertOS inventories.
 
 ## New original-source extraction
 

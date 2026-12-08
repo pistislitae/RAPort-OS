@@ -13,7 +13,6 @@ R = Path.cwd()
 TOP = R / 'work/addons-rpmbuild'
 OUT = R / 'artifacts/fedora45-addons'
 SOURCES = {
-    'blur-glassy': ('L4ki/Blur-Glassy', 'd93ae07b932d5363289adfe8059c3d149f73f475'),
     'appmenu': ('rilian-la-te/vala-panel-appmenu', '8c8e788bf04c8c2911b72a24e3b79842d5b2b286'),
     'xwinwrap': ('mmhobi7/xwinwrap', '391519d3bb53e981218de41a37d1f0f95aef3d17'),
 }
@@ -76,45 +75,6 @@ def main():
     for d in ['BUILD', 'BUILDROOT', 'RPMS', 'SOURCES', 'SPECS', 'SRPMS']:
         (TOP / d).mkdir(parents=True, exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
-    # Source-only upstream, GPLv3 attribution retained; Plasma runtime is NOT pulled into XFCE.
-    blur = source('blur-glassy')
-    # Corresponding source contains precisely the shipped themes, not unrelated
-    # Plasma6 decoration bundles or large unused repo images.
-    blur_sources = R / 'work/blur-glassy-corresponding-source'
-    blur_sources.mkdir(exist_ok=True)
-    for name in ['Blur-Glassy', 'Blur-Glassy-Plasma-V-2']:
-        shutil.copytree(blur/name, blur_sources/name)
-    for name in ['LICENSE', 'README.md']:
-        shutil.copy2(blur/name, blur_sources/name)
-    package('blur-glassy-plasma-theme', '20251208', 'GPL-3.0-only',
-            'L4ki Blur-Glassy original Plasma theme data (not an XFCE plugin)', blur_sources,
-            install='''mkdir -p %{buildroot}/usr/share/plasma/desktoptheme
-cp -a Blur-Glassy Blur-Glassy-Plasma-V-2 %{buildroot}/usr/share/plasma/desktoptheme/''', noarch=True)
-    # Explicitly labelled adaptation, derives palette from actual pinned upstream data.
-    import configparser
-    palette = configparser.ConfigParser(); palette.read(blur / 'Blur-Glassy/colors')
-    def color(section, key):
-        return 'rgb(' + palette[section][key] + ')'
-    adapted = R / 'work/blur-glassy-xfce'; adapted.mkdir(exist_ok=True)
-    shutil.copy2(blur / 'LICENSE', adapted / 'LICENSE')
-    (adapted / 'UPSTREAM.md').write_text('Palette adapted from L4ki/Blur-Glassy at ' + SOURCES['blur-glassy'][1] + '\nOriginal adaptation by RAPort OS; no claim of pixel or compositor parity.\n')
-    (adapted / 'gtk.css').write_text('''/* GPL-3.0-only; palette derived from L4ki Blur-Glassy. */
-@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained.css");
-@define-color theme_bg_color ''' + color('Colors:Window', 'BackgroundNormal') + ''';
-@define-color theme_fg_color ''' + color('Colors:Window', 'ForegroundNormal') + ''';
-@define-color theme_selected_bg_color ''' + color('Colors:Selection', 'BackgroundNormal') + ''';
-window, .background { background-color: @theme_bg_color; color: @theme_fg_color; }
-.xfce4-panel { background-color: alpha(@theme_bg_color, 0.78); color: @theme_fg_color; }
-.xfce4-panel button { background: transparent; border-radius: 9px; }
-.xfce4-panel button:hover { background-color: alpha(@theme_selected_bg_color, 0.35); }
-/* Plasma SVG widgets cannot be executed by GTK; actual blur needs a compositor. */
-''')
-    package('blur-glassy-xfce-adaptation', '0.1.0', 'GPL-3.0-only',
-            'Explicit GTK3 palette adaptation of L4ki Blur-Glassy for XFCE', adapted,
-            install='''mkdir -p %{buildroot}/usr/share/themes/Blur-Glassy-XFCE/gtk-3.0
-install -m 0644 gtk.css %{buildroot}/usr/share/themes/Blur-Glassy-XFCE/gtk-3.0/
-mkdir -p %{buildroot}/usr/share/doc/blur-glassy-xfce-adaptation
-install -m 0644 UPSTREAM.md %{buildroot}/usr/share/doc/blur-glassy-xfce-adaptation/''', noarch=True)
     app = source('appmenu')
     package('raport-xfce-appmenu', '25.04', 'LGPL-3.0-or-later',
             'Upstream Vala Panel AppMenu, GTK3 exporter and registrar built for XFCE', app,

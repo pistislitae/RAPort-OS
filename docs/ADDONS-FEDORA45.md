@@ -6,8 +6,6 @@ This delivery is not an ISO. Build only in the public Actions workflow `Build Fe
 
 | Package | Origin and scope |
 |---|---|
-| `blur-glassy-plasma-theme` | L4ki's original GPLv3 theme data. For Plasma, NOT a working XFCE plugin. No Plasma runtime dependency is added. |
-| `blur-glassy-xfce-adaptation` | Explicitly named GTK3 palette adaptation from the pinned L4ki theme; not identical Plasma SVG rendering or native background blur. |
 | `raport-xfce-appmenu` | Vala Panel AppMenu upstream tag 25.04, pinned commit, compiled natively with XFCE integration, GTK3 exporter and D-Bus registrar. Not the DesertOS custom fork. |
 | `raport-xwinwrap` | Native source build; retains full source permission notice. Renamed executable avoids replacing another xwinwrap installation. |
 | `raport-xfce-addons` | Original MIT clock/calendar panel plugin and opt-in user helpers. NOT Desert Time source, no alarm/reminder parity claim. |
@@ -21,7 +19,7 @@ All binary and source RPMs are unsigned evaluation builds. Validate SHA256SUMS a
 3. On **Fedora 45 x86_64 XFCE/X11**, install only the runtime RPMs (not `.src.rpm`, not debug RPMs):
 
 ```sh
-sudo dnf install ./raport-xwinwrap-*.x86_64.rpm ./raport-xfce-addons-*.x86_64.rpm ./raport-xfce-appmenu-*.x86_64.rpm ./blur-glassy-xfce-adaptation-*.noarch.rpm
+sudo dnf install ./raport-xwinwrap-*.x86_64.rpm ./raport-xfce-addons-*.x86_64.rpm ./raport-xfce-appmenu-*.x86_64.rpm
 ```
 
 Do not use `--nodeps`, disable GPG repository checks, convert Ubuntu binaries or install another release's RPM. These local evaluation RPMs are not signed; upstream Fedora repository signature checks stay enabled. The optional Plasma-data RPM is not needed for XFCE.
@@ -64,9 +62,6 @@ raport-addons enable-video-autostart
 raport-addons disable-video-autostart
 ```
 
-## Blur-Glassy adaptation
-
-Choose **Blur-Glassy-XFCE** in XFCE Appearance → Style. Record the previous style first so it can be restored. GTK3 panel transparency is not background blur. No Plasma plugin can run directly in xfce4-panel. Picom integration and precise rounded/blur behavior remain a separate validation task; no compositor is replaced automatically.
 
 ## Video login / remaining gaps
 
@@ -77,3 +72,5 @@ The private audit identified custom DesertOS menu, control center, datetime, glo
 ## Resource/privacy limits
 
 Manual dispatch only, one job at a time, two compiler workers, bounded runtime, artifact retention three days. No ISO job is dispatched by the add-ons workflow. Workspace receives only compact evidence unless RPM retrieval fits an explicit transfer budget. Public runners and artifacts still have service limits; this is resource control, not a guarantee of unlimited usage.
+
+External Plasma theme and GTK palette adaptation removed: no matching original DesertOS component found in reviewed inventories; see excluded-external-theme.json.

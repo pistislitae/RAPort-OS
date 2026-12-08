@@ -21,3 +21,18 @@ class FailClosedOriginalAcceptance(unittest.TestCase):
     def test_any_real_failure_or_unexpected_extra_failure_is_rejected(self):
         for key in ['original_settings_panel_height_changes_real_xfconf','extra']:
             r=self.complete();r['tests'][key]={'passed':False};self.assertFalse(assess(r)['all_scoped_checks_passed'])
+
+    def test_retained_receipt_is_pinned_and_has_exact_remaining_failure(self):
+        import json
+        from feature_acceptance import retain_validated_passes
+        path=Path(__file__).resolve().parents[1]/'ci/validated-baseline.json'
+        b=json.loads(path.read_text());helpers=[{'name':k,'sha256':v} for k,v in b['helper_hashes'].items()]
+        r={'mode':'picom-xrender','tests':{'original_settings_page_video_wallpapers':{'passed':False}}}
+        self.assertEqual(retain_validated_passes(r,path,helpers),44)
+        self.assertFalse(r['tests']['original_settings_page_video_wallpapers']['passed'])
+        self.assertEqual(len(r['tests']),45)
+        self.assertTrue(r['retained_evidence']['not_a_fresh_rerun'])
+    def test_changed_helpers_cannot_reuse_prior_passes(self):
+        from feature_acceptance import retain_validated_passes
+        path=Path(__file__).resolve().parents[1]/'ci/validated-baseline.json'
+        with self.assertRaises(RuntimeError):retain_validated_passes({'mode':'xfwm','tests':{}},path,[])
