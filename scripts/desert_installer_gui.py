@@ -142,7 +142,10 @@ def main():
                 result = operation()
                 error = None
             except Exception as failure:
-                engine.fail(failure)
+                try:
+                    engine.fail(failure)
+                except Exception as log_error:
+                    append('LOG WRITE FAILED: ' + str(log_error))
                 result, error = None, str(failure)
                 errors.append(error)
             def finish():

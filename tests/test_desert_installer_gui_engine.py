@@ -57,6 +57,13 @@ class GUIEngineTests(unittest.TestCase):
             self.engine.validate_theme()
         self.assertEqual((shadow / 'user.txt').read_text(), 'preserve')
 
+    def test_shadow_blocks_even_when_original_RPM_supplied(self):
+        (self.home / '.themes/DESERT').mkdir(parents=True)
+        with patch.object(self.engine, 'target'), patch.object(eng.core, 'validate_original', side_effect=AssertionError('Must stop before artifact/package commands')):
+            with self.assertRaisesRegex(RuntimeError, 'menutupi'):
+                self.engine.prepare(['firefox'], self.home / 'candidate.rpm')
+        self.assertIsNone(self.engine.prepared)
+
     def test_plan_schema_and_forbidden_dependency_guard(self):
         root = self.home / 'stored'
         root.mkdir()

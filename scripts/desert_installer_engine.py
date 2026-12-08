@@ -147,14 +147,17 @@ class Engine:
         if not Path('/usr/bin/dnf5').is_file() or not Path('/usr/bin/pkexec').is_file():
             raise RuntimeError('DNF5/PolicyKit native tidak ditemukan')
 
-    def validate_theme(self):
-        expected = json.loads(REQUIRED_HASHES.read_text())
+    def validate_shadows(self):
         for suffix in ['.themes/DESERT', '.themes/DESERT-Dark', '.local/share/themes/DESERT',
                        '.local/share/themes/DESERT-Dark', '.icons/DESERT', '.icons/DESERT-Dark',
                        '.local/share/icons/DESERT', '.local/share/icons/DESERT-Dark']:
             shadow = self.home / suffix
             if shadow.exists() or shadow.is_symlink():
                 raise RuntimeError('Tema pengguna dapat menutupi sumber asli; tinjau tanpa menghapus: ' + str(shadow))
+
+    def validate_theme(self):
+        self.validate_shadows()
+        expected = json.loads(REQUIRED_HASHES.read_text())
         for name, digest in expected.items():
             p = Path(name)
             if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest() != digest:
@@ -174,6 +177,7 @@ class Engine:
                                        for ident, title, deps, _ in APPS]
         self.save()
         self.target()
+        self.validate_shadows()  # Reject BEFORE even planning an original-RPM + apps transaction.
         packages = app_selection(ids)
         if original_rpm:
             # Reviewed private candidate only, validated BEFORE any package changes.
