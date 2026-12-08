@@ -271,7 +271,11 @@ class Probe:
                 self.result['config_adjustments'].append('Original picom ELF uses XRender/kernel diagnostic backend, not original dual-Kawase parity')
             else:self.result['config_adjustments'].append('Original picom GLX: vsync/use-damage/glx-no-rebind-pixmap disabled for Xvfb')
             conf=home/'picom-evaluation.conf';conf.write_text(text)
-            self.compositor=self.spawn(['/usr/local/bin/picom','--config',str(conf)],'picom')
+            if self.mode=='picom-glx':
+                for tag,args in [('glxinfo',['glxinfo','-B']),('picom-version',['/usr/local/bin/picom','--version']),('picom-diagnostics',['/usr/local/bin/picom','--config',str(conf),'--diagnostics'])]:
+                    q=self.run(args,timeout=15);(self.out/(tag+'.txt')).write_text(q.stdout+q.stderr)
+                (self.out/'actual-tested-picom.conf').write_text(text)
+            self.compositor=self.spawn(['/usr/local/bin/picom','--config',str(conf)],'picom',env={**os.environ,'LIBGL_DEBUG':'verbose','MESA_DEBUG':'context'})
             time.sleep(3)
         owner=compositor_owner();self.check('compositor_selection_owned',owner!=0)
         self.check('requested_compositor_alive',self.wm.poll() is None if self.mode=='xfwm' else self.compositor.poll() is None)
@@ -619,6 +623,27 @@ class Probe:
         except Exception as e:self.check('original_video_wallpaper_playback',False,type(e).__name__)
         if player.poll() is None:os.killpg(player.pid,signal.SIGTERM)
         self.run(['wmctrl','-k','off'])
+    def isolate_black_glx(self):
+        # Diagnostic matrix only. Never turns failed original-config checks green.
+        original=(Path.home()/'picom-evaluation.conf').read_text()
+        trials=[('no-compositor',None),('minimal-glx','backend = "glx"; vsync = false; use-damage = false; shadow = false; fading = false;'),('original-with-stencil',original.replace('glx-no-stencil = true;','glx-no-stencil = false;')),('original-no-frame-pacing',original+'\nno-frame-pacing = true;\n')]
+        records=[]
+        for label,config in trials:
+            if self.compositor is not None and self.compositor.poll() is None:
+                os.killpg(self.compositor.pid,signal.SIGTERM);self.compositor.wait(timeout=8)
+            self.compositor=None;time.sleep(1)
+            if config is not None:
+                conf=Path.home()/('glx-isolation-'+label+'.conf');conf.write_text(config)
+                (self.out/conf.name).write_text(config)
+                self.compositor=self.spawn(['/usr/local/bin/picom','--config',str(conf)],'isolation-'+label,env={**os.environ,'LIBGL_DEBUG':'verbose','MESA_DEBUG':'context'});time.sleep(3)
+            item={'trial':label,'diagnostic_only':True,'original_config_parity_claim':False,'compositor_exit_code':self.compositor.poll() if self.compositor else None}
+            try:
+                capture=self.shot('glx-diagnostic-'+label,'DIAGNOSTIC ONLY: '+label+'; not accepted original effects or functional parity')
+                item['nonblack_capture_obtained']=True;item['capture']=capture
+            except Exception as e:item.update(nonblack_capture_obtained=False,error=type(e).__name__+': '+str(e))
+            records.append(item)
+            (self.out/'glx-isolation-matrix.json').write_text(json.dumps(records,indent=2))
+        self.result['glx_isolation_diagnostic_only']=records
     def failed_only_settings_video(self):
         helpers=json.loads(Path('/opt/desert-compat/helper-manifest.json').read_text())
         retain_validated_passes(self.result,Path(__file__).with_name('validated-baseline.json'),helpers)
@@ -668,6 +693,9 @@ def runtime():
         p.result['status']='scoped-functional-tests-recorded'
     except Exception as e:
         p.result['status']='failed';(p.out/'error.txt').write_text(type(e).__name__+': '+str(e))
+        if p.mode=='picom-glx' and 'Black capture rejected' in str(e):
+            try:p.isolate_black_glx()
+            except Exception as diagnostic_error:(p.out/'glx-isolation-error.txt').write_text(type(diagnostic_error).__name__+': '+str(diagnostic_error))
     finally:p.finish()
 
 if __name__=='__main__':{'stage':stage,'runtime':runtime}[sys.argv[1]]()
