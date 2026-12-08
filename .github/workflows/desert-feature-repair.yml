@@ -54,7 +54,7 @@ jobs:
           ARG DESERT_TEST_FOCUS
           ENV DESERT_TEST_FOCUS=$DESERT_TEST_FOCUS
           COPY compat-overlay/ /var/tmp/original-stage/
-          RUN if [ "$DESERT_TEST_FOCUS" = repository-python-actions-only ]; then dnf search gnupg2 fedora-gpg-keys python3-ephem && dnf -y install gnupg2 fedora-gpg-keys python3-ephem && python3 /opt/desert-compat/review_official_historical_python.py /opt/desert-repository-python/reports --keep-verified-rpm /opt/desert-repository-python/rpms && GITHUB_ACTIONS=true python3 /opt/desert-compat/repository_python_runtime_review.py prepare /opt/desert-repository-python /opt/desert-repository-python/reports; fi
+          RUN if [ "$DESERT_TEST_FOCUS" = repository-python-actions-only ]; then dnf search gnupg2 fedora-gpg-keys python3-ephem openssl && dnf provides '*/libssl.so.3' '*/libcrypto.so.3' && dnf -y install gnupg2 fedora-gpg-keys python3-ephem 'libssl.so.3()(64bit)' 'libcrypto.so.3()(64bit)' && python3 /opt/desert-compat/review_official_historical_python.py /opt/desert-repository-python/reports --keep-verified-rpm /opt/desert-repository-python/rpms && GITHUB_ACTIONS=true python3 /opt/desert-compat/repository_python_runtime_review.py prepare /opt/desert-repository-python /opt/desert-repository-python/reports; fi
           RUN xargs -r dnf -y install < /var/tmp/original-stage/opt/desert-compat/runtime-provides.txt && dnf clean all
           RUN GITHUB_ACTIONS=true python3 /opt/desert-compat/build_original_eval_rpm.py /var/tmp/original-stage && python3 /opt/desert-compat/verify_original_rpm.py && GITHUB_ACTIONS=true python3 /opt/desert-compat/test_native_fedora_backend.py
           RUN glib-compile-schemas /usr/share/glib-2.0/schemas && rm -rf /var/tmp/original-stage

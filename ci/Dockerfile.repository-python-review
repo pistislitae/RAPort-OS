@@ -1,4 +1,4 @@
 FROM fedora:45
-RUN dnf search python3 git-core rpm-build binutils gnupg2 fedora-gpg-keys python3-gobject python3-pillow python3-ephem gtk3 flatpak-libs appstream && dnf provides /usr/bin/rpm2cpio && dnf -y install python3 git-core rpm-build binutils gnupg2 fedora-gpg-keys python3-gobject python3-pillow python3-ephem gtk3 flatpak-libs appstream /usr/bin/rpm2cpio && dnf clean all
+RUN dnf search python3 git-core rpm-build binutils gnupg2 fedora-gpg-keys python3-gobject python3-pillow python3-ephem gtk3 flatpak-libs appstream openssl && dnf provides '*/libssl.so.3' '*/libcrypto.so.3' && dnf provides /usr/bin/rpm2cpio && dnf -y install python3 git-core rpm-build binutils gnupg2 fedora-gpg-keys python3-gobject python3-pillow python3-ephem gtk3 flatpak-libs appstream /usr/bin/rpm2cpio 'libssl.so.3()(64bit)' 'libcrypto.so.3()(64bit)' && dnf clean all
 COPY ci/ /code/
 WORKDIR /code

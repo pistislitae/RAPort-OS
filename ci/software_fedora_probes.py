@@ -24,7 +24,7 @@ def run_software(probe,python_root=None,launch_original_direct=False):
     owner=probe.run(['rpm','-qf','--qf','%{NAME}|%{VERSION}-%{RELEASE}|%{VENDOR}',typelib])
     pyhome=python_root or '/opt/desert-native-python-abi-probe'
     expected_python_map=pyhome+('/lib64/libpython3.14' if python_root else '/lib/libpython3.14')
-    gi_env={**os.environ,'PYTHONHOME':pyhome,'PYTHONPATH':pyhome+'/lib/python3.14/site-packages:'+pyhome+'/lib64/python3.14/site-packages','LD_LIBRARY_PATH':pyhome+'/lib'}
+    gi_env={**os.environ,'PYTHONHOME':pyhome,'PYTHONPATH':pyhome+'/lib/python3.14/site-packages:'+pyhome+'/lib64/python3.14/site-packages','LD_LIBRARY_PATH':pyhome+('/lib64' if python_root else '/lib')}
     gi_code="import gi,json;gi.require_version('Flatpak','1.0');gi.require_version('AppStream','1.0');from gi.repository import Flatpak,AppStream;print(json.dumps({'Flatpak':str(Flatpak),'AppStream':str(AppStream)}))"
     gi=probe.run([pyhome+'/bin/python3.14','-c',gi_code],env=gi_env,timeout=30)
     (probe.out/'native-Fedora-GI-imports.log').write_text(owner.stdout+owner.stderr+'\n'+gi.stdout+gi.stderr)

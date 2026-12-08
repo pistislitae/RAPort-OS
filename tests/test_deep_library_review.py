@@ -182,3 +182,17 @@ class ExactCoreRPMVersionRequirement(unittest.TestCase):
         self.assertIn("['rpm','-qp','--requires',str(rpm)]",s)
         self.assertIn("'mandatory_cryptographic_verification_follows':True",s)
         self.assertIn("'exact_interpreter_and_library_RPM_versions_match':prep.get('exact_core_RPM_versions_match') is True",inspect.getsource(m.runtime))
+
+class ActualOriginalUIClosureRegression(unittest.TestCase):
+    def test_GI_prefix_probe_uses_RPM_lib64_and_versioned_interpreter(self):
+        import inspect,software_fedora_probes as m
+        s=inspect.getsource(m.run_software)
+        self.assertIn("pyhome+('/lib64' if python_root else '/lib')",s)
+        self.assertIn("pyhome+'/bin/python3.14'",s)
+    def test_runtime_stdlib_gate_prevents_claiming_SSL_closure_from_GI_import(self):
+        import inspect,repository_python_runtime_review as m
+        self.assertIn('import ssl,bz2,lzma,sqlite3,ctypes,hashlib,zlib,unicodedata',m.PROBE)
+        self.assertIn("'actual_stdlib_ssl_compression_sqlite_ffi_closure':actual.get('stdlib',{}).get('passed') is True",inspect.getsource(m.runtime))
+        root=Path(__file__).resolve().parents[1]
+        for path in ['ci/Dockerfile.repository-python-review','.github/workflows/desert-feature-repair.yml']:
+            s=(root/path).read_text();self.assertIn("dnf provides '*/libssl.so.3' '*/libcrypto.so.3'",s);self.assertIn("'libssl.so.3()(64bit)'",s)
