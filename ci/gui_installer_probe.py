@@ -17,7 +17,7 @@ out = Path(sys.argv[1])
 out.mkdir(parents=True, exist_ok=True)
 j = core.Journal(out / 'dnf-commands')
 before = core.installed_inventory(j)
-result = j.command(['/usr/bin/dnf5', *gui.options(), 'install', '--no-allow-downgrade',
+result = j.command(['/usr/bin/dnf5', *gui.options(), '--assumeyes', 'install', '--no-allow-downgrade',
                     '--store=' + str(out / 'stored-transaction'), 'tree'], timeout=600)
 print(result['stdout'])
 if result['returncode'] != 0:

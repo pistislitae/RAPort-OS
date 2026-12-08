@@ -191,7 +191,7 @@ class Engine:
         stored = self.journal.directory / ('dnf-stored-' + uuid.uuid4().hex[:8])
         if packages:
             # DNF stores solver output; no catalogue app is installed here.
-            self.command(['/usr/bin/dnf5', *options(), 'install', '--no-allow-downgrade',
+            self.command(['/usr/bin/dnf5', *options(), '--assumeyes', 'install', '--no-allow-downgrade',
                           '--store=' + str(stored), *packages], timeout=1800)
             rows = inspect_transaction(stored)
             hashes = tree_digest(stored)
