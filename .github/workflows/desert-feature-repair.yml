@@ -1,6 +1,12 @@
 name: Repair original Desert features and test private Fedora RPM
 on:
   workflow_dispatch:
+    inputs:
+      focus:
+        description: 'Failed Settings only, or investigate still-failed GLX rendering'
+        type: choice
+        options: [failed-only, glx-only]
+        default: failed-only
 permissions:
   contents: read
 concurrency:
@@ -54,16 +60,20 @@ jobs:
           docker create --name desert-repair-packages desert-repair-runtime true
           docker cp desert-repair-packages:/opt/desert-packages "$RUNNER_TEMP/desert-repair-packages"
           docker rm -f desert-repair-packages
-      - name: Retest only failed Settings video on two working rendering modes; preserve prior evidence
+      - name: Test only the selected unfinished rendering or Settings scope
+        env:
+          DESERT_TEST_FOCUS: ${{ inputs.focus }}
         run: |
           mkdir -p "$RUNNER_TEMP/desert-repair-evidence"
           chmod 0777 "$RUNNER_TEMP/desert-repair-evidence"
-          for mode in picom-xrender xfwm; do
+          modes="picom-xrender xfwm"
+          if [ "$DESERT_TEST_FOCUS" = glx-only ]; then modes=picom-glx; fi
+          for mode in $modes; do
             timeout 420s docker run --rm --name "desert-repair-$mode" --network none --user 1000:1000 --read-only \
               --cap-drop ALL --security-opt no-new-privileges --pids-limit 1536 --memory 3g --cpus 2 --shm-size 256m \
               --tmpfs /tmp:rw,nosuid,nodev,size=256m \
               --tmpfs /home/compat:rw,nosuid,nodev,uid=1000,gid=1000,size=256m \
-              -e DESERT_TEST_FOCUS=failed-only -e HOME=/home/compat -e XDG_RUNTIME_DIR=/home/compat/.runtime -e DESERT_RENDER_MODE="$mode" \
+              -e DESERT_TEST_FOCUS -e HOME=/home/compat -e XDG_RUNTIME_DIR=/home/compat/.runtime -e DESERT_RENDER_MODE="$mode" \
               --mount "type=bind,src=$RUNNER_TEMP/desert-repair-evidence,dst=/evidence" \
               desert-repair-runtime sh -c 'mkdir -m 0700 -p "$XDG_RUNTIME_DIR"; exec dbus-run-session -- python3 /opt/desert-compat/feature_repair.py runtime' \
               > "$RUNNER_TEMP/desert-repair-evidence/container-$mode.log" 2>&1 || true
@@ -96,12 +106,15 @@ jobs:
           compression-level: 0
           if-no-files-found: error
       - name: Refuse to call incomplete scoped behavior 100 percent
+        env:
+          DESERT_TEST_FOCUS: ${{ inputs.focus }}
         run: |
           python3 - <<'PYTEST'
-          import json
+          import json,os
           from pathlib import Path
           r=json.loads(Path('artifacts/original-feature-repair/feature-status.json').read_text())
-          for mode in ['picom-xrender','xfwm']:
+          modes=['picom-glx'] if os.environ['DESERT_TEST_FOCUS']=='glx-only' else ['picom-xrender','xfwm']
+          for mode in modes:
               assert r['modes'][mode]['runtime_completed'] and not r['modes'][mode]['missing_required_checks'] and r['modes'][mode]['all_scoped_checks_passed'], mode+': original feature checks remain incomplete; inspect current vs retained evidence, no parity claim'
           PYTEST
       - name: Remove disposable original payload and scratch

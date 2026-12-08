@@ -199,9 +199,21 @@ class Probe:
         root=Gdk.get_default_root_window();pix=Gdk.pixbuf_get_from_window(root,0,0,1920,1080)
         pix.savev(str(self.out/(name+'.png')),'png',[],[])
         im=Image.open(self.out/(name+'.png')).convert('RGB')
+        acquisition={'source':'actual-X11-root-window','image_reconstruction':False,'reference_substitution':False}
         mean=ImageStat.Stat(im.crop((100,100,1820,980))).mean
-        if sum(mean)<12:raise RuntimeError('Black capture rejected')
-        row={'file':name+'.png','description':description,'resolution':[1920,1080],'mode':self.mode}
+        if sum(mean)<12 and self.mode=='picom-glx':
+            from x11_capture_diagnostics import read_compositor_overlay
+            acquisition['root_window_black']=True
+            try:
+                pixels,overlay_info=read_compositor_overlay(1920,1080)
+                pixels.savev(str(self.out/(name+'.png')),'png',[],[])
+                im=Image.open(self.out/(name+'.png')).convert('RGB')
+                mean=ImageStat.Stat(im.crop((100,100,1820,980))).mean
+                acquisition.update(overlay_info)
+            except Exception as e:acquisition['overlay_capture_error']=type(e).__name__+': '+str(e)
+        (self.out/(name+'-capture-source.json')).write_text(json.dumps(acquisition,indent=2))
+        if sum(mean)<12:raise RuntimeError('Black capture rejected; actual root and compositor overlay diagnostics recorded')
+        row={'file':name+'.png','description':description,'resolution':[1920,1080],'mode':self.mode,'acquisition':acquisition}
         if box:
             crop=im.crop(box).convert('L');edge=crop.filter(ImageFilter.FIND_EDGES)
             hist=edge.histogram();row['foreground_edge_pixels']=sum(hist[100:])
@@ -616,7 +628,7 @@ class Probe:
         self.result['original_default_movie_hash_verified']=valid
         codecs=self.run(['rpm','-q','openh264','gstreamer1-plugin-openh264'])
         (self.out/'native-h264-packages.txt').write_text(codecs.stdout+codecs.stderr)
-        decode=self.run(['gst-launch-1.0','-q','filesrc','location='+str(movie),'!','decodebin','!','fakesink','sync=false'],timeout=90)
+        decode=self.run(['gst-launch-1.0','-q','filesrc','location='+str(movie),'!','decodebin','!','video/x-raw','!','fakesink','sync=false'],timeout=90)
         (self.out/'exact-original-movie-native-decode.log').write_text(decode.stdout+decode.stderr)
         self.result['exact_original_movie_native_decode']={'exit_code':decode.returncode,'codec_packages_installed':codecs.returncode==0,'asset_sha256':sha(movie) if movie.is_file() else None}
         valid=valid and codecs.returncode==0 and decode.returncode==0

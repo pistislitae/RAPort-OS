@@ -36,3 +36,10 @@ All selected regular files must fit the 2 GiB extraction budget or extraction fa
 - Exact parity remains unproven until original components have per-feature evidence on Fedora.
 
 Historical RPM and VM successes remain valid only for their documented scopes. The original custom-plugin build and exact parity must not be presented as completed while corresponding source, licensing or runtime evidence is missing.
+
+
+## Failed-only follow-up and capture diagnostics
+
+The required45-behavior contract is unchanged. Previously accepted original-helper evidence is pinned by baseline receipt/hash and explicitly marked retained-not-retested in focused Settings runs. Native Fedora OpenH264/GStreamer packages are required for the exact original H.264 High Profile movie; the unchanged video is never transcoded/replaced to hide a decoder failure.
+
+A separate `glx-only` manual workflow input targets the still-unsuccessful rendering mode without retesting passed XRender/XFWM feature actions. Its root-black capture diagnostic tries reading the actual XComposite overlay through native X11/GDK. Both are actual screen pixels, not reconstruction/reference substitution. A black overlay is still rejected. Merely obtaining a visible GLX frame would not establish all effects/animation/GPU parity. The same complete45-behavior contract is required for a GLX scoped pass.
