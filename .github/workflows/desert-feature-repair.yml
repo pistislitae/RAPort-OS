@@ -5,7 +5,7 @@ on:
       focus:
         description: 'Failed Settings only, or investigate still-failed GLX rendering'
         type: choice
-        options: [failed-only, glx-only]
+        options: [failed-only, glx-only, remaining-only]
         default: failed-only
 permissions:
   contents: read
@@ -68,6 +68,7 @@ jobs:
           chmod 0777 "$RUNNER_TEMP/desert-repair-evidence"
           modes="picom-xrender xfwm"
           if [ "$DESERT_TEST_FOCUS" = glx-only ]; then modes=picom-glx; fi
+          if [ "$DESERT_TEST_FOCUS" = remaining-only ]; then modes=picom-xrender; fi
           for mode in $modes; do
             timeout 420s docker run --rm --name "desert-repair-$mode" --network none --user 1000:1000 --read-only \
               --cap-drop ALL --security-opt no-new-privileges --pids-limit 1536 --memory 3g --cpus 2 --shm-size 256m \
@@ -114,6 +115,9 @@ jobs:
           from pathlib import Path
           r=json.loads(Path('artifacts/original-feature-repair/feature-status.json').read_text())
           modes=['picom-glx'] if os.environ['DESERT_TEST_FOCUS']=='glx-only' else ['picom-xrender','xfwm']
+          if os.environ['DESERT_TEST_FOCUS']=='remaining-only':
+              assert r['modes']['picom-xrender']['all_remaining_scoped_checks_passed'], 'Original remaining-component scope is incomplete; existing45contract not rerun'
+              modes=[]
           for mode in modes:
               assert r['modes'][mode]['runtime_completed'] and not r['modes'][mode]['missing_required_checks'] and r['modes'][mode]['all_scoped_checks_passed'], mode+': original feature checks remain incomplete; inspect current vs retained evidence, no parity claim'
           PYTEST

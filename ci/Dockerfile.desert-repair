@@ -48,6 +48,8 @@ COPY ci/desert_binary_probe.py /opt/desert-compat/desert_binary_probe.py
 COPY ci/desert_desktop_detail.py /opt/desert-compat/desert_desktop_detail.py
 COPY ci/feature_acceptance.py /opt/desert-compat/feature_acceptance.py
 COPY ci/validated-baseline.json /opt/desert-compat/validated-baseline.json
+COPY ci/remaining_original_probes.py /opt/desert-compat/remaining_original_probes.py
+COPY ci/remaining_acceptance.py /opt/desert-compat/remaining_acceptance.py
 COPY ci/x11_capture_diagnostics.py /opt/desert-compat/x11_capture_diagnostics.py
 COPY ci/desert_feature_repair.py /opt/desert-compat/feature_repair.py
 COPY ci/build_original_eval_rpm.py /opt/desert-compat/build_original_eval_rpm.py
