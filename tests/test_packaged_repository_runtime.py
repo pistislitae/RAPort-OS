@@ -81,3 +81,14 @@ class OfficialRPMMetadataDependencyClosure(unittest.TestCase):
         root=Path(__file__).resolve().parents[1]
         self.assertIn('apt search python3-olefile',(root/'.github/workflows/desert-feature-repair.yml').read_text())
         self.assertIn('dnf search python3-olefile',(root/'ci/Dockerfile.desert-repair').read_text())
+
+
+class PackagedOLEChecksCannotSilentlyDisappear(unittest.TestCase):
+    def test_packaged_gate_rejects_absent_supplementary_check(self):
+        from repository_python_original_actions import PACKAGED_REQUIRED,SETUP,SOFTWARE_REQUIRED,assess_original_actions
+        r={'status':'repository-packaged-launchers-recorded','tests':{k:{'passed':True} for k in SETUP},'software_fedora_checks':{k:{'passed':True} for k in SOFTWARE_REQUIRED},'repository_python_original_action_checks':{k:{'passed':True} for k in PACKAGED_REQUIRED}}
+        self.assertTrue(assess_original_actions(r)['all_repository_python_original_action_checks_passed'])
+        for key in PACKAGED_REQUIRED:
+            value=r['repository_python_original_action_checks'].pop(key)
+            self.assertFalse(assess_original_actions(r)['all_repository_python_original_action_checks_passed'])
+            r['repository_python_original_action_checks'][key]=value

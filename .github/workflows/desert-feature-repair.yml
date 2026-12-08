@@ -127,6 +127,7 @@ jobs:
               m=r['modes']['picom-xrender']
               assert m['all_repository_python_original_action_checks_passed'] and m['all_repository_settings_original_action_checks_passed'], 'DEFAULT installed RPM launchers: Software/Settings/theme regression incomplete'
               assert m['repository_python_original_action_checks']['default_packaged_Software_launcher_used']['passed'] and m['repository_settings_original_checks']['default_packaged_Settings_launcher_used']['passed'], 'Direct ELF/env probe is not packaged launcher acceptance'
+              assert m['repository_python_original_action_checks']['actual_supplemental_olefile_RPM_Fedora45_signature_verified']['passed'] and m['repository_python_original_action_checks']['actual_Pillow_FPX_MIC_plugins_and_olefile_import_from_RPM_prefix']['passed'], 'Actual signed OLE RPM and original-prefix Pillow plugin imports are mandatory, not optional'
               modes=[]
           if os.environ['DESERT_TEST_FOCUS']=='repository-settings-actions-only':
               assert r['modes']['picom-xrender']['all_repository_settings_original_action_checks_passed'], 'Original Settings RPM provenance/pages/panel actions/theme one-shot/restoration incomplete; no automatic-theme parity claim'

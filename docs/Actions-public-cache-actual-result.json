@@ -1,16 +1,16 @@
 {
-  "run": 48064203234,
-  "source_commit": "79044cca38a7f60d654248f9cf9903e55ab8c41b",
-  "actual_log_workspace_relative": "github-results/48064203234/action-logs/0_original-feature-repair.txt",
-  "actual_log_SHA256": "74f2265a707389b2bb27beaf25a57a4bc987a1ac0e2f6cf07caf468c44fac753",
-  "actual_cached_layer_count": 27,
+  "run": 48066452784,
+  "source_commit": "56ea261d8f01c6acb3a8e847daa536c071e03ec3",
+  "actual_log_workspace_relative": "github-results/48066452784/action-logs/0_original-feature-repair.txt",
+  "actual_log_SHA256": "f284bfdeb75baf4952d6b78a2a7733699a04b12ec8218ee519b9528cabf9db13",
+  "actual_cached_layer_count": 25,
   "actual_public_Fedora45_RPM_prefix_layer_CACHED": true,
   "actual_prefix_cache_log_lines": [
-    "2026-12-08T12:53:22.3960303Z #28 [26/49] RUN dnf search gnupg2 fedora-gpg-keys python3-ephem openssl && dnf provides '*/libssl.so.3' '*/libcrypto.so.3' && dnf -y install gnupg2 fedora-gpg-keys python3-ephem 'libssl.so.3()(64bit)' 'libcrypto.so.3()(64bit)' && GITHUB_ACTIONS=true python3 /opt/desert-compat/repository_python_runtime_review.py prepare45 /opt/desert-repository-python /opt/desert-repository-python/reports",
-    "2026-12-08T12:53:22.3961306Z #28 CACHED"
+    "2026-12-08T13:06:12.1633472Z #31 [26/51] RUN dnf search gnupg2 fedora-gpg-keys python3-ephem openssl && dnf provides '*/libssl.so.3' '*/libcrypto.so.3' && dnf -y install gnupg2 fedora-gpg-keys python3-ephem 'libssl.so.3()(64bit)' 'libcrypto.so.3()(64bit)' && GITHUB_ACTIONS=true python3 /opt/desert-compat/repository_python_runtime_review.py prepare45 /opt/desert-repository-python /opt/desert-repository-python/reports",
+    "2026-12-08T13:06:12.2562373Z #31 CACHED"
   ],
   "cache_scope": "desert-native-base-f45",
   "only_public_dependencies_cached": true,
   "original_overlay_private_RPM_and_credentials_excluded_from_cache": true,
-  "scope": "Actual CACHED Actions log; no inference of production security or full parity."
+  "scope": "Actual log CACHED lines; both primary signed RPM prefix and native dependencies reused. Supplement layer newly prepared from public signed RPM. No original overlay or private RPM exported to cache; not production security or full parity approval."
 }

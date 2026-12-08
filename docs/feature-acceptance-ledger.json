@@ -761,16 +761,28 @@
     {
       "behavior": "Fedora_repository_only_runtime_dependency_closure",
       "status": "pending_or_failed_not_accepted",
-      "evidence_runs": [],
-      "scope": "Actual47992755616:91APT+91DNFsearches,86capabilityqueries/errors0; actualFedoraRPMs installed. Four exactproviders unresolved:appmenuGTKmodule/parser,wckbuttons,JPEG8. Privatebuilds notrepo compliance; sourcefallbacknotused."
+      "evidence_runs": [
+        47993734200,
+        48016898673,
+        48050535798,
+        48066452784
+      ],
+      "scope": "Partial: official Unity exporter/menu accepted scoped; candidate Python/GI/Pillow/ephem/olefile all actual official Fedora45 signatures, exact ABI+UI+versioned externalRequires/install/rollback verified. Still historical-not-current; remaining private JPEG8+GLX bridge, original docklike/wckbuttons and production/security/per-behavior closure unaccepted. No source-build equivalence inferred.",
+      "historical_scope": "Actual47992755616:91APT+91DNFsearches,86capabilityqueries/errors0; actualFedoraRPMs installed. Four exactproviders unresolved:appmenuGTKmodule/parser,wckbuttons,JPEG8. Privatebuilds notrepo compliance; sourcefallbacknotused."
     },
     {
       "behavior": "Original_ELF_compatibility_with_actual_Fedora_repository_runtime",
-      "status": "pending_or_failed_not_accepted",
+      "status": "accepted_bounded",
       "evidence_runs": [
-        47992755616
+        48020788788,
+        48048583223,
+        48054783868,
+        48064203234,
+        48066452784
       ],
-      "scope": "FAILED prerequisite:actualFedora python3.14-libs3.14.10 _PyRuntime316616 vs original316592; GI/Pillow/ephemFedoraRPMs importunderPython315 but not314. No originalELF execution or ABI bypass. Check otheractualrepositoryversions and314dist providers next; no fake symlink/sourcefallback."
+      "scope": "Installed candidate RPM default Software/Settings/theme launchers now use original ELFs with actual official Fedora45-signed historical Python3.14.4/GI/Pillow/ephem+OLE RPM bytes. All scoped UI/provenance/runtime/plugin-import/install/rollback/reinstall checks pass48066452784. Not every original ELF/function, current-repository/security/all-image-format or hardware/login/reference equivalence.",
+      "historical_scope": "FAILED prerequisite:actualFedora python3.14-libs3.14.10 _PyRuntime316616 vs original316592; GI/Pillow/ephemFedoraRPMs importunderPython315 but not314. No originalELF execution or ABI bypass. Check otheractualrepositoryversions and314dist providers next; no fake symlink/sourcefallback.",
+      "all_hardware_or_all_actions": false
     },
     {
       "behavior": "Software:native_RPM_app_card_format_badge",
@@ -2973,5 +2985,298 @@
       "Glycin inner bubblewrap sandbox unavailable in this outer isolated container",
       "Some native AppStream catalog icons warn unknown type; not every catalog icon or every Software feature accepted"
     ]
+  },
+  "latest_installed_default_launcher_RPM_result": {
+    "run": 48066452784,
+    "previous_scoped_launcher_PASS_run": 48064203234,
+    "source_commit": "56ea261d8f01c6acb3a8e847daa536c071e03ec3",
+    "actual_report_SHA256": "26e0df6776d83eb30a77413b501c8861037575dbd112e3cfababa246ec91522a",
+    "workflow_conclusion": "success",
+    "authenticated_private_member_count": 62,
+    "actual_frames_manually_viewed": [
+      "19-original-software-mousepad-search.webp",
+      "22-original-settings-official-RPM.webp"
+    ],
+    "Software_strict_checks": {
+      "seven_actual_Fedora_RPM_signatures_verified": true,
+      "actual_RPM_interpreter_and_bindings_function_checks": true,
+      "default_packaged_Software_launcher_used": true,
+      "actual_supplemental_olefile_RPM_Fedora45_signature_verified": true,
+      "actual_Pillow_FPX_MIC_plugins_and_olefile_import_from_RPM_prefix": true,
+      "original_Software_RPM_card_badges_match_actual_native_backend": true,
+      "original_Software_has_no_private_built_or_Ubuntu_appmenu_runtime": true,
+      "all_actually_loaded_Software_libraries_have_verified_Fedora_RPM_provenance": true,
+      "original_Software_ELF_bytes_preserved": true,
+      "original_Software_search_checks_pass": true,
+      "system_Python_preserved_in_original_UI_trial": true
+    },
+    "Software_checks": {
+      "native_available_catalog_loaded_from_real_dnf": true,
+      "native_Flatpak_AppStream_GI_imports": true,
+      "native_cache_matches_actual_mousepad_rpm": true,
+      "original_software_uses_native_python": true,
+      "actual_original_software_title_visible": true,
+      "original_software_search_returns_native_mousepad": true,
+      "original_software_process_stays_alive": true
+    },
+    "Settings_theme_strict_checks": {
+      "original_Settings_ELF_preserved": true,
+      "actual_RPM_runtime_and_stdlib_checks": true,
+      "default_packaged_Settings_launcher_used": true,
+      "original_Settings_actual_RPM_runtime": true,
+      "original_Settings_all_loaded_libraries_have_RPM_provenance": true,
+      "original_Settings_ten_pages_and_actual_panel_actions": true,
+      "original_theme_ELF_preserved": true,
+      "original_theme_actual_RPM_ephem_opened": true,
+      "original_theme_one_shot_changes_all_theme_values": true,
+      "original_theme_values_exactly_restored": true,
+      "system_Python_preserved": true
+    },
+    "current_UI_setup_and_page_action_checks": {
+      "repository_gtk_exporter_module_present": true,
+      "compositor_selection_owned": true,
+      "requested_compositor_alive": true,
+      "isolated_virtual_audio_sink_available": true,
+      "six_original_plugin_hashes_preserved": true,
+      "six_original_plugins_loaded_together": true,
+      "original_helper_hashes_preserved": true,
+      "all_original_dock_pins_have_native_entry_and_original_icon": true,
+      "original_settings_page_home": true,
+      "original_settings_page_wallpapers": true,
+      "original_settings_page_themes": true,
+      "original_settings_page_display": true,
+      "original_settings_page_fonts": true,
+      "original_settings_page_sound": true,
+      "original_settings_page_hot_corners": true,
+      "original_settings_page_panel": true,
+      "original_settings_page_tweaks": true,
+      "original_settings_panel_height_changes_real_xfconf": true,
+      "original_settings_panel_height_restores_through_ui": true,
+      "original_settings_page_video_wallpapers": true
+    },
+    "transaction": {
+      "private_evaluation_only": true,
+      "native_source_rebuild": false,
+      "production_ready": false,
+      "fedora_built_python_dependency_hashes_verified": true,
+      "default_repository_RPM_launcher_packaging_verified": true,
+      "native_python_files_verified": 2638,
+      "native_glx_compatibility_hashes_verified": true,
+      "native_software_backend_hashes_verified": true,
+      "rpm_install_test_passed": true,
+      "rpm_verify_passed": true,
+      "all_original_payload_hashes_preserved": true,
+      "rollback_removed_owned_files": true,
+      "rollback_removed_newly_introduced_owned_files": true,
+      "rollback_preserved_preexisting_shared_files": 2,
+      "rollback_preserved_native_core_hashes": true,
+      "rollback_preserved_preexisting_packages": true,
+      "installed_profile_apply_rollback_passed": true,
+      "profile_original_files_applied": 23,
+      "reinstall_passed": true,
+      "pam_lightdm_or_system_services_enabled": false,
+      "owned_files": 37170
+    },
+    "candidate_runtime_packaging": {
+      "default_launchers_use_verified_Fedora45_signed_RPM_prefix": true,
+      "private_built_Python_GI_Pillow_ephem_payload_removed": true,
+      "original_helpers_unchanged": [
+        "desert-settings",
+        "desert-software",
+        "desert-theme-daemon"
+      ],
+      "supplemental_actual_RPMs": [
+        {
+          "RPM": "python3-olefile-0.47-13.fc44.noarch.rpm",
+          "sha256": "b43de7a6ba4fdcfa09eb3d933bcddce444f64402439efd1914467fd8e1774f49",
+          "official_signature_verified": true,
+          "cohort_signing_release": "45",
+          "metadata": "python3-olefile|0.47-13.fc44|noarch|Fedora Project",
+          "actual_RPM_requires": [
+            "python(abi) = 3.14",
+            "rpmlib(CompressedFileNames) <= 3.0.4-1",
+            "rpmlib(FileDigests) <= 4.6.0-1",
+            "rpmlib(PartialHardlinkSets) <= 4.0.4-1",
+            "rpmlib(PayloadFilesHavePrefix) <= 4.0-1",
+            "rpmlib(PayloadIsZstd) <= 5.4.18-1"
+          ],
+          "regular_payload_files_added": 13,
+          "scriptlets_executed": false,
+          "official_RPM_URL": "https://kojipkgs.fedoraproject.org/packages/python-olefile/0.47/13.fc44/noarch/python3-olefile-0.47-13.fc44.noarch.rpm",
+          "existing_official_signature_URL": "https://kojipkgs.fedoraproject.org/packages/python-olefile/0.47/13.fc44/data/sigcache/f577861e/noarch/python3-olefile-0.47-13.fc44.noarch.rpm.sig",
+          "new_signature_generated": false,
+          "original_main_header_and_payload_SHA256_preserved": "7deaa62c30fb8fa7440c3302d874ce18f057b37159e9c1feb1f62c4d45e76c1a"
+        }
+      ],
+      "legacy_JPEG8_separate_and_unaccepted": [
+        "opt/desert-compat/jpeg8-legacy-evaluation/lib/libjpeg.so.8.3.2",
+        "opt/desert-compat/jpeg8-legacy-evaluation/lib/libjpeg.so.8"
+      ],
+      "JPEG8_official_repository_acceptance": false,
+      "current_repository_security_approval": false,
+      "full_parity": false,
+      "pruned_development_directories": [
+        "opt/desert-repository-python/prefix/usr/lib64/python3.14/ensurepip"
+      ],
+      "native_runtime_regular_files": 2638,
+      "settings_all_actions_accepted": false,
+      "python_dependency_rebuilt_on_fedora": false,
+      "runtime_origin": "actual verified official RPMs"
+    },
+    "official_primary_RPM_count": 7,
+    "official_supplemental_RPM_count": 1,
+    "actual_Pillow_OLE_plugin_imports": {
+      "passed": true,
+      "execution": "current",
+      "detail": {
+        "actual_paths": {
+          "olefile": "/opt/desert-repository-python/prefix/usr/lib/python3.14/site-packages/olefile/__init__.py",
+          "Fpx": "/opt/desert-repository-python/prefix/usr/lib64/python3.14/site-packages/PIL/FpxImagePlugin.py",
+          "Mic": "/opt/desert-repository-python/prefix/usr/lib64/python3.14/site-packages/PIL/MicImagePlugin.py"
+        },
+        "all_image_formats_accepted": false
+      }
+    },
+    "actual_external_RPM_requirement_count": 99,
+    "actual_versioned_external_requirements_preserved_examples": [
+      "glibc >= 2.43.9000-11",
+      "libm.so.6(GLIBC_2.43)(64bit)",
+      "tzdata"
+    ],
+    "all_host_RPM_requires": [
+      "/usr/bin/sh",
+      "glibc >= 2.42.9000-22",
+      "glibc >= 2.43.9000-11",
+      "libbz2.so.1()(64bit)",
+      "libc.so.6()(64bit)",
+      "libc.so.6(GLIBC_2.10)(64bit)",
+      "libc.so.6(GLIBC_2.11)(64bit)",
+      "libc.so.6(GLIBC_2.13)(64bit)",
+      "libc.so.6(GLIBC_2.14)(64bit)",
+      "libc.so.6(GLIBC_2.15)(64bit)",
+      "libc.so.6(GLIBC_2.16)(64bit)",
+      "libc.so.6(GLIBC_2.17)(64bit)",
+      "libc.so.6(GLIBC_2.2.5)(64bit)",
+      "libc.so.6(GLIBC_2.25)(64bit)",
+      "libc.so.6(GLIBC_2.26)(64bit)",
+      "libc.so.6(GLIBC_2.27)(64bit)",
+      "libc.so.6(GLIBC_2.28)(64bit)",
+      "libc.so.6(GLIBC_2.3)(64bit)",
+      "libc.so.6(GLIBC_2.3.2)(64bit)",
+      "libc.so.6(GLIBC_2.3.4)(64bit)",
+      "libc.so.6(GLIBC_2.32)(64bit)",
+      "libc.so.6(GLIBC_2.33)(64bit)",
+      "libc.so.6(GLIBC_2.34)(64bit)",
+      "libc.so.6(GLIBC_2.38)(64bit)",
+      "libc.so.6(GLIBC_2.4)(64bit)",
+      "libc.so.6(GLIBC_2.42)(64bit)",
+      "libc.so.6(GLIBC_2.5)(64bit)",
+      "libc.so.6(GLIBC_2.6)(64bit)",
+      "libc.so.6(GLIBC_2.7)(64bit)",
+      "libc.so.6(GLIBC_2.8)(64bit)",
+      "libc.so.6(GLIBC_2.9)(64bit)",
+      "libc.so.6(GLIBC_ABI_DT_RELR)(64bit)",
+      "libc.so.6(GLIBC_ABI_GNU2_TLS)(64bit)",
+      "libcairo-gobject.so.2()(64bit)",
+      "libcairo.so.2()(64bit)",
+      "libcrypto.so.3()(64bit)",
+      "libcrypto.so.3(OPENSSL_3.0.0)(64bit)",
+      "libcrypto.so.3(OPENSSL_3.3.0)(64bit)",
+      "libcrypto.so.3(OPENSSL_3.4.0)(64bit)",
+      "libexpat.so.1()(64bit)",
+      "libexpat.so.1(LIBEXPAT_1.0.0)(64bit)",
+      "libexpat.so.1(LIBEXPAT_1.1.0)(64bit)",
+      "libexpat.so.1(LIBEXPAT_1.95.0)(64bit)",
+      "libexpat.so.1(LIBEXPAT_1.95.3)(64bit)",
+      "libexpat.so.1(LIBEXPAT_1.95.4)(64bit)",
+      "libexpat.so.1(LIBEXPAT_1.95.5)(64bit)",
+      "libexpat.so.1(LIBEXPAT_1.95.6)(64bit)",
+      "libexpat.so.1(LIBEXPAT_1.95.8)(64bit)",
+      "libexpat.so.1(LIBEXPAT_2.1.0)(64bit)",
+      "libexpat.so.1(LIBEXPAT_2.6.0)(64bit)",
+      "libexpat.so.1(LIBEXPAT_2.7.2)(64bit)",
+      "libffi.so.8()(64bit)",
+      "libffi.so.8(LIBFFI_BASE_8.0)(64bit)",
+      "libffi.so.8(LIBFFI_CLOSURE_8.0)(64bit)",
+      "libffi.so.8(LIBFFI_COMPLEX_8.0)(64bit)",
+      "libfreetype.so.6()(64bit)",
+      "libgdbm.so.6()(64bit)",
+      "libgdbm_compat.so.4()(64bit)",
+      "libgirepository-2.0.so.0()(64bit)",
+      "libglib-2.0.so.0()(64bit)",
+      "libgobject-2.0.so.0()(64bit)",
+      "libimagequant.so.0()(64bit)",
+      "libjpeg.so.62()(64bit)",
+      "libjpeg.so.62(LIBJPEG_6.2)(64bit)",
+      "liblcms2.so.2()(64bit)",
+      "liblzma.so.5()(64bit)",
+      "liblzma.so.5(XZ_5.0)(64bit)",
+      "libm.so.6()(64bit)",
+      "libm.so.6(GLIBC_2.2.5)(64bit)",
+      "libm.so.6(GLIBC_2.27)(64bit)",
+      "libm.so.6(GLIBC_2.29)(64bit)",
+      "libm.so.6(GLIBC_2.35)(64bit)",
+      "libm.so.6(GLIBC_2.38)(64bit)",
+      "libm.so.6(GLIBC_2.43)(64bit)",
+      "libm.so.6(GLIBC_2.44)(64bit)",
+      "libmpdec.so.4()(64bit)",
+      "libncursesw.so.6()(64bit)",
+      "libopenjp2.so.7()(64bit)",
+      "libpanelw.so.6()(64bit)",
+      "libraqm.so.0()(64bit)",
+      "libreadline.so.8()(64bit)",
+      "libsqlite3.so.0()(64bit)",
+      "libssl.so.3()(64bit)",
+      "libssl.so.3(OPENSSL_3.0.0)(64bit)",
+      "libssl.so.3(OPENSSL_3.3.0)(64bit)",
+      "libtiff.so.6()(64bit)",
+      "libtiff.so.6(LIBTIFF_4.0)(64bit)",
+      "libtinfo.so.6()(64bit)",
+      "libuuid.so.1()(64bit)",
+      "libuuid.so.1(UUID_2.20)(64bit)",
+      "libwebp.so.7()(64bit)",
+      "libwebpdemux.so.2()(64bit)",
+      "libwebpmux.so.3()(64bit)",
+      "libxcb.so.1()(64bit)",
+      "libz.so.1()(64bit)",
+      "libz.so.1(ZLIB_1.2.0)(64bit)",
+      "libzstd.so.1()(64bit)",
+      "rtld(GNU_HASH)",
+      "tzdata"
+    ],
+    "remaining_native_dependency_summary": {
+      "verified_historical_official_RPM_prefix_regular_files": 2630,
+      "target": "Fedora45 XFCE X11 existing installation",
+      "private_source_built_ELF_runtime_migration_backlog": [
+        {
+          "path": "/opt/desert-compat/jpeg8-legacy-evaluation/lib/libjpeg.so.8.3.2",
+          "rpm_owner": "desert-original-evaluation|5.5.8-1.fc45|(none)",
+          "classification": "private-source-build-not-actual-Fedora-repository-package",
+          "replacement_or_original_ABI_blocker_open": true
+        },
+        {
+          "path": "/opt/desert-compat/libdesert-glx-software-rebind.so",
+          "rpm_owner": "desert-original-evaluation|5.5.8-1.fc45|(none)",
+          "classification": "private-source-build-not-actual-Fedora-repository-package",
+          "replacement_or_original_ABI_blocker_open": true
+        }
+      ],
+      "actual_Fedora_repository_packages_only_requirement_satisfied": false,
+      "source_build_does_not_count_as_Fedora_repository_provider": true,
+      "original_ELF_count": 45,
+      "native_provider_replacement_backlog": [
+        "/usr/lib64/xfce4/panel/plugins/libdocklike.so",
+        "/usr/lib64/xfce4/panel/plugins/libwckbuttons.so"
+      ],
+      "unresolved_static_dependencies": [],
+      "all_original_upstream_libraries_replaced_with_native_Fedora": false,
+      "all_features_functionally_accepted": false,
+      "not_an_entire_Ubuntu_OS_library_inventory": true,
+      "scope": "All original ELFs packaged by this desktop port, plus actually loaded libraries in current processes. Static dependency resolution is not feature/action acceptance or proof of every dlopen path."
+    },
+    "scope": "Installed candidate RPM5.5.8 DEFAULT Software, Settings and theme launchers. All scoped search/badge/pages/panel/theme-one-shot/provenance plus actual signed supplemental olefile/FPX/MIC imports and RPM install/verify/rollback/reinstall pass. Primary seven+supplemental one RPM official Fedora45 signatures, original helper ELFs unchanged. No private-built Python/GI/Pillow/ephem in candidate payload. Historical signed RPM prefix is not current-repository/security approval; FPX/MIC IMPORTS are not file-decoder or all-format acceptance. UI transactions/PolicyKit, automatic themes, physical hardware/login and full parity remain unaccepted. Legacy paths outside this focus have NOT been promoted.",
+    "default_launcher_migration_accepted_scope": "candidate installed RPM Software/Settings/theme only",
+    "full_parity": false,
+    "main_release_modified": false
   }
 }

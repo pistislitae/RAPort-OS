@@ -1,0 +1,168 @@
+{
+  "run": 48066452784,
+  "source_commit": "56ea261d8f01c6acb3a8e847daa536c071e03ec3",
+  "Koji_actual_candidates": [
+    {
+      "build": 3007491,
+      "nvr": "python3-olefile-0.47-14.fc45",
+      "rpm_id": 47338239,
+      "arch": "noarch",
+      "requires": [
+        {
+          "name": "python(abi)",
+          "version": "3.15",
+          "flags": 16392,
+          "type": 0
+        },
+        {
+          "name": "rpmlib(CompressedFileNames)",
+          "version": "3.0.4-1",
+          "flags": 16777226,
+          "type": 0
+        },
+        {
+          "name": "rpmlib(FileDigests)",
+          "version": "4.6.0-1",
+          "flags": 16777226,
+          "type": 0
+        },
+        {
+          "name": "rpmlib(PartialHardlinkSets)",
+          "version": "4.0.4-1",
+          "flags": 16777226,
+          "type": 0
+        },
+        {
+          "name": "rpmlib(PayloadFilesHavePrefix)",
+          "version": "4.0-1",
+          "flags": 16777226,
+          "type": 0
+        },
+        {
+          "name": "rpmlib(PayloadIsZstd)",
+          "version": "5.4.18-1",
+          "flags": 16777226,
+          "type": 0
+        }
+      ],
+      "signatures": [
+        {
+          "rpm_id": 47338239,
+          "sighash": "01cea7f401c4c9427a8021a914cb3798",
+          "sigkey": ""
+        },
+        {
+          "rpm_id": 47338239,
+          "sighash": "1cbd716e2f81d11d6e864a3644630cdc",
+          "sigkey": "f577861e"
+        }
+      ]
+    },
+    {
+      "build": 2910933,
+      "nvr": "python3-olefile-0.47-13.fc44",
+      "rpm_id": 45758534,
+      "arch": "noarch",
+      "requires": [
+        {
+          "name": "python(abi)",
+          "version": "3.14",
+          "flags": 16392,
+          "type": 0
+        },
+        {
+          "name": "rpmlib(CompressedFileNames)",
+          "version": "3.0.4-1",
+          "flags": 16777226,
+          "type": 0
+        },
+        {
+          "name": "rpmlib(FileDigests)",
+          "version": "4.6.0-1",
+          "flags": 16777226,
+          "type": 0
+        },
+        {
+          "name": "rpmlib(PartialHardlinkSets)",
+          "version": "4.0.4-1",
+          "flags": 16777226,
+          "type": 0
+        },
+        {
+          "name": "rpmlib(PayloadFilesHavePrefix)",
+          "version": "4.0-1",
+          "flags": 16777226,
+          "type": 0
+        },
+        {
+          "name": "rpmlib(PayloadIsZstd)",
+          "version": "5.4.18-1",
+          "flags": 16777226,
+          "type": 0
+        }
+      ],
+      "signatures": [
+        {
+          "rpm_id": 45758534,
+          "sighash": "818cc5b810fd4f66512eff49693645c4",
+          "sigkey": ""
+        },
+        {
+          "rpm_id": 45758534,
+          "sighash": "0cadf0bf1fb653dc7d6d16cb1e1db037",
+          "sigkey": "6d9f90a6"
+        },
+        {
+          "rpm_id": 45758534,
+          "sighash": "e3a54573614468334d0072fc10f6a068",
+          "sigkey": "f577861e"
+        }
+      ]
+    }
+  ],
+  "accepted_supplement": [
+    {
+      "RPM": "python3-olefile-0.47-13.fc44.noarch.rpm",
+      "sha256": "b43de7a6ba4fdcfa09eb3d933bcddce444f64402439efd1914467fd8e1774f49",
+      "official_signature_verified": true,
+      "cohort_signing_release": "45",
+      "metadata": "python3-olefile|0.47-13.fc44|noarch|Fedora Project",
+      "actual_RPM_requires": [
+        "python(abi) = 3.14",
+        "rpmlib(CompressedFileNames) <= 3.0.4-1",
+        "rpmlib(FileDigests) <= 4.6.0-1",
+        "rpmlib(PartialHardlinkSets) <= 4.0.4-1",
+        "rpmlib(PayloadFilesHavePrefix) <= 4.0-1",
+        "rpmlib(PayloadIsZstd) <= 5.4.18-1"
+      ],
+      "regular_payload_files_added": 13,
+      "scriptlets_executed": false,
+      "official_RPM_URL": "https://kojipkgs.fedoraproject.org/packages/python-olefile/0.47/13.fc44/noarch/python3-olefile-0.47-13.fc44.noarch.rpm",
+      "existing_official_signature_URL": "https://kojipkgs.fedoraproject.org/packages/python-olefile/0.47/13.fc44/data/sigcache/f577861e/noarch/python3-olefile-0.47-13.fc44.noarch.rpm.sig",
+      "new_signature_generated": false,
+      "original_main_header_and_payload_SHA256_preserved": "7deaa62c30fb8fa7440c3302d874ce18f057b37159e9c1feb1f62c4d45e76c1a"
+    }
+  ],
+  "actual_import_check": {
+    "passed": true,
+    "execution": "current",
+    "detail": {
+      "actual_paths": {
+        "olefile": "/opt/desert-repository-python/prefix/usr/lib/python3.14/site-packages/olefile/__init__.py",
+        "Fpx": "/opt/desert-repository-python/prefix/usr/lib64/python3.14/site-packages/PIL/FpxImagePlugin.py",
+        "Mic": "/opt/desert-repository-python/prefix/usr/lib64/python3.14/site-packages/PIL/MicImagePlugin.py"
+      },
+      "all_image_formats_accepted": false
+    }
+  },
+  "actual_apt_and_dnf_searches_required_in_workflow_before_supplement_preparation": true,
+  "rejected_newer_candidate_reason": "Actual python(abi)=3.15, not 3.14; matching package name is not ABI proof",
+  "all_image_formats_or_FPXMIC_decode_accepted": false,
+  "current_repository_security_approval": false,
+  "full_parity": false,
+  "actual_APT_DNF_search_log_SHA256": "f284bfdeb75baf4952d6b78a2a7733699a04b12ec8218ee519b9528cabf9db13",
+  "actual_search_output_lines": [
+    "2026-12-08T13:06:10.1845261Z python3-olefile/resolute 0.47-1build1 all",
+    "2026-12-08T13:06:49.5920103Z #56 0.589  python3-olefile.noarch\tPython package to parse, read and write Microsoft OLE2 files"
+  ]
+}

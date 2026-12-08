@@ -2,13 +2,25 @@
 
 **Main `43dc29ae6a8656e744b919567ec6922cac498ff6` dan release tetap dibekukan. Rename RAPort OS belum dilakukan.**
 
+## Hasil paling baru — signed OLE, versioned dependency, regresi launcher lulus
+
+**48066452784 SUCCESS**, actual tested source `56ea261d8f01c6acb3a8e847daa536c071e03ec3`. Bukti privat **62 anggota** terautentikasi; dua tangkapan Software/Settings asli diperiksa manual dan RGB diverifikasi. Semua **11 gate Software-original/dependency + 7 Software + 11 Settings/theme + 20 setup/aksi UI PASS**. RPM5.5.8 install/verify/rollback/reinstall lulus; seluruh hash helper asli dan Python sistem tetap utuh.
+
+Tambahan actualRPM `python3-olefile-0.47-13.fc44.noarch` memerlukan ABI3.14 dan signatureFedora45 terverifikasi dengan fingerprint penuh, bukan source build atau copy modul Python3.15. Import olefile+FPX/MIC Pillow terbukti dari prefixRPM3.14; **bukan bukti decoder semua format**. Delapan actualRPM =7cohort+1supplement. **99 dependency eksternal** mempertahankan actualversionedRequires termasuk `libm.so.6(GLIBC_2.43)(64bit)`, `glibc >= 2.43.9000-11`, `tzdata`; bukan SONAME saja. ensurepip dihapus sehingga pip-wheel untuknya tidak dibundel. QueryAPT danDNF aktual dilakukan sebelum persiapan supplement. Detail `packaged-default-launchers-actual-result.json` dan `Pillow-OLE-signed-RPM-actual-result.json`.
+
+Suite lokal terakhir **173 tests/safety181 sourcefiles PASS**; branding gate tetap ditolak104 blockers (tidak ada rename). Assessor supplementaryOLE kini wajib dan diuji lagi terhadap data aktual48066452784; perubahan gate pasca-run bukan klaim rerun executable.
+
+Private RPM terbaru sudah diambil, hash sealed+plain dan authenticated decryption lulus, **47,522,034 byte terenkripsi**; plaintext RPM tidak ditulis ke workspace. Paket lama diganti hanya sesudah verifikasi; receipt lama dipertahankan privat. Hasil ini masih **kandidat focus khusus**, bukan promosi main/default lintas semua mode/perilaku.
+
+`HASIL-TERBARU/index.html` otomatis memakai dua actualframe run48066452784, bukan menempel foto lama. Rencana rilis laptop dan skrip hanya-baca ada di `LAPTOP-INSTALLATION-GATES.md` dan `scripts/laptop_preflight.py`. Semua blocker100% belum lulus; main/release/rename ditahan, belum ada instalasi laptop.
+
 ## Kemajuan baru — launcher RPM kandidat, bukan lagi direct ELF/env override
 
 **48064203234 SUCCESS**, source `79044cca38a7f60d654248f9cf9903e55ab8c41b`: 61 anggota bukti privat diautentikasi; dua frame asli Software/Settings diperiksa manual. Semua **9 gate Software-original + 7 gate Software + 11 gate Settings/theme + 20 setup/aksi UI** lulus. RPM kandidat5.5.7 install/verify/rollback/reinstall lulus; 2 shared files native dan core Fedora utuh; 23 berkas profil apply/rollback lulus. **Default launcher Software, Settings, theme daemon** di RPM kandidat memakai 7 RPM cohort resmi bertanda tangan Fedora45; private-built Python/GI/Pillow/ephem tidak tersisa dalam payload kandidat. JPEG8 source-built dipisah dan tetap belum diterima. Audit statis: 45 originalELFs, unresolved static dependencies0; ini bukan bukti semua dlopen/perilaku. `docs/packaged-default-launchers-actual-result.json`.
 
 **Tidak berlaku untuk main/release atau seluruh mode eksperimen lama.** Build kandidat saat ini dipilih lewat focus khusus; promosi default lintas seluruh fungsi belum diterima. Katalog/gambar semua format, transaksi UI/PolicyKit, automation, hardware/login/SELinux dan current repository/security tetap terbuka.
 
-Review lanjutan menemukan metadata RPM Pillow memerlukan `python3-olefile`, sedangkan tiga import/JPEG sebelumnya tidak membuktikan plugin FPX/MIC. Koji aktual: `python3-olefile-0.47-14.fc45` memerlukan ABI3.15 (ditolak untuk prefix3.14); candidate carry-over `0.47-13.fc44` memerlukan ABI3.14 dan mempunyai signatureFedora45. Tambahan signedRPM+uji actualOLE/plugin dan preservasi versioned externalRequires sedang disiapkan; belum dianggap PASS sebelum Actions baru. Paket pip-wheel hanya boleh diabaikan bila ensurepip benar-benar tidak dipaketkan.
+Review lanjutan menemukan metadata RPM Pillow memerlukan `python3-olefile`, sedangkan tiga import/JPEG sebelumnya tidak membuktikan plugin FPX/MIC. Koji aktual: `python3-olefile-0.47-14.fc45` memerlukan ABI3.15 (ditolak untuk prefix3.14); candidate carry-over `0.47-13.fc44` memerlukan ABI3.14 dan mempunyai signatureFedora45. Tambahan signedRPM+uji actualOLE/plugin dan preservasi versioned externalRequires kini PASS48066452784 sebagaimana bagian terbaru di atas; bukan full decoder/format/security acceptance. Paket pip-wheel hanya boleh diabaikan bila ensurepip benar-benar tidak dipaketkan.
 
 Target pengguna: laptop Fedora Spin Xfce. Versi terpasang/arsitektur/sesi belum diverifikasi; `scripts/laptop_preflight.py` hanya baca, tanpa root/network/identitas. Tidak ada perubahan laptop. Pemisahan privat/publik mengikuti pilihan pengguna; tidak ada perubahan visibility repo.
 

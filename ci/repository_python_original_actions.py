@@ -7,9 +7,12 @@ ROOT=Path('/opt/desert-repository-python')
 EXPECTED_SOFTWARE='d882d85c123e9c65f91e1511b50b19133a8d401b8292f443c80d4602296608fc'
 REQUIRED={'seven_actual_Fedora_RPM_signatures_verified','actual_RPM_interpreter_and_bindings_function_checks','original_Software_ELF_bytes_preserved','original_Software_has_no_private_built_or_Ubuntu_appmenu_runtime','all_actually_loaded_Software_libraries_have_verified_Fedora_RPM_provenance','original_Software_search_checks_pass','system_Python_preserved_in_original_UI_trial','original_Software_RPM_card_badges_match_actual_native_backend'}
 
+PACKAGED_REQUIRED=REQUIRED|{'default_packaged_Software_launcher_used','actual_supplemental_olefile_RPM_Fedora45_signature_verified','actual_Pillow_FPX_MIC_plugins_and_olefile_import_from_RPM_prefix'}
+
 def assess_original_actions(result):
     checks=result.get('repository_python_original_action_checks',{});setup=result.get('tests',{});software=result.get('software_fedora_checks',{})
-    passed=result.get('status') in ['repository-python-original-actions-recorded','repository-packaged-launchers-recorded'] and SETUP<=set(setup) and all(x.get('passed') is True for x in setup.values()) and REQUIRED<=set(checks) and all(x.get('passed') is True for x in checks.values()) and SOFTWARE_REQUIRED<=set(software) and all(x.get('passed') is True for x in software.values())
+    required=PACKAGED_REQUIRED if result.get('status')=='repository-packaged-launchers-recorded' else REQUIRED
+    passed=result.get('status') in ['repository-python-original-actions-recorded','repository-packaged-launchers-recorded'] and SETUP<=set(setup) and all(x.get('passed') is True for x in setup.values()) and required<=set(checks) and all(x.get('passed') is True for x in checks.values()) and SOFTWARE_REQUIRED<=set(software) and all(x.get('passed') is True for x in software.values())
     return {'all_repository_python_original_action_checks_passed':passed,'repository_python_scope_limits':['Actual historically signed Fedora RPM cohort in separate process prefix on Fedora45; two extensions may be carry-over fc44-labelled builds signed by Fedora45, NOT current Fedora45-repository-only compatibility or security approval','Original Software window/search only. No UI install/remove/update/PolicyKit, all package dialogs, theme/settings, hardware/login or full desktop parity acceptance']}
 
 def run_original_actions(probe,packaged=False):
