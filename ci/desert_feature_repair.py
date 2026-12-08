@@ -248,7 +248,8 @@ class Probe:
         self.run(['fc-cache','-f'],timeout=40)
         self.result['os_release']=Path('/etc/os-release').read_text()
         self.result['native_desktop_packages']=self.run(['rpm','-q','fedora-release','xfce4-panel','xfwm4','thunar']).stdout
-        self.spawn(['Xvfb',':99','-screen','0','1920x1080x24','-nolisten','tcp','+extension','GLX'],'xvfb')
+        fbdir=home/'xvfb-framebuffer';fbdir.mkdir(exist_ok=True)
+        self.spawn(['Xvfb',':99','-screen','0','1920x1080x24','-nolisten','tcp','+extension','GLX','-fbdir',str(fbdir)],'xvfb')
         for _ in range(70):
             if self.run(['xdpyinfo']).returncode==0:break
             time.sleep(.1)
