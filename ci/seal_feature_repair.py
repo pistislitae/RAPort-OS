@@ -12,6 +12,7 @@ from software_fedora_probes import assess_software
 from theme_native_actions import assess_theme_actions
 from repository_exporter_actions import assess_exporter,assess_visual
 from repository_python_original_actions import assess_original_actions
+from repository_settings_original_actions import assess as assess_repository_settings
 root=Path(os.environ['PROBE_EVIDENCE']);out=Path('artifacts/original-feature-repair');out.mkdir(parents=True,exist_ok=True)
 box=SealedBox(PublicKey(bytes.fromhex(os.environ['RAPORT_REVIEW_PUBLIC_KEY'])))
 modes={}
@@ -27,7 +28,7 @@ public={}
 for name,r in modes.items():
     public[name]={'status':r['status'],'tests':{n:{'passed':c.get('passed') is True,'execution':c.get('execution','current'),'evidence_run_id':c.get('evidence_run_id')} for n,c in r.get('tests',{}).items()},
       'passed_scoped_checks':sum(c.get('passed') is True for c in r.get('tests',{}).values()),'total_scoped_checks':len(r.get('tests',{})),
-      **assess(r),**assess_exporter(r),**assess_original_actions(r),'repository_python_original_action_checks':r.get('repository_python_original_action_checks',{}),**assess_visual(r),'repository_exporter_visual_checks':r.get('repository_exporter_visual_checks',{}),'repository_exporter_action_checks':r.get('repository_exporter_action_checks',{}),**assess_theme_actions(r),'native_theme_action_checks':r.get('native_theme_action_checks',{}),'retained_gtk_selector_checks':r.get('retained_gtk_selector_checks',{}),**assess_software(r),'software_fedora_checks':r.get('software_fedora_checks',{}),**assess_extra(r),**assess_theme_daemon(r),'retained_extra_evidence':r.get('retained_extra_evidence'),'software_unresolved_not_retested':r.get('software_unresolved_not_retested'),'extra_app_checks':r.get('extra_app_checks',{}),**assess_remaining(r),**assess_glx_visual(r),'glx_visual_trials':r.get('glx_visual_trials',[]),'remaining_feature_tests':r.get('remaining_feature_tests',{}),'retained_remaining_evidence':r.get('retained_remaining_evidence'),'retained_evidence':r.get('retained_evidence'),'execution_mode':r.get('execution_mode','full'),'current_passed_checks':sum(c.get('passed') is True and c.get('execution')!='retained-not-retested' for c in r.get('tests',{}).values()),'native_dependency_summary':r.get('native_dependency_summary'),'full_parity':False}
+      **assess(r),**assess_exporter(r),**assess_original_actions(r),**assess_repository_settings(r),'repository_settings_original_checks':r.get('repository_settings_original_checks',{}),'repository_python_original_action_checks':r.get('repository_python_original_action_checks',{}),**assess_visual(r),'repository_exporter_visual_checks':r.get('repository_exporter_visual_checks',{}),'repository_exporter_action_checks':r.get('repository_exporter_action_checks',{}),**assess_theme_actions(r),'native_theme_action_checks':r.get('native_theme_action_checks',{}),'retained_gtk_selector_checks':r.get('retained_gtk_selector_checks',{}),**assess_software(r),'software_fedora_checks':r.get('software_fedora_checks',{}),**assess_extra(r),**assess_theme_daemon(r),'retained_extra_evidence':r.get('retained_extra_evidence'),'software_unresolved_not_retested':r.get('software_unresolved_not_retested'),'extra_app_checks':r.get('extra_app_checks',{}),**assess_remaining(r),**assess_glx_visual(r),'glx_visual_trials':r.get('glx_visual_trials',[]),'remaining_feature_tests':r.get('remaining_feature_tests',{}),'retained_remaining_evidence':r.get('retained_remaining_evidence'),'retained_evidence':r.get('retained_evidence'),'execution_mode':r.get('execution_mode','full'),'current_passed_checks':sum(c.get('passed') is True and c.get('execution')!='retained-not-retested' for c in r.get('tests',{}).values()),'native_dependency_summary':r.get('native_dependency_summary'),'full_parity':False}
 # Only chosen full-size scene set is transferred; diagnostics keep logs and genuine crops, not 3x duplicated wallpapers.
 private=root.parent/'selected-private';private.mkdir(exist_ok=True)
 for p in root.glob('container-*.log'):
@@ -42,6 +43,10 @@ for name,r in modes.items():
 native_packages=Path(os.environ['RPM_DIRECTORY'])
 for name in ['native-backend-transaction-status.json','native-backend-transaction-log.json']:
     (private/name).write_bytes((native_packages/name).read_bytes())
+from latest_results_gallery import build_action_gallery
+latest_gallery=build_action_gallery(private,chosen,mode)
+if latest_gallery:
+    (out/'latest-gallery-manifest.json').write_text(json.dumps(latest_gallery,indent=2))
 package=private.parent/'feature-repair.tar.gz'
 with tarfile.open(package,'w:gz') as t:t.add(private,arcname='feature-repair')
 if package.stat().st_size>32*1024**2:raise RuntimeError('Chosen detailed evidence exceeds 32MiB cap')
@@ -56,7 +61,7 @@ srpm=box.encrypt(rpm.read_bytes());(rpm_out/(rpm.name+'.sealed')).write_bytes(sr
 rpm_report={'artifact_name':'private-evaluation-assets','filename':rpm.name+'.sealed','sha256':hashlib.sha256(srpm).hexdigest(),
  'plain_rpm_sha256':hashlib.sha256(rpm.read_bytes()).hexdigest(),'native_backend_transaction':json.loads((packages/'native-backend-transaction-status.json').read_text()),'encrypted':True,'private_evaluation_only':True,'transaction':transaction,'packaging':packaging}
 (rpm_out/'private-rpm-status.json').write_text(json.dumps(rpm_report,indent=2))
-report={'target':'Fedora45-Spin-XFCE-X11','selected_capture_mode':mode,'modes':public,'full_desertos_parity':False,
+report={'actions_run_id':os.environ['GITHUB_RUN_ID'],'source_commit':os.environ['GITHUB_SHA'],'latest_gallery_generated_from_current_run':latest_gallery is not None,'target':'Fedora45-Spin-XFCE-X11','selected_capture_mode':mode,'modes':public,'full_desertos_parity':False,
  'native_source_rebuild':False,'private_rpm':rpm_report,'sealed_evidence_sha256':hashlib.sha256(s).hexdigest(),
  'feature_acceptance':'incomplete until every required behavior and hardware/login case passes',
  'known_scope_limits':['Xvfb/container is not physical Fedora Spin boot','Original picom XRender kernel mode is not original GLX dual-Kawase parity',

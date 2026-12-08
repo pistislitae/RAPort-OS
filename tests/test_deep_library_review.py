@@ -167,7 +167,7 @@ class OriginalActionsOnActualRPMs(unittest.TestCase):
 class DisposableDockerPreparationMarker(unittest.TestCase):
     def test_original_UI_trial_passes_explicit_Actions_marker_without_weakening_guard(self):
         root=Path(__file__).resolve().parents[1]
-        workflow=(root/'.github/workflows/desert-feature-repair.yml').read_text()
+        workflow=(root/'ci/Dockerfile.desert-repair').read_text()
         self.assertIn('GITHUB_ACTIONS=true python3 /opt/desert-compat/repository_python_runtime_review.py prepare',workflow)
         import inspect,repository_python_runtime_review as m
         self.assertIn("os.environ.get('GITHUB_ACTIONS')!='true'",inspect.getsource(m.prepare))
@@ -194,5 +194,42 @@ class ActualOriginalUIClosureRegression(unittest.TestCase):
         self.assertIn('import ssl,bz2,lzma,sqlite3,ctypes,hashlib,zlib,unicodedata',m.PROBE)
         self.assertIn("'actual_stdlib_ssl_compression_sqlite_ffi_closure':actual.get('stdlib',{}).get('passed') is True",inspect.getsource(m.runtime))
         root=Path(__file__).resolve().parents[1]
-        for path in ['ci/Dockerfile.repository-python-review','.github/workflows/desert-feature-repair.yml']:
+        for path in ['ci/Dockerfile.repository-python-review','ci/Dockerfile.desert-repair']:
             s=(root/path).read_text();self.assertIn("dnf provides '*/libssl.so.3' '*/libcrypto.so.3'",s);self.assertIn("'libssl.so.3()(64bit)'",s)
+
+class LatestActionsGalleryContract(unittest.TestCase):
+    def test_renderer_rejects_no_evidence_and_guessed_commit(self):
+        from latest_results_gallery import render
+        with self.assertRaises(ValueError):render([])
+        with self.assertRaises(ValueError):render([{'run_id':'123','source_commit':'unknown'}])
+    def test_missing_capture_is_not_replaced_by_stale_success_image(self):
+        from latest_results_gallery import render
+        row={'run_id':123,'source_commit':'a'*40,'title':'<bad>','description':'Actual failure','scope_status':'FAIL','checks':{'actual_action':False},'evidence_report_SHA256':'b'*64}
+        page,manifest=render([row]);self.assertNotIn('<img ',page);self.assertIn('Tidak memakai gambar run lama',page);self.assertIn('&lt;bad&gt;',page);self.assertFalse(manifest['full_parity'])
+    def test_actual_capture_RGB_is_required_and_preserved(self):
+        from latest_results_gallery import render
+        import tempfile,hashlib
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/'test-only.png';Image.new('RGB',(2,2),(12,34,56)).save(p);rgb=hashlib.sha256(Image.open(p).convert('RGB').tobytes()).hexdigest()
+            row={'run_id':123,'source_commit':'a'*40,'title':'Test fixture NOT runtime evidence','description':'Unit test only','scope_status':'TEST','checks':{},'evidence_report_SHA256':'b'*64,'image_path':str(p),'authenticated_RGB_SHA256':rgb}
+            page,manifest=render([row]);self.assertIn('data:image/webp;base64,',page);self.assertTrue(manifest['captures'][0]['pixel_identical']);self.assertNotIn('image_path',manifest['captures'][0])
+            row['authenticated_RGB_SHA256']='wrong'
+            with self.assertRaises(ValueError):render([row])
+    def test_public_cache_excludes_original_overlay_and_sealing_generates_fresh_gallery(self):
+        root=Path(__file__).resolve().parents[1];s=(root/'.github/workflows/desert-feature-repair.yml').read_text();self.assertIn('cache-to: type=gha,mode=max,scope=desert-native-base-f45',s)
+        base=(root/'ci/Dockerfile.desert-repair').read_text();self.assertNotIn('COPY compat-overlay/',base);self.assertIn('PUBLIC-ONLY cache',base)
+        seal=(root/'ci/seal_feature_repair.py').read_text();self.assertIn('build_action_gallery(private,chosen,mode)',seal);self.assertIn("'source_commit':os.environ['GITHUB_SHA']",seal)
+
+class SettingsActualRPMContract(unittest.TestCase):
+    def test_every_Settings_gate_is_mandatory_and_no_automatic_theme_inference(self):
+        from repository_settings_original_actions import assess,REQUIRED,SETUP
+        r={'status':'repository-settings-original-actions-recorded','tests':{k:{'passed':True} for k in SETUP},'repository_settings_original_checks':{k:{'passed':True} for k in REQUIRED}}
+        self.assertTrue(assess(r)['all_repository_settings_original_action_checks_passed'])
+        for k in REQUIRED:
+            r['repository_settings_original_checks'][k]['passed']=False;self.assertFalse(assess(r)['all_repository_settings_original_action_checks_passed']);r['repository_settings_original_checks'][k]['passed']=True
+        self.assertIn('No automatic',str(assess(r)['repository_settings_scope_limits']))
+    def test_Settings_scope_does_not_import_old_Ubuntu_appmenu(self):
+        with patch.dict(os.environ,{'DESERT_TEST_FOCUS':'repository-settings-actions-only'}):
+            self.assertFalse(selected('usr/lib64/libappmenu-gtk3-parser.so.0'))
+            self.assertTrue(selected('usr/lib64/xfce4/panel/plugins/libdesertglobalmenu.so'))

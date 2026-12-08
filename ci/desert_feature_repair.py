@@ -226,7 +226,7 @@ class Probe:
           LIBGL_ALWAYS_SOFTWARE='1',GDK_GL='disable',GSK_RENDERER='cairo',RAYON_NUM_THREADS='2',
           ASYNC_GLOBAL_EXECUTOR_THREADS='2',TOKIO_WORKER_THREADS='2',LP_NUM_THREADS='2',OMP_NUM_THREADS='2',
           NO_AT_BRIDGE='0',GTK_MODULES='gail:atk-bridge',UBUNTU_MENUPROXY='1')
-        if os.environ.get('DESERT_TEST_FOCUS') in ['repository-exporter-actions-only','repository-python-actions-only']:
+        if os.environ.get('DESERT_TEST_FOCUS') in ['repository-exporter-actions-only','repository-python-actions-only','repository-settings-actions-only']:
             module=Path('/usr/lib64/gtk-3.0/modules/libunity-gtk-module.so')
             self.check('repository_gtk_exporter_module_present',module.exists())
             if module.exists():os.environ['GTK_MODULES']+=':unity-gtk-module'
@@ -293,7 +293,7 @@ class Probe:
         self.check('isolated_virtual_audio_sink_available',self.audio.returncode==0)
         self.spawn(['xfdesktop'],'xfdesktop')
         panel_env=None
-        if os.environ.get('DESERT_TEST_FOCUS') in ['repository-exporter-actions-only','repository-python-actions-only']:
+        if os.environ.get('DESERT_TEST_FOCUS') in ['repository-exporter-actions-only','repository-python-actions-only','repository-settings-actions-only']:
             # The panel CONSUMES exported menus. Do not load the application
             # exporter into the panel/wrappers themselves: shell menu settings
             # can otherwise hide/export the original global-menu GtkMenuBar.
@@ -724,6 +724,10 @@ def runtime():
     try:
         p.setup()
         if os.environ.get('DESERT_TEST_FOCUS')=='failed-only':p.failed_only_settings_video()
+        elif os.environ.get('DESERT_TEST_FOCUS')=='repository-settings-actions-only':
+            from repository_settings_original_actions import run_settings
+            p.result['execution_mode']='Original Settings and theme one-shot on actual signed Fedora RPM prefix; NOT automatic-theme/current45-only/hardware parity'
+            run_settings(p)
         elif os.environ.get('DESERT_TEST_FOCUS')=='repository-python-actions-only':
             from repository_python_original_actions import run_original_actions
             p.result['execution_mode']='Actual signed Fedora RPM Python/bindings with original Software UI actions; historicalFedora44 not currentFedora45-only or security acceptance'
@@ -757,7 +761,7 @@ def runtime():
             if os.environ.get('DESERT_TEST_FOCUS')=='glx-only':
                 from glx_visual_probes import run_visual
                 run_visual(p)
-        p.result['status']={'remaining-only':'remaining-tests-recorded','tiling-failed-only':'remaining-tests-recorded','glx-visual-only':'glx-visual-tests-recorded','native-extra-apps-only':'extra-app-tests-recorded','theme-daemon-failed-only':'theme-daemon-tests-recorded','repository-python-actions-only':'repository-python-original-actions-recorded','repository-exporter-actions-only':'repository-exporter-actions-recorded','software-fedora-only':'software-fedora-tests-recorded','theme-native-actions-only':'native-theme-action-tests-recorded'}.get(os.environ.get('DESERT_TEST_FOCUS'),'scoped-functional-tests-recorded')
+        p.result['status']={'remaining-only':'remaining-tests-recorded','tiling-failed-only':'remaining-tests-recorded','glx-visual-only':'glx-visual-tests-recorded','native-extra-apps-only':'extra-app-tests-recorded','theme-daemon-failed-only':'theme-daemon-tests-recorded','repository-settings-actions-only':'repository-settings-original-actions-recorded','repository-python-actions-only':'repository-python-original-actions-recorded','repository-exporter-actions-only':'repository-exporter-actions-recorded','software-fedora-only':'software-fedora-tests-recorded','theme-native-actions-only':'native-theme-action-tests-recorded'}.get(os.environ.get('DESERT_TEST_FOCUS'),'scoped-functional-tests-recorded')
     except Exception as e:
         p.result['status']='failed';(p.out/'error.txt').write_text(type(e).__name__+': '+str(e))
         if p.mode=='picom-glx' and 'Black capture rejected' in str(e):

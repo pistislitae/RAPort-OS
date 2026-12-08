@@ -83,3 +83,9 @@ COPY ci/verify_original_rpm.py /opt/desert-compat/verify_original_rpm.py
 
 
 COPY ci/review_official_historical_python.py ci/inspect_jpeg8_repository_candidate.py ci/repository_python_runtime_review.py ci/repository_python_original_actions.py /opt/desert-compat/
+
+# PUBLIC-ONLY cache: official signed Fedora RPM prefix and native SONAME providers.
+# No ISO, original ELF/assets, recipient secrets, or private RPM enter this layer.
+RUN dnf search gnupg2 fedora-gpg-keys python3-ephem openssl && dnf provides '*/libssl.so.3' '*/libcrypto.so.3' && dnf -y install gnupg2 fedora-gpg-keys python3-ephem 'libssl.so.3()(64bit)' 'libcrypto.so.3()(64bit)' && python3 /opt/desert-compat/review_official_historical_python.py /opt/desert-repository-python/reports --keep-verified-rpm /opt/desert-repository-python/rpms && GITHUB_ACTIONS=true python3 /opt/desert-compat/repository_python_runtime_review.py prepare /opt/desert-repository-python /opt/desert-repository-python/reports
+
+COPY ci/repository_settings_original_actions.py /opt/desert-compat/

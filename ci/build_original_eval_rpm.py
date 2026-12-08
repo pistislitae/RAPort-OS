@@ -12,7 +12,7 @@ ALIASES={'thunar.desktop':['org.xfce.Thunar.desktop','thunar.desktop'],
 
 def selected(path):
     p=Path(path);parts=p.parts
-    if os.environ.get("DESERT_TEST_FOCUS") in ["repository-exporter-actions-only","repository-python-actions-only"] and (path.startswith("usr/lib64/libappmenu") or path=="usr/lib64/gtk-3.0/modules/libappmenu-gtk-module.so"):return False
+    if os.environ.get("DESERT_TEST_FOCUS") in ["repository-exporter-actions-only","repository-python-actions-only","repository-settings-actions-only"] and (path.startswith("usr/lib64/libappmenu") or path=="usr/lib64/gtk-3.0/modules/libappmenu-gtk-module.so"):return False
     if p.name=='icon-theme.cache' or p.suffix=='.cache':return False
     if path.startswith(('opt/desert-compat/','usr/local/bin/','usr/lib64/xfce4/panel/plugins/','usr/share/xfce4/panel/plugins/')):return True
     if path.startswith('usr/lib64/gtk-3.0/modules/') and 'appmenu' in p.name:return True
