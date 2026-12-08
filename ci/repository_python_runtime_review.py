@@ -2,7 +2,7 @@
 Prepare downloads/verifies/extracts public RPM bytes only. Runtime must be unprivileged
 inside a networkless read-only disposable container. Not original UI acceptance.
 """
-import gzip,hashlib,json,os,re,subprocess,sys,tempfile
+import gzip,hashlib,json,os,re,subprocess,sys,tempfile,urllib.request,urllib.error
 from pathlib import Path
 from inspect_jpeg8_repository_candidate import regular_cpio_files
 FINGERPRINT='36F612DCF27F7D1A48A835E4DBFCF71C6D9F90A6'
@@ -39,7 +39,19 @@ def prepare(root,out):
         base=['dnf','--releasever=44','--repo=fedora']
         for name in names:run(base+['search',name])
         run(base+['repoquery','--available','--arch=x86_64','--info',*names])
-        run(base+['download','--destdir',str(rpms),*[name+'.x86_64' for name in names]])
+        run(base+['download','--destdir',str(rpms),*[name+'.x86_64' for name in names if name!='python3']])
+        # The release repository interpreter is 3.14.3 while our independently
+        # verified library is 3.14.4. Do not silently accept that RPM requirement
+        # mismatch just because the tiny interpreter loader happens to start.
+        from review_official_historical_python import attach_existing_official_signature
+        filename='python3-3.14.4-2.fc44.x86_64.rpm';koji='https://kojipkgs.fedoraproject.org/packages/python3.14/3.14.4/2.fc44/'
+        unsigned_url=koji+'x86_64/'+filename;cache_url=koji+'data/sigcache/6d9f90a6/x86_64/'+filename+'.sig'
+        with urllib.request.urlopen(unsigned_url,timeout=90) as response:unsigned=response.read(4*1024**2+1)
+        with urllib.request.urlopen(cache_url,timeout=60) as response:cache=response.read(1024**2+1)
+        if len(unsigned)>4*1024**2 or len(cache)>1024**2:raise RuntimeError('Official interpreter RPM transport budget exceeded')
+        actual,bodysha=attach_existing_official_signature(unsigned,cache);(rpms/filename).write_bytes(actual)
+        report['historical_interpreter_transport']={'official_Koji_RPM_URL':unsigned_url,'existing_official_signature_cache_URL':cache_url,'actual_RPM_sha256':hashlib.sha256(actual).hexdigest(),'original_main_header_payload_sha256_preserved':bodysha,'new_signature_generated':False,'mandatory_cryptographic_verification_follows':True}
+
         prefix=root/'prefix';prefix.mkdir(exist_ok=True);file_rows=[]
         with tempfile.TemporaryDirectory(prefix='rpm-prefix-keyring-') as temp:
             temp=Path(temp);db=temp/'db';db.mkdir();run(['rpm','--dbpath',str(db),'--initdb']);gpg=temp/'gpg';gpg.mkdir(mode=0o700)
@@ -57,6 +69,7 @@ def prepare(root,out):
                 if not re.search(r'Signature.*OK',sig.stdout,re.I) or 'NOKEY' in sig.stdout+sig.stderr:raise RuntimeError('RPM lacks verified official signature')
                 metadata=run(['rpm','-qp','--qf','%{NAME}|%{VERSION}-%{RELEASE}|%{ARCH}|%{VENDOR}',str(rpm)]).stdout
                 if not metadata.endswith('|x86_64|Fedora Project'):raise RuntimeError('Not an official Fedora x86_64 RPM')
+                requirements=run(['rpm','-qp','--requires',str(rpm)]).stdout
                 payload=subprocess.run(['rpm2cpio',str(rpm)],capture_output=True,check=True,timeout=90).stdout
                 if len(payload)>180*1024**2:raise RuntimeError('RPM extraction budget exceeded')
                 regular=0
@@ -67,7 +80,10 @@ def prepare(root,out):
                     if dest.exists() and dest.read_bytes()!=data:raise RuntimeError('Conflicting actual RPM payloads: '+name)
                     dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(data);dest.chmod(0o755 if data.startswith(b'\x7fELF') else 0o644)
                     file_rows.append({'path':rel.as_posix(),'package':rpm.name,'sha256':hashlib.sha256(data).hexdigest()});regular+=1
-                report['package_records'].append({'RPM':rpm.name,'sha256':hashlib.sha256(rpm.read_bytes()).hexdigest(),'official_signature_verified':True,'metadata':metadata,'regular_payload_files':regular,'scriptlets_executed':False})
+                report['package_records'].append({'RPM':rpm.name,'sha256':hashlib.sha256(rpm.read_bytes()).hexdigest(),'official_signature_verified':True,'metadata':metadata,'actual_RPM_requires':requirements.splitlines(),'regular_payload_files':regular,'scriptlets_executed':False})
+        core={x['metadata'].split('|')[0]:x['metadata'].split('|')[1] for x in report['package_records'] if x['metadata'].split('|')[0] in ['python3','python3-libs']}
+        report['exact_core_RPM_versions_match']=core=={'python3':'3.14.4-2.fc44','python3-libs':'3.14.4-2.fc44'}
+        if not report['exact_core_RPM_versions_match']:raise RuntimeError('Actual Python interpreter/library RPM version-release mismatch')
         if not (prefix/'usr/bin/python3.14').is_file():raise RuntimeError('Actual RPM interpreter file missing')
         from PIL import Image
         im=Image.new('RGB',(32,32));im.putdata([((x*7)%256,(y*5)%256,((x+y)*3)%256) for y in range(32) for x in range(32)]);im.save(root/'probe-image.jpg',quality=90)
@@ -92,7 +108,7 @@ def runtime(root,out):
     try:actual=json.loads(p.stdout)
     except ValueError:actual={}
     ref=prep['Fedora45_current_package_reference'];imports=actual.get('imports',{})
-    checks={'actual_interpreter_reports_3144':actual.get('version','').startswith('3.14.4 '),'all_three_actual_RPM_imports_pass':set(imports)=={'GI','Pillow','ephem'} and all(x.get('passed') is True for x in imports.values()),'all_extension_paths_from_actual_RPM_prefix':len(imports)==3 and all(x.get('path','').startswith(str(prefix)+'/') for x in imports.values()),'actual_libpython_loaded_from_RPM_prefix':any(str(prefix)+'/lib64/libpython3.14.so.1.0' in x for x in actual.get('libpython_maps',[])),'JPEG_decode_matches_current_Fedora_reference':bool(imports.get('Pillow',{}).get('decoded_RGB_sha256')) and imports.get('Pillow',{}).get('decoded_RGB_sha256')==ref.get('imports',{}).get('Pillow',{}).get('decoded_RGB_sha256'),'ephem_matches_current_Fedora_reference':all(abs(imports.get('ephem',{}).get(k,100)-ref.get('imports',{}).get('ephem',{}).get(k,-100))<1e-12 for k in ['sun_ra','sun_dec']),'host_system_Python_preserved':before==core_snapshot()==prep['host_python_before']}
+    checks={'exact_interpreter_and_library_RPM_versions_match':prep.get('exact_core_RPM_versions_match') is True,'actual_interpreter_reports_3144':actual.get('version','').startswith('3.14.4 '),'all_three_actual_RPM_imports_pass':set(imports)=={'GI','Pillow','ephem'} and all(x.get('passed') is True for x in imports.values()),'all_extension_paths_from_actual_RPM_prefix':len(imports)==3 and all(x.get('path','').startswith(str(prefix)+'/') for x in imports.values()),'actual_libpython_loaded_from_RPM_prefix':any(str(prefix)+'/lib64/libpython3.14.so.1.0' in x for x in actual.get('libpython_maps',[])),'JPEG_decode_matches_current_Fedora_reference':bool(imports.get('Pillow',{}).get('decoded_RGB_sha256')) and imports.get('Pillow',{}).get('decoded_RGB_sha256')==ref.get('imports',{}).get('Pillow',{}).get('decoded_RGB_sha256'),'ephem_matches_current_Fedora_reference':all(abs(imports.get('ephem',{}).get(k,100)-ref.get('imports',{}).get('ephem',{}).get(k,-100))<1e-12 for k in ['sun_ra','sun_dec']),'host_system_Python_preserved':before==core_snapshot()==prep['host_python_before']}
     report={'status':'isolated-runtime-recorded','checks':checks,'actual':actual,'subprocess_returncode':p.returncode,'subprocess_stderr':p.stderr,'all_repository_RPM_prefix_import_checks_passed':p.returncode==0 and all(checks.values()),'current_Fedora45_repository_only_compliance':False,'original_UI_actions_accepted':False,'security_approval':False,'full_parity':False,'scope':'Signed historical Fedora44 RPMs in separate process prefix on Fedora45. Actual imports/image/astronomy comparisons to current Fedora packages only; not original Desert behavior or full closure/security/current Fedora45 repo compliance.'}
     (out/'repository-python-prefix-runtime.json').write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
     if not report['all_repository_RPM_prefix_import_checks_passed']:raise SystemExit(1)

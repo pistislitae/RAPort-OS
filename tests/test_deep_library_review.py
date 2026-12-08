@@ -171,3 +171,14 @@ class DisposableDockerPreparationMarker(unittest.TestCase):
         self.assertIn('GITHUB_ACTIONS=true python3 /opt/desert-compat/repository_python_runtime_review.py prepare',workflow)
         import inspect,repository_python_runtime_review as m
         self.assertIn("os.environ.get('GITHUB_ACTIONS')!='true'",inspect.getsource(m.prepare))
+
+class ExactCoreRPMVersionRequirement(unittest.TestCase):
+    def test_release_interpreter_patch_mismatch_is_no_longer_silently_accepted(self):
+        import inspect,repository_python_runtime_review as m
+        s=inspect.getsource(m.prepare)
+        self.assertIn("if name!='python3'",s)
+        self.assertIn("{'python3':'3.14.4-2.fc44','python3-libs':'3.14.4-2.fc44'}",s)
+        self.assertIn("if not report['exact_core_RPM_versions_match']:raise",s)
+        self.assertIn("['rpm','-qp','--requires',str(rpm)]",s)
+        self.assertIn("'mandatory_cryptographic_verification_follows':True",s)
+        self.assertIn("'exact_interpreter_and_library_RPM_versions_match':prep.get('exact_core_RPM_versions_match') is True",inspect.getsource(m.runtime))
