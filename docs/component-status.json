@@ -210,11 +210,12 @@
     },
     {
       "component": "desert-theme-daemon",
-      "status": "Original ELF tried with Fedora-built Python; ModuleNotFoundError ephem. Hashlocked native source build+failed-only runtime retry prepared, outcome unknown; automatic day/night/location NOT accepted",
+      "status": "Native ephem real astronomy build passed47982022350; original ELF exits0 silently, runtime/action gate remains FAILED; one-shot vs missing where-am-i dependency under investigation; automatic day/night/location/login NOT accepted",
       "labelled_alternative": "",
       "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
       "evidence_runs": [
-        47980471851
+        47980471851,
+        47982022350
       ]
     },
     {

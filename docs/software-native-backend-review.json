@@ -1,0 +1,20 @@
+{
+  "status": "UNRESOLVED; static review is not a working Software backend",
+  "original_software_elf_sha256": "d882d85c123e9c65f91e1511b50b19133a8d401b8292f443c80d4602296608fc",
+  "runtime_failure_run": 47980471851,
+  "runtime_observation": "With unchanged original ELF and Fedora-built Python, original app explicitly exits requesting python3-apt; actual app title is absent from full-frame OCR.",
+  "static_analysis": "Original UPX bytes decompressed for readelf/strings only, original programs not executed locally. UPX5.0.2 tool archive SHA256 ddc2654063fe4dc80d95b420788494e4db078ebb01a650692d623b5a9906e61e matched upstream GitHub release asset digest. Temporary analysis tool/unpacked copies cleaned.",
+  "original_frontend_interfaces_observed": ["apt.Cache", "apt.debfile.DebPackage", "apt_pkg.version_compare", "package.is_installed", "package.candidate", "candidate.record including Maintainer", "package.installed", "installed_size", "AppStream.Pool", "Flatpak system and user installations"],
+  "distribution_specific_mutating_commands_observed": ["apt-get install", "apt-get purge --auto-remove", "--only-upgrade", "--allow-downgrades", "APT::Status-Fd=1", "dpkg", "add-apt-repository", "/etc/apt/sources.list", "/etc/apt/sources.list.d", "pacstall"],
+  "original_other_backends_observed": ["Flatpak", "AppImage", "Pacstall"],
+  "native_Fedora_integration_requirements_not_yet_implemented": [
+    "Preserve original UI/ELF, expose actual RPM/DNF package metadata through an explicitly labelled compatibility backend rather than fake Cache entries.",
+    "Use real native RPM version comparison and actual installed/available package states, with fail-closed errors. Never translate absence of a repository/provider into fake success.",
+    "Install/remove/update/repository actions need native DNF/Flatpak transaction evidence and explicit privilege handling; do not let original apt/dpkg instructions modify an RPM host.",
+    "A successful import or loaded original window is NOT acceptance of catalog/search/install/remove/update or repositories.",
+    "Local DEB and Pacstall semantics are unresolved on a native Fedora runtime; do not disguise converted packages, replace the original UI, or claim full functionality.",
+    "Do not bundle Ubuntu apt libraries or install a success-only apt stub. Any genuine read-only compatibility prototype must stay testing-only and must block unsafe mutation, with unimplemented operations explicitly failing."
+  ],
+  "production_ready": false,
+  "full_parity": false
+}

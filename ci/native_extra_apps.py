@@ -65,9 +65,18 @@ def run_extra(probe,failed_theme_only=False):
         if software.poll() is None:
             import os,signal
             os.killpg(software.pid,signal.SIGTERM)
-    daemon=probe.spawn(['/usr/local/bin/desert-theme-daemon'],'original-extra-theme-daemon');time.sleep(3)
+    daemon=probe.spawn(['/usr/local/bin/desert-theme-daemon'],'original-extra-theme-daemon',env={**__import__('os').environ,'DESERT_SETTINGS_DIAGNOSTICS':'1'});time.sleep(3)
     check('original_theme_daemon_uses_native_python',native_maps(daemon,'desert-theme-daemon'),exit_code=daemon.poll())
     if failed_theme_only:
+        if daemon.poll() is not None:
+            # Exit0 alone is not daemon acceptance. Determine whether this original
+            # executable is one-shot or exits early because of a missing location tool.
+            trace=probe.spawn(['strace','-f','-e','trace=execve,openat,write,exit_group','-s','256','-o',str(probe.out/'theme-original-native-syscalls.txt'),'/usr/local/bin/desert-theme-daemon'],'theme-native-syscall-diagnostic')
+            time.sleep(4)
+            probe.result['original_theme_native_exit_diagnostic']={'original_exit_code':daemon.poll(),'trace_exit_code':trace.poll(),'not_acceptance':True,'one_shot_or_missing_location_dependency_not_yet_resolved':True}
+            if trace.poll() is None:
+                import os,signal
+                os.killpg(trace.pid,signal.SIGTERM)
         probe.result['software_unresolved_not_retested']={'run_id':47980471851,'reason':'Original imports apt/apt.debfile and exits; no fake apt provider or success claimed; native RPM backend integration still unresolved'}
         return
     settings=probe.spawn(['/usr/local/bin/desert-settings'],'original-extra-theme-settings');time.sleep(4)

@@ -1,3 +1,9 @@
+## Native ephem berhasil; eksekusi theme-daemon masih ditolak
+
+Run47982022350 **FAILURE**, kode507a54687ed294614f1b1b90a5da8779381dcca8. Build ephem4.2.1 dari source hashlocked di Fedora SUKSES; nativeCPython3.14extension terbangun, solarfixture noon+1.5383rad/midnight−1.5374rad lulus. RPM transaksi/hash/rollback tetap lulus. **Originaltheme-daemon kemudian keluar0 tanpa log**, sehingga gate runtime/liveness tetap GAGAL; exit0 tidak diubah menjadi pass. Dua aksithemeUI47980471851 dipertahankan, tidak diulang; Softwareapt tetap gagal dan tidak direrun tanpa backendfix.
+
+Pemeriksaan statik binary asli menunjukkan `where-am-i`, ephem.Observer/Sun serta native xfconf/gsettings dan percobaan write LightDM. Tidak ada bukti originalprogram benar-benar daemon panjang; mungkin oneshot atau earlyexit saat lokasi tidak tersedia. Diagnostik berikut menambahkan Python-import log dan tracing syscall terhadap originalELF tanpa mengubah gate/konfigurasi/privilege atau memasok koordinat palsu. Belum hasil runtime baru, bukan bukti temaotomatis/login. Tidak ada promosi main/release.
+
 ## Hasil terverifikasi terbaru: GLX dalam RPM dan selector tema
 
 - **47979683266 SUCCESS**, kode`fb26530d5055538315e9d750b39fadd489af6320`: RPM evaluasi5.5.3 install/hash/erase/reinstall dan profil23file apply/rollback lulus,2file native preexisting dipertahankan. Library nativeGLX dan original compositor ELF diverifikasi; actualHome→Panel dari launcherRPM lulus TANPA tester menyisipkan preload. Evidence terautentikasi, kedua fullframe ditinjau manual; bukan sekadar sourcechecks. Empat jalur aktual piksel lulus. Tidak membuktikan physicalGPU/seluruh efek/performance/fullparity.
