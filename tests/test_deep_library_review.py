@@ -233,3 +233,11 @@ class SettingsActualRPMContract(unittest.TestCase):
         with patch.dict(os.environ,{'DESERT_TEST_FOCUS':'repository-settings-actions-only'}):
             self.assertFalse(selected('usr/lib64/libappmenu-gtk3-parser.so.0'))
             self.assertTrue(selected('usr/lib64/xfce4/panel/plugins/libdesertglobalmenu.so'))
+
+class Fedora45HistoricalPythonPin(unittest.TestCase):
+    def test_only_independently_pinned_44_and_45_release_keys_are_supported(self):
+        import inspect,review_official_historical_python as m
+        s=inspect.getsource(m.main);self.assertIn('4F50A6114CD5C6976A7F1179655A4B02F577861E',s);self.assertIn('36F612DCF27F7D1A48A835E4DBFCF71C6D9F90A6',s)
+        with self.assertRaises(ValueError):m.main('arbitrary-repo')
+        self.assertIn("'Fedora45_repository_only_compliance':False",s)
+        self.assertIn('signature_verified_against_existing_official_key',s)

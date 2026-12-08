@@ -1,0 +1,131 @@
+{
+  "source": "https://koji.fedoraproject.org/kojihub",
+  "method": "getBuild",
+  "results": [
+    {
+      "queried_NVR": "python3.14-3.14.4-2.fc45",
+      "actual_build": {
+        "build_id": 2982760,
+        "cg_id": null,
+        "completion_time": "2026-04-18 00:39:55.933376+00:00",
+        "completion_ts": 1776472795.933376,
+        "creation_event_id": 170158238,
+        "creation_time": "2026-04-17 19:55:18.537591+00:00",
+        "creation_ts": 1776455718.537591,
+        "draft": false,
+        "epoch": null,
+        "extra": {
+          "source": {
+            "original_url": "git+https://src.fedoraproject.org/rpms/python3.14.git#9025dc97608c7a6896a947ddc94384e133090360"
+          }
+        },
+        "id": 2982760,
+        "name": "python3.14",
+        "nvr": "python3.14-3.14.4-2.fc45",
+        "owner_id": 2274,
+        "owner_name": "churchyard",
+        "package_id": 41129,
+        "package_name": "python3.14",
+        "promoter_id": null,
+        "promoter_name": null,
+        "promotion_time": null,
+        "promotion_ts": null,
+        "release": "2.fc45",
+        "source": "git+https://src.fedoraproject.org/rpms/python3.14.git#9025dc97608c7a6896a947ddc94384e133090360",
+        "start_time": "2026-04-17 19:55:18.532604+00:00",
+        "start_ts": 1776455718.532604,
+        "state": 1,
+        "task_id": 144543115,
+        "version": "3.14.4",
+        "volume_id": 0,
+        "volume_name": "DEFAULT",
+        "cg_name": null
+      }
+    },
+    {
+      "queried_NVR": "python3.14-3.14.4-1.fc45",
+      "actual_build": {
+        "build_id": 2976400,
+        "cg_id": null,
+        "completion_time": "2026-04-10 09:52:43.537222+00:00",
+        "completion_ts": 1775814763.537222,
+        "creation_event_id": 169700661,
+        "creation_time": "2026-04-10 07:19:54.950616+00:00",
+        "creation_ts": 1775805594.950616,
+        "draft": false,
+        "epoch": null,
+        "extra": {
+          "source": {
+            "original_url": "git+https://src.fedoraproject.org/rpms/python3.14.git#25248beb9951931f104362b9e8e233af7ee6588b"
+          }
+        },
+        "id": 2976400,
+        "name": "python3.14",
+        "nvr": "python3.14-3.14.4-1.fc45",
+        "owner_id": 5025,
+        "owner_name": "ksurma",
+        "package_id": 41129,
+        "package_name": "python3.14",
+        "promoter_id": null,
+        "promoter_name": null,
+        "promotion_time": null,
+        "promotion_ts": null,
+        "release": "1.fc45",
+        "source": "git+https://src.fedoraproject.org/rpms/python3.14.git#25248beb9951931f104362b9e8e233af7ee6588b",
+        "start_time": "2026-04-10 07:19:54.947206+00:00",
+        "start_ts": 1775805594.947206,
+        "state": 1,
+        "task_id": 144244549,
+        "version": "3.14.4",
+        "volume_id": 0,
+        "volume_name": "DEFAULT",
+        "cg_name": null
+      }
+    },
+    {
+      "queried_NVR": "python3.14-3.14.4-3.fc45",
+      "actual_build": null
+    },
+    {
+      "queried_NVR": "python3.14-3.14.4-2.fc44",
+      "actual_build": {
+        "build_id": 2982756,
+        "cg_id": null,
+        "completion_time": "2026-04-18 00:39:18.002279+00:00",
+        "completion_ts": 1776472758.002279,
+        "creation_event_id": 170158199,
+        "creation_time": "2026-04-17 19:53:24.712887+00:00",
+        "creation_ts": 1776455604.712887,
+        "draft": false,
+        "epoch": null,
+        "extra": {
+          "source": {
+            "original_url": "git+https://src.fedoraproject.org/rpms/python3.14.git#94e3c06cd790b610ce72697c66293575b1b856e1"
+          }
+        },
+        "id": 2982756,
+        "name": "python3.14",
+        "nvr": "python3.14-3.14.4-2.fc44",
+        "owner_id": 2274,
+        "owner_name": "churchyard",
+        "package_id": 41129,
+        "package_name": "python3.14",
+        "promoter_id": null,
+        "promoter_name": null,
+        "promotion_time": null,
+        "promotion_ts": null,
+        "release": "2.fc44",
+        "source": "git+https://src.fedoraproject.org/rpms/python3.14.git#94e3c06cd790b610ce72697c66293575b1b856e1",
+        "start_time": "2026-04-17 19:53:24.708736+00:00",
+        "start_ts": 1776455604.708736,
+        "state": 1,
+        "task_id": 144543116,
+        "version": "3.14.4",
+        "volume_id": 0,
+        "volume_name": "DEFAULT",
+        "cg_name": null
+      }
+    }
+  ],
+  "scope": "Exact queried build absence is NOT all Fedora45 repository provider absence; no install or full parity inference"
+}

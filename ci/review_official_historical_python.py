@@ -15,25 +15,26 @@ def attach_existing_official_signature(unsigned,cached_signature):
     assert result[96+new_padded:]==body
     return result,hashlib.sha256(body).hexdigest()
 
-def main():
+def main(release="44"):
+    if release not in ["44","45"]:raise ValueError("Only independently pinned Fedora44/45 releases allowed")
     out=Path(sys.argv[1]);out.mkdir(parents=True,exist_ok=True);logs=[]
-    report={'source':'Official Fedora Koji historical python3.14 build 3.14.4-2.fc44; not claimed available in current Fedora45 repositories','source_lead':'https://forge.fedoraproject.org/releng/tickets/issues/13468','RPM_installed':False,'global_RPM_keyring_modified':False,'host_Python_replaced':False,'original_application_accepted':False,'security_approval':False,'Fedora45_repository_only_compliance':False}
+    report={'source':f'Official Fedora Koji historical python3.14 build 3.14.4-2.fc{release}; not claimed available in current Fedora45 repositories','historical_build_release':release,'source_lead':'https://forge.fedoraproject.org/releng/tickets/issues/13468','RPM_installed':False,'global_RPM_keyring_modified':False,'host_Python_replaced':False,'original_application_accepted':False,'security_approval':False,'Fedora45_repository_only_compliance':False}
     def run(args):
         p=subprocess.run(args,capture_output=True,text=True,timeout=180);logs.append({'argv':args,'returncode':p.returncode,'stdout':p.stdout,'stderr':p.stderr});return p
     try:
-        run(['dnf','--releasever=44','--repo=updates','search','python3-libs'])
-        query=run(['dnf','--releasever=44','--repo=updates','repoquery','--available','--arch=x86_64','--info','python3-libs-3.14.4-2.fc44'])
+        run(['dnf','--releasever='+release,'--repo=updates','search','python3-libs'])
+        query=run(['dnf','--releasever='+release,'--repo=updates','repoquery','--available','--arch=x86_64','--info',f'python3-libs-3.14.4-2.fc{release}'])
         report['exact_historical_NVR_current_updates_query']={'returncode':query.returncode,'stdout':query.stdout,'stderr':query.stderr}
         # Pin the full fingerprint published on Fedora's independent security page,
         # not a key ID learned from the candidate RPM or an arbitrary repository.
-        fingerprint='36F612DCF27F7D1A48A835E4DBFCF71C6D9F90A6'
+        fingerprint={'44':'36F612DCF27F7D1A48A835E4DBFCF71C6D9F90A6','45':'4F50A6114CD5C6976A7F1179655A4B02F577861E'}[release]
         report['official_key_fingerprint_pinned_from']='https://fedoraproject.org/security/'
-        report['expected_official_Fedora44_key_fingerprint']=fingerprint
+        report['expected_official_Fedora'+release+'_key_fingerprint']=fingerprint
         report['existing_official_key_RPM_inventory']=run(['rpm','-ql','fedora-gpg-keys']).stdout
         with tempfile.TemporaryDirectory(prefix='official-history-static-') as tmp:
             tmp=Path(tmp);db=tmp/'rpmdb';db.mkdir();run(['rpm','--dbpath',str(db),'--initdb'])
             gpghome=tmp/'gpg';gpghome.mkdir(mode=0o700)
-            candidates=[Path('/usr/share/pki/rpm-gpg/RPM-GPG-KEY-fedora-44-primary'),Path('/etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-44-primary'),Path('/etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-44-x86_64')]
+            candidates=[Path(f'/usr/share/pki/rpm-gpg/RPM-GPG-KEY-fedora-{release}-primary'),Path(f'/etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-{release}-primary'),Path(f'/etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-{release}-x86_64')]
             key=next((p for p in candidates if p.is_file()),None)
             if key is not None:
                 owner=run(['rpm','-qf','--qf','%{NAME}|%{VERSION}-%{RELEASE}|%{VENDOR}',str(key.resolve())]);report['existing_official_key_RPM_owner']=owner.stdout
@@ -45,10 +46,10 @@ def main():
                 key=tmp/'official-keyset.gpg';key.write_bytes(keydata)
             q=run(['gpg','--batch','--homedir',str(gpghome),'--with-colons','--show-keys',str(key)])
             fingerprints=[x.split(':')[9] for x in q.stdout.splitlines() if x.startswith('fpr:')]
-            if q.returncode or fingerprint not in fingerprints:raise RuntimeError('Fedora44 full fingerprint does not match independently pinned official security page')
+            if q.returncode or fingerprint not in fingerprints:raise RuntimeError('Official Fedora full fingerprint does not match independently pinned official security page')
             q=run(['gpg','--batch','--homedir',str(gpghome),'--import',str(key)])
             if q.returncode:raise RuntimeError('Temporary GPG import failed')
-            q=run(['gpg','--batch','--homedir',str(gpghome),'--armor','--export',fingerprint]);key=tmp/'pinned-fedora44.asc';key.write_text(q.stdout)
+            q=run(['gpg','--batch','--homedir',str(gpghome),'--armor','--export',fingerprint]);key=tmp/('pinned-fedora'+release+'.asc');key.write_text(q.stdout)
             if q.returncode or 'PUBLIC KEY BLOCK' not in q.stdout:raise RuntimeError('Pinned official key export failed')
             report['official_full_fingerprint_verified']=True
             q=run(['rpmkeys','--dbpath',str(db),'--import',str(key)])
@@ -56,8 +57,8 @@ def main():
             # RPM6 no longer exposes keys as gpg-pubkey packages. Derive the
             # Koji signing directory from the independently verified full fingerprint.
             keyids=[fingerprint[-8:].lower()]
-            base='https://kojipkgs.fedoraproject.org/packages/python3.14/3.14.4/2.fc44/'
-            filename='python3-libs-3.14.4-2.fc44.x86_64.rpm';url=base+'data/signed/'+keyids[0].lower()+'/x86_64/'+filename
+            base=f'https://kojipkgs.fedoraproject.org/packages/python3.14/3.14.4/2.fc{release}/'
+            filename=f'python3-libs-3.14.4-2.fc{release}.x86_64.rpm';url=base+'data/signed/'+keyids[0].lower()+'/x86_64/'+filename
             report['official_signed_RPM_URL']=url
             try:
                 with urllib.request.urlopen(url,timeout=90) as response:data=response.read(24*1024**2+1)
