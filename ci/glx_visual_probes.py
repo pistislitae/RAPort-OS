@@ -6,14 +6,22 @@ from x11_capture_diagnostics import read_compositor_overlay,read_direct_root
 from x11_framebuffer_capture import read_framebuffer
 
 def run_visual(probe):
-    # Previous five native flag variants all froze root-window readback. Do not repeat them.
-    # Diagnose the unchanged GLX config through independent actual output sources instead.
+    # Four independent readback paths47966646086 all proved stale actual output.
+    # Try a native GLX release/rebind compatibility bridge, not another screenshot path.
     base=(Path.home()/'picom-evaluation.conf').read_text()
+    bridge=Path('/opt/desert-compat/libdesert-glx-software-rebind.so')
+    if not bridge.is_file():raise RuntimeError('Native Fedora GLX bridge missing')
+    oldpid=probe.compositor.pid
+    os.killpg(oldpid,signal.SIGTERM);probe.compositor.wait(timeout=8)
+    bridge_env={**os.environ,'LD_PRELOAD':str(bridge),'DESERT_GLX_SOFTWARE_REBIND':'1','LIBGL_DEBUG':'verbose','MESA_DEBUG':'context'}
+    probe.compositor=probe.spawn(['/usr/local/bin/picom','--config',str(Path.home()/'picom-evaluation.conf')],'picom-native-glx-rebind',env=bridge_env)
+    time.sleep(3)
+    probe.result['native_GLX_compatibility_experiment']={'library_sha256':hashlib.sha256(bridge.read_bytes()).hexdigest(),'original_compositor_ELF_unchanged':True,'native_Fedora_build':True,'process_scope':'picom llvmpipe only, opt-in','action':'refresh existing GLX texture-from-pixmap imports by native release/rebind','image_reconstruction':False,'effects_removed':False,'old_compositor_pid':oldpid,'new_compositor_pid':probe.compositor.pid,'configuration_sha256':hashlib.sha256(base.encode()).hexdigest(),'upstream_related_issue':'https://github.com/yshui/picom/issues/1030','production_enabled':False}
     process=probe.spawn(['/usr/local/bin/desert-settings'],'visual-original-settings');time.sleep(5)
     trials=[];probe.result['glx_visual_trials']=trials
     identity=probe.test.get('original_helper_hashes_preserved',{}).get('passed') is True
-    probe.result['capture_diagnostic_context']={'previous_run':47964599022,'previous_native_flag_variants_rejected':['unchanged','stencil','sync-fence','no-frame-pacing','combined'],'new_scope':'Compare GDK root/overlay, direct fresh XGetImage and shared framebuffer actual full-frame pixels for SAME unchanged original GLX configuration','no_effects_removed':True}
-    row={'variant':'unchanged-independent-pixel-sources','configuration_sha256':hashlib.sha256(base.encode()).hexdigest(),'backend':'original-picom-glx','original_application_replaced':False,'blur_rounding_animation_removed':False,'pages':{},'checks':{},'capture_sources':{}}
+    probe.result['capture_diagnostic_context']={'previous_run':47966646086,'previous_native_flag_variants_rejected':['unchanged','stencil','sync-fence','no-frame-pacing','combined'],'new_scope':'Native GLX llvmpipe imported-pixmap release/rebind bridge with all original effects/config retained; actual full-frame OCR gate unchanged','no_effects_removed':True}
+    row={'variant':'native-glx-software-import-refresh','configuration_sha256':hashlib.sha256(base.encode()).hexdigest(),'backend':'original-picom-glx','original_application_replaced':False,'blur_rounding_animation_removed':False,'pages':{},'checks':{},'capture_sources':{}}
     frames={}
     for name,heading in [('Home','Device Information'),('Panel','Panel Settings')]:
         activated=probe.activate_named(name);time.sleep(1)
@@ -53,5 +61,6 @@ def run_visual(probe):
     accepted=next((s for s in ['xgetimage','framebuffer','overlay','root'] if s in row['capture_sources'] and row['capture_sources'][s]['checks'] and all(row['capture_sources'][s]['checks'].values())),None)
     chosen=accepted or 'root';row['selected_consistent_capture_source']=chosen;row['accepted_consistent_capture_source']=accepted
     row['pages']=row['capture_sources'][chosen]['pages'];row['checks']=row['capture_sources'][chosen]['checks'];row['page_mean_absolute_RGB_difference']=row['capture_sources'][chosen].get('page_mean_absolute_RGB_difference')
+    row['native_GLX_compatibility_experiment']=probe.result['native_GLX_compatibility_experiment']
     trials.append(row);(probe.out/'glx-dynamic-visual-trials.json').write_text(json.dumps(trials,indent=2))
     if process.poll() is None:os.killpg(process.pid,signal.SIGTERM)

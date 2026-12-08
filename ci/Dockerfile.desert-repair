@@ -43,6 +43,13 @@ RUN dnf -y install openh264 gstreamer1-plugin-openh264 gstreamer1-plugins-bad-fr
 RUN dnf -y install /usr/bin/glxinfo && dnf clean all
 RUN dnf -y install tesseract tesseract-langpack-eng && dnf clean all
 
+# Opt-in native GLX import-refresh bridge; original picom ELF remains unchanged.
+RUN dnf -y install libepoxy-devel libX11-devel && dnf clean all
+COPY ci/glx_software_rebind.c /opt/desert-compat/glx_software_rebind.c
+RUN gcc -std=gnu11 -shared -fPIC -O2 -Wall -Wextra -Werror -Wl,-z,relro,-z,now \
+    /opt/desert-compat/glx_software_rebind.c -o /opt/desert-compat/libdesert-glx-software-rebind.so \
+    $(pkg-config --cflags --libs epoxy x11) -ldl
+
 # Public controller/test code is copied last to reuse only the native dependency build.
 COPY scripts /project/scripts
 COPY ci/desert_binary_probe.py /opt/desert-compat/desert_binary_probe.py
