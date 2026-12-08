@@ -325,6 +325,17 @@ class Probe:
                 pin_checks.append({'pin':pin,'entry_and_icon_resolve':bool(ok),'icon':icon})
         self.result['dock_pin_checks']=pin_checks
         self.check('all_original_dock_pins_have_native_entry_and_original_icon',bool(pin_checks) and all(p['entry_and_icon_resolve'] for p in pin_checks))
+        if self.mode=='picom-glx':
+            # The isolated matrix showed GLX can render after the desktop root pixmap
+            # exists. Retry SAME configuration/ELF after initialization, no effect removal.
+            conf=home/'picom-evaluation.conf';unchanged=sha(conf);initial_pid=self.compositor.pid
+            os.killpg(initial_pid,signal.SIGTERM);self.compositor.wait(timeout=8)
+            self.compositor=self.spawn(['/usr/local/bin/picom','--config',str(conf)],'picom-after-desktop',env={**os.environ,'LIBGL_DEBUG':'verbose','MESA_DEBUG':'context'});time.sleep(3)
+            if sha(conf)!=unchanged:raise RuntimeError('GLX startup retry modified configuration')
+            self.result['glx_startup_order_recovery']={'reason':'Initialize desktop root pixmap before final GLX compositor launch','initial_pid':initial_pid,'final_pid':self.compositor.pid,'configuration_sha256':unchanged,'configuration_changed_for_retry':False,'original_effects_removed_for_retry':False}
+            self.result['config_adjustments'].append('Original GLX compositor relaunched AFTER desktop/wallpaper initialization with identical tested config; no XRender replacement or removal of GLX blur/corners/animation')
+            self.check('compositor_selection_owned',compositor_owner()!=0)
+            self.check('requested_compositor_alive',self.compositor.poll() is None)
         self.shot('01-desktop','Original desktop with documented per-mode compositor configuration')
     def calendar_and_calculator(self):
         cal=self.spawn(['/usr/local/bin/desert-calendar'],'calendar');time.sleep(2)
@@ -626,7 +637,7 @@ class Probe:
     def isolate_black_glx(self):
         # Diagnostic matrix only. Never turns failed original-config checks green.
         original=(Path.home()/'picom-evaluation.conf').read_text()
-        trials=[('no-compositor',None),('minimal-glx','backend = "glx"; vsync = false; use-damage = false; shadow = false; fading = false;'),('original-with-stencil',original.replace('glx-no-stencil = true;','glx-no-stencil = false;')),('original-no-frame-pacing',original+'\nno-frame-pacing = true;\n')]
+        trials=[('no-compositor',None),('original-unchanged-restart',original),('minimal-glx','backend = "glx"; vsync = false; use-damage = false; shadow = false; fading = false;'),('original-with-stencil',original.replace('glx-no-stencil = true;','glx-no-stencil = false;')),('original-no-frame-pacing',original+'\nno-frame-pacing = true;\n')]
         records=[]
         for label,config in trials:
             if self.compositor is not None and self.compositor.poll() is None:

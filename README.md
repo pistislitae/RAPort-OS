@@ -17,7 +17,11 @@ An **in-progress port of the original DesertOS desktop layer onto an existing Fe
 
 Newly proven: all nine safe original Settings pages; real panel-height xfconf changes28→29→28 through original Settings; top-left original system menu; top-right original skippy overview; native dynamic workspace growth/shrink2→3→2 with an anchored two-window fixture. Earlier proven original global menu, calendar, calculator, virtual volume, launcher, six simultaneous plugins and numeric wallpaper-video progress remain accepted within their recorded scopes.
 
-**Failed-only repair:** GStreamer identified the absent exact original `/usr/share/desert-lightdm/themes/desert/img/video/movie.mp4`. The stage now requires its original6,141,570bytes/SHA256 `f3c676c8f486c1bc67f2c24ea5518fdf330db2d016b8a19adadac150d724905a`; no substitute video. [Focused run47956375291](https://github.com/pistislitae/RAPort-OS/actions/runs/47956375291), code `03c1ff04e9e77a2eeb7bbf0a5a5f1a7383b2b308`, is pending acceptance. It does NOT re-execute previously passed feature actions. Its report explicitly distinguishes current checks from `retained-not-retested` records pinned to the preceding report and unchanged original helper hashes. Do not describe retained passes as fresh reruns.66local unit tests pass; runtime outcome not yet known.
+**Failed-only repair accepted:** [Run47959209996](https://github.com/pistislitae/RAPort-OS/actions/runs/47959209996), code `6f54fb8636baba5ce63690bce1aa584541e04d4a`, passes the formerly failed Video Wallpapers page on BOTH XRender and XFWM. Exact original movie SHA/size match; native GStreamer decode exits0; original page is visible and original process stays alive. Fixes: missing original6,141,570-byte movie, Fedora OpenH264 plugin, and native H.264 parser for MP4 AVC→byte-stream negotiation. No replacement/transcode of original video or Settings UI.
+
+The45-check contract is now covered by **10 current checks and35 explicitly retained-not-retested passes per mode**, sourced to the preceding report and unchanged original helper hashes. This is NOT45fresh reruns or full desktop parity. The newly accepted page check is not proof of every Add/Apply/Stop/Plymouth/media-library action.66local unit tests pass. Native codec dependencies are explicit in the RPM. Latest authenticated downloaded evaluation RPM:60,315,565encrypted bytes, with sealed SHA and decrypted plain SHA both verified.
+
+**Remaining GLX failure:** [Run47957897256](https://github.com/pistislitae/RAPort-OS/actions/runs/47957897256) rejected black root-window AND actual XComposite overlay reads. No images were substituted/reconstructed. [Diagnostic47960570337](https://github.com/pistislitae/RAPort-OS/actions/runs/47960570337), code `0eb4c59206a75df34da01be0baf1acc56491c9ce`, is pending acceptance and targets only GLX, not already-passed XRender/XFWM actions. Its native driver/config isolation captures are explicitly diagnostic-only and cannot turn failed original-config checks green.
 
 The external L4ki/Blur-Glassy Plasma theme and GTK palette adaptation were removed at user direction: no matching component was identified in the reviewed39,780-file original inventory, live inventory or1,639-file reference archive. See [inspection receipt](docs/excluded-external-theme.json). This is not a new DesertOS requirement.
 
@@ -27,7 +31,7 @@ Run47841276276's earlier false green is NOT accepted as runtime proof. The indep
 
 ## Still incomplete
 
-- Full Settings functionality, all dock/menu/corner actions, tiling, all original autostarts, weather and adaptive accent.
+- Full Settings actions/media selection/apply/Stop/Plymouth and complete original media inventory, all dock/menu/corner actions, tiling, all original autostarts, weather and adaptive accent.
 - Original Software Center depends on `apt.debfile`/python-apt/apt-get; it is **not** a functional native Fedora package manager port. No Ubuntu Python-apt runtime or replacement UI is being passed off as a solution.
 - Automatic theme daemon uses ephem/location tooling and touches the original greeter theme; its behavior has not been accepted.
 - Original GLX dual-Kawase blur, rounding/animations, physical GPU/devices, video login/PAM/SELinux and full boot validation.
