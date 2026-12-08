@@ -1,0 +1,16 @@
+{
+  "run": 48054783868,
+  "source_commit": "fef462f9cc2427bbda515098932452ff9c9458b4",
+  "actual_log_workspace_relative": "github-results/48054783868/action-logs/0_original-feature-repair.txt",
+  "actual_log_SHA256": "be16348f951cd32b2f6d040137bc781f5e4093643785e7693a0e9d632fe037d6",
+  "actual_cached_layer_count": 27,
+  "actual_public_Fedora45_RPM_prefix_layer_CACHED": true,
+  "actual_prefix_cache_log_lines": [
+    "2026-12-08T11:58:00.8634068Z #7 [26/48] RUN dnf search gnupg2 fedora-gpg-keys python3-ephem openssl && dnf provides '*/libssl.so.3' '*/libcrypto.so.3' && dnf -y install gnupg2 fedora-gpg-keys python3-ephem 'libssl.so.3()(64bit)' 'libcrypto.so.3()(64bit)' && GITHUB_ACTIONS=true python3 /opt/desert-compat/repository_python_runtime_review.py prepare45 /opt/desert-repository-python /opt/desert-repository-python/reports",
+    "2026-12-08T11:58:00.8635096Z #7 CACHED"
+  ],
+  "cache_scope": "desert-native-base-f45",
+  "only_public_dependencies_cached": true,
+  "original_overlay_private_RPM_and_credentials_excluded_from_cache": true,
+  "scope": "Actual CACHED log evidence. Privacy separation is additionally enforced by workflow/context/tests. Does not imply full application/runtime equivalence or production security."
+}
