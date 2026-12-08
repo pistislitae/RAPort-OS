@@ -1,3 +1,11 @@
+## Pemetaan isi paket sudah nyata —97APT/97DNFsearches
+
+Run47993734200 selesai:97APTsearch/97DNFsearch,78queryAPT-fileSONAME dan92Fedoraquerycapability/file, error0. TabelUbuntu→Fedora berdasarkan providerisi paket disimpan pada `docs/ubuntu-fedora-library-package-mapping.json`; bukan menebak namadistribusi, bukan ownerhistorisISO atau seluruhlibraryISO sudah diaudit.
+
+AlternatifFedora nyata `unity-gtk3-module` menyediakan `appmenu-gtk3` danmodulGTK3; `libunity-gtk3-parser` tersedia. Kandidat ini harus diuji, bukan memasang symlink libraryUbuntu. Ujilanjutan47994869789 dalamantrean: search+verifikasimetadata+installRPMsebenarnya+daftarfileRPM+dlopen, **belum penerimaan aksi originalglobalmenu**. KeduaPython314repositoryversi tetapABIprasyaratgagal, modul314dist belumtersedia;JPEG8/wckbuttons masihopen. TidakadafullFedora-onlyclaim.
+
+119tests lokal/safety135sourcefiles lulus. Main/RPMreleasebarrier tidak berubah. Detaillama dibawah adalah histori.
+
 ## Paket repositori Fedora sebenarnya — hasil pencarian dan uji pemasangan
 
 Run47992755616/47993253906 telah menjalankan `apt search` di Ubuntu26.04 dan `dnf search` di Fedora45 (91query masing-masing pada audit pertama). Provider ditentukan lewat metadata/isi paket, bukan menyamakan nama distro. Delapan RPM Fedora asli dipasang di container disposable setelah search dan verifikasi metadata; tidak ada runtimeUbuntu atau sourcefallback.
