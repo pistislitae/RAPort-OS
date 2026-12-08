@@ -4,7 +4,7 @@ No original ELF execution, no source build, no library relinking or global overr
 """
 import hashlib,json,os,re,subprocess,sys
 from pathlib import Path
-PACKAGES=['python3.14','python3.14-libs','python3-ephem','python3-gobject-base','python3-pillow','xfce4-docklike-plugin','flatpak-libs','binutils']
+PACKAGES=['python3.14','python3.14-libs','python3-ephem','python3-gobject-base','python3-pillow','xfce4-docklike-plugin','flatpak-libs','unity-gtk3-module','libunity-gtk3-parser','binutils']
 EXPECTED_RUNTIME_BYTES=int('4d4b0',16)
 
 def main():
@@ -41,6 +41,19 @@ def main():
                 code='import importlib,json,sys;m=importlib.import_module('+repr(module)+');print(json.dumps({"python":sys.version,"module_file":m.__file__}))'
                 result=run([python,'-c',code]);imports[python][module]={'passed':result.returncode==0,'stdout':result.stdout,'stderr':result.stderr}
         report['real_module_imports']=imports
+        # A real Fedora alternative was discovered via dnf search unity-gtk and
+        # repoquery appmenu-gtk3, not by pretending the Ubuntu SONAME exists.
+        file_listing=run(['rpm','-ql','unity-gtk3-module','libunity-gtk3-parser'])
+        exporter_paths=sorted(set(p for p in file_listing.stdout.splitlines() if p.startswith('/usr/lib64/') and Path(p).name in ['libunity-gtk-module.so','libunity-gtk3-parser.so.0']))
+        report['actual_exporter_RPM_file_list_query_returncode']=file_listing.returncode
+        exporter={}
+        for path in exporter_paths:
+            owner=run(['rpm','-qf','--qf','%{NAME}|%{VERSION}-%{RELEASE}|%{VENDOR}',path])
+            code='import ctypes;ctypes.CDLL('+repr(path)+');print("actual repository library dlopen completed")'
+            opened=run(['/usr/bin/python3','-c',code])
+            exporter[path]={'rpm_owner':owner.stdout,'dlopen_returncode':opened.returncode,'stderr':opened.stderr}
+        report['actual_Fedora_unity_exporter_candidate']=exporter
+        report['unity_exporter_load_is_NOT_original_globalmenu_action_acceptance']=True
         report['official_repository_candidate_rows']=candidates
         # Test the other real Fedora base-repository version, not a guessed old RPM
         # or source build. All changes remain inside this disposable container.

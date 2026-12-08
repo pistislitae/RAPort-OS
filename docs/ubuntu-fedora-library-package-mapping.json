@@ -1,0 +1,3932 @@
+{
+  "run": 47993734200,
+  "source": "74925d87f499110b278ff4d80909bf15ad310b0e",
+  "actual_apt_search_count": 97,
+  "actual_dnf_search_count": 97,
+  "actual_Ubuntu_apt_file_queries": 78,
+  "actual_Fedora_capability_queries": 92,
+  "metadata_command_errors": [],
+  "scope": "Original selected325ELFs/77SONAMEs plus explicit embedded-runtime gaps, not every UbuntuISO library; current UbuntuAPT metadata is not originalISO dpkg ownership",
+  "Ubuntu_Fedora_package_comparison": [
+    {
+      "SONAME": "libQt5Core.so.5",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libqt5core5t64"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "qt5-qtbase",
+          "evr": "5.15.18-5.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "qt5-qtbase-5.15.18-5.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "qt5-qtbase",
+          "evr": "5.15.18-6.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "qt5-qtbase-5.15.18-6.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libQt5Gui.so.5",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libqt5gui5-gles",
+        "libqt5gui5t64"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "qt5-qtbase-gui",
+          "evr": "5.15.18-5.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "qt5-qtbase-5.15.18-5.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "qt5-qtbase-gui",
+          "evr": "5.15.18-6.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "qt5-qtbase-5.15.18-6.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libQt5Network.so.5",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libqt5network5t64"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "qt5-qtbase",
+          "evr": "5.15.18-5.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "qt5-qtbase-5.15.18-5.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "qt5-qtbase",
+          "evr": "5.15.18-6.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "qt5-qtbase-5.15.18-6.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libQt5Widgets.so.5",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libqt5widgets5t64"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "qt5-qtbase-gui",
+          "evr": "5.15.18-5.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "qt5-qtbase-5.15.18-5.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "qt5-qtbase-gui",
+          "evr": "5.15.18-6.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "qt5-qtbase-5.15.18-6.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libX11-xcb.so.1",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libx11-xcb1"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libX11-xcb",
+          "evr": "1.8.13-3.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libX11-1.8.13-3.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libX11.so.6",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libx11-6",
+        "nxagent"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libX11",
+          "evr": "1.8.13-3.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libX11-1.8.13-3.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libXext.so.6",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libxext6"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libXext",
+          "evr": "1.3.6-6.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libXext-1.3.6-6.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libXfixes.so.3",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libxfixes3"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libXfixes",
+          "evr": "6.0.1-8.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libXfixes-6.0.1-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libXi.so.6",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libxi6"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libXi",
+          "evr": "1.8.3-2.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libXi-1.8.3-2.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "libXi",
+          "evr": "1.8.4-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "libXi-1.8.4-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libXrandr.so.2",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libxrandr2"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libXrandr",
+          "evr": "1.5.4-8.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libXrandr-1.5.4-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libXtst.so.6",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libxtst6"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libXtst",
+          "evr": "1.2.5-5.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libXtst-1.2.5-5.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libappmenu-gtk3-parser.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libappmenu-gtk3-parser0"
+      ],
+      "actual_Fedora45_repository_candidates": [],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libatk-1.0.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libatk1.0-0t64"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "atk",
+          "evr": "2.62.0.1-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "at-spi2-core-2.62.0.1-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "atk",
+          "evr": "2.62.2-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "at-spi2-core-2.62.2-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libayatana-ido3-0.4.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libayatana-ido3-0.4-0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libayatana-ido-gtk3",
+          "evr": "0.10.4-8.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libayatana-ido-0.10.4-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libayatana-indicator3.so.7",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libayatana-indicator3-7"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libayatana-indicator-gtk3",
+          "evr": "0.9.5-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libayatana-indicator-0.9.5-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libc.so.6",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libc6",
+        "libc6-amd64-cross",
+        "libc6-amd64-i386-cross",
+        "libc6-amd64-x32-cross",
+        "libc6-arc-cross",
+        "libc6-arm64-cross",
+        "libc6-armel-cross",
+        "libc6-armhf-cross",
+        "libc6-hppa-cross",
+        "libc6-i386",
+        "libc6-i386-amd64-cross",
+        "libc6-i386-cross",
+        "libc6-i386-x32-cross",
+        "libc6-loong64-cross",
+        "libc6-m68k-cross",
+        "libc6-powerpc-cross",
+        "libc6-powerpc-ppc64-cross",
+        "libc6-ppc64-cross",
+        "libc6-ppc64-powerpc-cross",
+        "libc6-ppc64el-cross",
+        "libc6-riscv64-cross",
+        "libc6-s390x-cross",
+        "libc6-sh4-cross",
+        "libc6-sparc-sparc64-cross",
+        "libc6-sparc64-cross",
+        "libc6-x32",
+        "libc6-x32-amd64-cross",
+        "libc6-x32-cross",
+        "libc6-x32-i386-cross"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "glibc",
+          "evr": "2.44-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "glibc-2.44-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "glibc",
+          "evr": "2.44-2.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "glibc-2.44-2.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libcairo.so.2",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libcairo2"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "cairo",
+          "evr": "1.18.6-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "cairo-1.18.6-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libcanberra-gtk3.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libcanberra-gtk3-0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libcanberra-gtk3",
+          "evr": "0.30-52.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libcanberra-0.30-52.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libdbus-1.so.3",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "dbus-tests",
+        "libdbus-1-3"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "dbus-libs",
+          "evr": "1:1.16.2-6.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "dbus-1.16.2-6.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "dbus-libs",
+          "evr": "1:1.16.4-2.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "dbus-1.16.4-2.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libdbusmenu-gtk3.so.4",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libdbusmenu-gtk3-4"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libdbusmenu-gtk3",
+          "evr": "16.04.0-32.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libdbusmenu-16.04.0-32.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libepoxy.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libepoxy0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libepoxy",
+          "evr": "1.5.10-13.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libepoxy-1.5.10-13.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libev.so.4",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libev4t64"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libev",
+          "evr": "4.33-16.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libev-4.33-16.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libexo-2.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libexo-2-0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "exo",
+          "evr": "4.20.0-5.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "exo-4.20.0-5.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libgarcon-1.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libgarcon-1-0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "garcon",
+          "evr": "4.20.0-6.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "garcon-4.20.0-6.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libgarcon-gtk3-1.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libgarcon-gtk3-1-0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "garcon",
+          "evr": "4.20.0-6.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "garcon-4.20.0-6.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libgcc_s.so.1",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "gcc-snapshot",
+        "lib32gcc-s1",
+        "lib32gcc-s1-amd64-cross",
+        "lib32gcc-s1-ppc64-cross",
+        "lib32gcc-s1-sparc64-cross",
+        "lib32gcc-s1-x32-cross",
+        "lib64gcc-s1-i386-cross",
+        "lib64gcc-s1-powerpc-cross",
+        "lib64gcc-s1-x32-cross",
+        "libgcc-s1",
+        "libgcc-s1-alpha-cross",
+        "libgcc-s1-amd64-cross",
+        "libgcc-s1-arc-cross",
+        "libgcc-s1-arm64-cross",
+        "libgcc-s1-armel-cross",
+        "libgcc-s1-armhf-cross",
+        "libgcc-s1-i386-cross",
+        "libgcc-s1-loong64-cross",
+        "libgcc-s1-powerpc-cross",
+        "libgcc-s1-ppc64-cross",
+        "libgcc-s1-ppc64el-cross",
+        "libgcc-s1-riscv64-cross",
+        "libgcc-s1-s390x-cross",
+        "libgcc-s1-sh4-cross",
+        "libgcc-s1-sparc64-cross",
+        "libgcc-s1-x32-cross",
+        "libx32gcc-s1",
+        "libx32gcc-s1-amd64-cross",
+        "libx32gcc-s1-i386-cross"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libgcc",
+          "evr": "16.2.1-2.fc45.1",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "gcc-16.2.1-2.fc45.1.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "libgcc",
+          "evr": "16.2.1-3.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "gcc-16.2.1-3.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libgdk-3.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libgtk-3-0t64"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "gtk3",
+          "evr": "3.24.52-6.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "gtk3-3.24.52-6.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libgdk_pixbuf-2.0.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libgdk-pixbuf-2.0-0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "gdk-pixbuf2",
+          "evr": "2.44.8-3.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "gdk-pixbuf2-2.44.8-3.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libgio-2.0.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libglib2.0-0t64"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "glib2",
+          "evr": "2.90.0-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "glib2-2.90.0-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "glib2",
+          "evr": "2.90.1-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "glib2-2.90.1-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libglib-2.0.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libglib2.0-0t64"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "glib2",
+          "evr": "2.90.0-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "glib2-2.90.0-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "glib2",
+          "evr": "2.90.1-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "glib2-2.90.1-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libgmodule-2.0.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libglib2.0-0t64"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "glib2",
+          "evr": "2.90.0-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "glib2-2.90.0-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "glib2",
+          "evr": "2.90.1-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "glib2-2.90.1-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libgobject-2.0.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libglib2.0-0t64"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "glib2",
+          "evr": "2.90.0-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "glib2-2.90.0-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "glib2",
+          "evr": "2.90.1-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "glib2-2.90.1-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libgsound.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libgsound0t64"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "gsound",
+          "evr": "1.0.3-21.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "gsound-1.0.3-21.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libgtk-3.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libgtk-3-0t64"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "gtk3",
+          "evr": "3.24.52-6.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "gtk3-3.24.52-6.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libgtk-layer-shell.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libgtk-layer-shell0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "gtk-layer-shell",
+          "evr": "0.10.1-2.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "gtk-layer-shell-0.10.1-2.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libinput.so.10",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libinput10"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libinput",
+          "evr": "1.32.0-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libinput-1.32.0-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libjpeg.so.8",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libjpeg-turbo8"
+      ],
+      "actual_Fedora45_repository_candidates": [],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libjson-glib-1.0.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libjson-glib-1.0-0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "json-glib",
+          "evr": "1.10.8-11.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "json-glib-1.10.8-11.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libkeybinder-3.0.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libkeybinder-3.0-0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "keybinder3",
+          "evr": "0.3.2-23.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "keybinder3-0.3.2-23.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libm.so.6",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libc6",
+        "libc6-amd64-cross",
+        "libc6-amd64-i386-cross",
+        "libc6-amd64-x32-cross",
+        "libc6-arc-cross",
+        "libc6-arm64-cross",
+        "libc6-armel-cross",
+        "libc6-armhf-cross",
+        "libc6-hppa-cross",
+        "libc6-i386",
+        "libc6-i386-amd64-cross",
+        "libc6-i386-cross",
+        "libc6-i386-x32-cross",
+        "libc6-loong64-cross",
+        "libc6-m68k-cross",
+        "libc6-powerpc-cross",
+        "libc6-powerpc-ppc64-cross",
+        "libc6-ppc64-cross",
+        "libc6-ppc64-powerpc-cross",
+        "libc6-ppc64el-cross",
+        "libc6-riscv64-cross",
+        "libc6-s390x-cross",
+        "libc6-sh4-cross",
+        "libc6-sparc-sparc64-cross",
+        "libc6-sparc64-cross",
+        "libc6-x32",
+        "libc6-x32-amd64-cross",
+        "libc6-x32-cross",
+        "libc6-x32-i386-cross"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "glibc",
+          "evr": "2.44-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "glibc-2.44-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "glibc",
+          "evr": "2.44-2.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "glibc-2.44-2.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libnotify.so.4",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libnotify4"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libnotify",
+          "evr": "0.8.8-8.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libnotify-0.8.8-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "libnotify",
+          "evr": "0.8.9-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "libnotify-0.8.9-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libpango-1.0.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libpango-1.0-0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "pango",
+          "evr": "1.58.2-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "pango-1.58.2-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libpangocairo-1.0.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libpangocairo-1.0-0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "pango",
+          "evr": "1.58.2-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "pango-1.58.2-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libpcre2-8.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libpcre2-8-0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "pcre2",
+          "evr": "10.47-1.fc45.2",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "pcre2-10.47-1.fc45.2.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "pcre2",
+          "evr": "10.49-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "pcre2-10.49-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libpixman-1.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libpixman-1-0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "pixman",
+          "evr": "0.46.2-4.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "pixman-0.46.2-4.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libpugixml.so.1",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libpugixml1v5"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "pugixml",
+          "evr": "1.16-2.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "pugixml-1.16-2.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libpulse-mainloop-glib.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "apulse",
+        "libpulse-mainloop-glib0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "pulseaudio-libs-glib2",
+          "evr": "17.0-11.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "pulseaudio-17.0-11.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libpulse.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "apulse",
+        "libpulse0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "pulseaudio-libs",
+          "evr": "17.0-11.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "pulseaudio-17.0-11.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libpython3.14.so.1.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libpython3.14"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "python3.14-libs",
+          "evr": "3.14.10-2.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "python3.14-3.14.10-2.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "python3.14-libs",
+          "evr": "3.14.7-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "python3.14-3.14.7-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "librsvg-2.so.2",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "librsvg2-2"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "librsvg2",
+          "evr": "2.63.2-2.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "librsvg2-2.63.2-2.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "librsvg2",
+          "evr": "2.63.4-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "librsvg2-2.63.4-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libsoup-2.4.so.1",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libsoup-2.4-1"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libsoup",
+          "evr": "2.74.3-12.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libsoup-2.74.3-12.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libsqlite3.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libsqlite3-0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "sqlite-libs",
+          "evr": "3.53.4-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "sqlite-3.53.4-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "sqlite-libs",
+          "evr": "3.54.1-2.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "sqlite-3.54.1-2.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libstdc++.so.6",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "gcc-snapshot",
+        "lib32stdc++6",
+        "lib32stdc++6-11-dbg",
+        "lib32stdc++6-11-dbg-amd64-cross",
+        "lib32stdc++6-11-dbg-ppc64-cross",
+        "lib32stdc++6-11-dbg-sparc64-cross",
+        "lib32stdc++6-11-dbg-x32-cross",
+        "lib32stdc++6-12-dbg",
+        "lib32stdc++6-12-dbg-amd64-cross",
+        "lib32stdc++6-12-dbg-ppc64-cross",
+        "lib32stdc++6-12-dbg-sparc64-cross",
+        "lib32stdc++6-12-dbg-x32-cross",
+        "lib32stdc++6-13-dbg",
+        "lib32stdc++6-13-dbg-amd64-cross",
+        "lib32stdc++6-13-dbg-ppc64-cross",
+        "lib32stdc++6-13-dbg-sparc64-cross",
+        "lib32stdc++6-13-dbg-x32-cross",
+        "lib32stdc++6-14-dbg",
+        "lib32stdc++6-14-dbg-amd64-cross",
+        "lib32stdc++6-14-dbg-ppc64-cross",
+        "lib32stdc++6-14-dbg-sparc64-cross",
+        "lib32stdc++6-14-dbg-x32-cross",
+        "lib32stdc++6-15-dbg",
+        "lib32stdc++6-15-dbg-amd64-cross",
+        "lib32stdc++6-15-dbg-ppc64-cross",
+        "lib32stdc++6-15-dbg-sparc64-cross",
+        "lib32stdc++6-15-dbg-x32-cross",
+        "lib32stdc++6-16-dbg",
+        "lib32stdc++6-16-dbg-amd64-cross",
+        "lib32stdc++6-16-dbg-ppc64-cross",
+        "lib32stdc++6-16-dbg-sparc64-cross",
+        "lib32stdc++6-16-dbg-x32-cross",
+        "lib32stdc++6-amd64-cross",
+        "lib32stdc++6-ppc64-cross",
+        "lib32stdc++6-sparc64-cross",
+        "lib32stdc++6-x32-cross",
+        "lib64stdc++6-11-dbg-i386-cross",
+        "lib64stdc++6-11-dbg-powerpc-cross",
+        "lib64stdc++6-11-dbg-x32-cross",
+        "lib64stdc++6-12-dbg-i386-cross",
+        "lib64stdc++6-12-dbg-powerpc-cross",
+        "lib64stdc++6-12-dbg-x32-cross",
+        "lib64stdc++6-13-dbg-i386-cross",
+        "lib64stdc++6-13-dbg-powerpc-cross",
+        "lib64stdc++6-13-dbg-x32-cross",
+        "lib64stdc++6-14-dbg-i386-cross",
+        "lib64stdc++6-14-dbg-powerpc-cross",
+        "lib64stdc++6-14-dbg-x32-cross",
+        "lib64stdc++6-15-dbg-i386-cross",
+        "lib64stdc++6-15-dbg-powerpc-cross",
+        "lib64stdc++6-15-dbg-x32-cross",
+        "lib64stdc++6-16-dbg-i386-cross",
+        "lib64stdc++6-16-dbg-powerpc-cross",
+        "lib64stdc++6-16-dbg-x32-cross",
+        "lib64stdc++6-i386-cross",
+        "lib64stdc++6-powerpc-cross",
+        "lib64stdc++6-x32-cross",
+        "libstdc++6",
+        "libstdc++6-11-dbg",
+        "libstdc++6-11-dbg-alpha-cross",
+        "libstdc++6-11-dbg-amd64-cross",
+        "libstdc++6-11-dbg-arc-cross",
+        "libstdc++6-11-dbg-arm64-cross",
+        "libstdc++6-11-dbg-armel-cross",
+        "libstdc++6-11-dbg-armhf-cross",
+        "libstdc++6-11-dbg-hppa-cross",
+        "libstdc++6-11-dbg-i386-cross",
+        "libstdc++6-11-dbg-m68k-cross",
+        "libstdc++6-11-dbg-powerpc-cross",
+        "libstdc++6-11-dbg-ppc64-cross",
+        "libstdc++6-11-dbg-ppc64el-cross",
+        "libstdc++6-11-dbg-riscv64-cross",
+        "libstdc++6-11-dbg-s390x-cross",
+        "libstdc++6-11-dbg-sh4-cross",
+        "libstdc++6-11-dbg-sparc64-cross",
+        "libstdc++6-11-dbg-x32-cross",
+        "libstdc++6-12-dbg",
+        "libstdc++6-12-dbg-alpha-cross",
+        "libstdc++6-12-dbg-amd64-cross",
+        "libstdc++6-12-dbg-arc-cross",
+        "libstdc++6-12-dbg-arm64-cross",
+        "libstdc++6-12-dbg-armel-cross",
+        "libstdc++6-12-dbg-armhf-cross",
+        "libstdc++6-12-dbg-hppa-cross",
+        "libstdc++6-12-dbg-i386-cross",
+        "libstdc++6-12-dbg-m68k-cross",
+        "libstdc++6-12-dbg-powerpc-cross",
+        "libstdc++6-12-dbg-ppc64-cross",
+        "libstdc++6-12-dbg-ppc64el-cross",
+        "libstdc++6-12-dbg-riscv64-cross",
+        "libstdc++6-12-dbg-s390x-cross",
+        "libstdc++6-12-dbg-sh4-cross",
+        "libstdc++6-12-dbg-sparc64-cross",
+        "libstdc++6-12-dbg-x32-cross",
+        "libstdc++6-13-dbg",
+        "libstdc++6-13-dbg-alpha-cross",
+        "libstdc++6-13-dbg-amd64-cross",
+        "libstdc++6-13-dbg-arc-cross",
+        "libstdc++6-13-dbg-arm64-cross",
+        "libstdc++6-13-dbg-armel-cross",
+        "libstdc++6-13-dbg-armhf-cross",
+        "libstdc++6-13-dbg-hppa-cross",
+        "libstdc++6-13-dbg-i386-cross",
+        "libstdc++6-13-dbg-loong64-cross",
+        "libstdc++6-13-dbg-m68k-cross",
+        "libstdc++6-13-dbg-powerpc-cross",
+        "libstdc++6-13-dbg-ppc64-cross",
+        "libstdc++6-13-dbg-ppc64el-cross",
+        "libstdc++6-13-dbg-riscv64-cross",
+        "libstdc++6-13-dbg-s390x-cross",
+        "libstdc++6-13-dbg-sh4-cross",
+        "libstdc++6-13-dbg-sparc64-cross",
+        "libstdc++6-13-dbg-x32-cross",
+        "libstdc++6-14-dbg",
+        "libstdc++6-14-dbg-alpha-cross",
+        "libstdc++6-14-dbg-amd64-cross",
+        "libstdc++6-14-dbg-arc-cross",
+        "libstdc++6-14-dbg-arm64-cross",
+        "libstdc++6-14-dbg-armel-cross",
+        "libstdc++6-14-dbg-armhf-cross",
+        "libstdc++6-14-dbg-hppa-cross",
+        "libstdc++6-14-dbg-i386-cross",
+        "libstdc++6-14-dbg-loong64-cross",
+        "libstdc++6-14-dbg-m68k-cross",
+        "libstdc++6-14-dbg-powerpc-cross",
+        "libstdc++6-14-dbg-ppc64-cross",
+        "libstdc++6-14-dbg-ppc64el-cross",
+        "libstdc++6-14-dbg-riscv64-cross",
+        "libstdc++6-14-dbg-s390x-cross",
+        "libstdc++6-14-dbg-sh4-cross",
+        "libstdc++6-14-dbg-sparc64-cross",
+        "libstdc++6-14-dbg-x32-cross",
+        "libstdc++6-15-dbg",
+        "libstdc++6-15-dbg-alpha-cross",
+        "libstdc++6-15-dbg-amd64-cross",
+        "libstdc++6-15-dbg-arc-cross",
+        "libstdc++6-15-dbg-arm64-cross",
+        "libstdc++6-15-dbg-armel-cross",
+        "libstdc++6-15-dbg-armhf-cross",
+        "libstdc++6-15-dbg-hppa-cross",
+        "libstdc++6-15-dbg-i386-cross",
+        "libstdc++6-15-dbg-loong64-cross",
+        "libstdc++6-15-dbg-m68k-cross",
+        "libstdc++6-15-dbg-powerpc-cross",
+        "libstdc++6-15-dbg-ppc64-cross",
+        "libstdc++6-15-dbg-ppc64el-cross",
+        "libstdc++6-15-dbg-riscv64-cross",
+        "libstdc++6-15-dbg-s390x-cross",
+        "libstdc++6-15-dbg-sh4-cross",
+        "libstdc++6-15-dbg-sparc64-cross",
+        "libstdc++6-15-dbg-x32-cross",
+        "libstdc++6-16-dbg",
+        "libstdc++6-16-dbg-alpha-cross",
+        "libstdc++6-16-dbg-amd64-cross",
+        "libstdc++6-16-dbg-arc-cross",
+        "libstdc++6-16-dbg-arm64-cross",
+        "libstdc++6-16-dbg-armel-cross",
+        "libstdc++6-16-dbg-armhf-cross",
+        "libstdc++6-16-dbg-hppa-cross",
+        "libstdc++6-16-dbg-i386-cross",
+        "libstdc++6-16-dbg-loong64-cross",
+        "libstdc++6-16-dbg-m68k-cross",
+        "libstdc++6-16-dbg-powerpc-cross",
+        "libstdc++6-16-dbg-ppc64-cross",
+        "libstdc++6-16-dbg-ppc64el-cross",
+        "libstdc++6-16-dbg-riscv64-cross",
+        "libstdc++6-16-dbg-s390x-cross",
+        "libstdc++6-16-dbg-sh4-cross",
+        "libstdc++6-16-dbg-sparc64-cross",
+        "libstdc++6-16-dbg-x32-cross",
+        "libstdc++6-alpha-cross",
+        "libstdc++6-amd64-cross",
+        "libstdc++6-arc-cross",
+        "libstdc++6-arm64-cross",
+        "libstdc++6-armel-cross",
+        "libstdc++6-armhf-cross",
+        "libstdc++6-hppa-cross",
+        "libstdc++6-i386-cross",
+        "libstdc++6-loong64-cross",
+        "libstdc++6-m68k-cross",
+        "libstdc++6-powerpc-cross",
+        "libstdc++6-ppc64-cross",
+        "libstdc++6-ppc64el-cross",
+        "libstdc++6-riscv64-cross",
+        "libstdc++6-s390x-cross",
+        "libstdc++6-sh4-cross",
+        "libstdc++6-sparc64-cross",
+        "libstdc++6-x32-cross",
+        "libx32stdc++6",
+        "libx32stdc++6-11-dbg",
+        "libx32stdc++6-11-dbg-amd64-cross",
+        "libx32stdc++6-11-dbg-i386-cross",
+        "libx32stdc++6-12-dbg",
+        "libx32stdc++6-12-dbg-amd64-cross",
+        "libx32stdc++6-12-dbg-i386-cross",
+        "libx32stdc++6-13-dbg",
+        "libx32stdc++6-13-dbg-amd64-cross",
+        "libx32stdc++6-13-dbg-i386-cross",
+        "libx32stdc++6-14-dbg",
+        "libx32stdc++6-14-dbg-amd64-cross",
+        "libx32stdc++6-14-dbg-i386-cross",
+        "libx32stdc++6-15-dbg",
+        "libx32stdc++6-15-dbg-amd64-cross",
+        "libx32stdc++6-15-dbg-i386-cross",
+        "libx32stdc++6-16-dbg",
+        "libx32stdc++6-16-dbg-amd64-cross",
+        "libx32stdc++6-16-dbg-i386-cross",
+        "libx32stdc++6-amd64-cross",
+        "libx32stdc++6-i386-cross"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libstdc++",
+          "evr": "16.2.1-2.fc45.1",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "gcc-16.2.1-2.fc45.1.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "libstdc++",
+          "evr": "16.2.1-3.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "gcc-16.2.1-3.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libudev.so.1",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libudev1"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "systemd-libs",
+          "evr": "262-3.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "systemd-262-3.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "systemd-libs",
+          "evr": "262.2-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "systemd-262.2-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libupower-glib.so.3",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libupower-glib3"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "upower-libs",
+          "evr": "1.91.5-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "upower-1.91.5-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libwayland-client.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libwayland-client0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libwayland-client",
+          "evr": "1.26.0-3.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "wayland-1.26.0-3.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libwnck-3.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libwnck-3-0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libwnck3",
+          "evr": "43.3-8.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libwnck3-43.3-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libxapp.so.1",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libxapp1"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "xapps",
+          "evr": "3.3.6^unstable-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "xapps-3.3.6^unstable-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "xapps",
+          "evr": "3.4.3-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "xapps-3.4.3-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libxcb-composite.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libxcb-composite0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libxcb",
+          "evr": "1.17.0-8.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libxcb-1.17.0-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libxcb-damage.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libxcb-damage0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libxcb",
+          "evr": "1.17.0-8.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libxcb-1.17.0-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libxcb-glx.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libxcb-glx0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libxcb",
+          "evr": "1.17.0-8.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libxcb-1.17.0-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libxcb-image.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libxcb-image0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "xcb-util-image",
+          "evr": "0.4.1-10.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "xcb-util-image-0.4.1-10.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libxcb-present.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libxcb-present0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libxcb",
+          "evr": "1.17.0-8.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libxcb-1.17.0-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libxcb-randr.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libxcb-randr0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libxcb",
+          "evr": "1.17.0-8.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libxcb-1.17.0-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libxcb-render-util.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libxcb-render-util0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "xcb-util-renderutil",
+          "evr": "0.3.10-10.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "xcb-util-renderutil-0.3.10-10.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libxcb-render.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libxcb-render0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libxcb",
+          "evr": "1.17.0-8.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libxcb-1.17.0-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libxcb-shape.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libxcb-shape0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libxcb",
+          "evr": "1.17.0-8.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libxcb-1.17.0-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libxcb-sync.so.1",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libxcb-sync1"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libxcb",
+          "evr": "1.17.0-8.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libxcb-1.17.0-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libxcb-util.so.1",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libxcb-util1"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "xcb-util",
+          "evr": "0.4.1-10.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "xcb-util-0.4.1-10.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libxcb-xfixes.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libxcb-xfixes0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libxcb",
+          "evr": "1.17.0-8.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libxcb-1.17.0-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libxcb.so.1",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libxcb1"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libxcb",
+          "evr": "1.17.0-8.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libxcb-1.17.0-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libxfce4panel-2.0.so.4",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libxfce4panel-2.0-4"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "xfce4-panel",
+          "evr": "4.20.8-4.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "xfce4-panel-4.20.8-4.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libxfce4ui-2.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libxfce4ui-2-0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libxfce4ui",
+          "evr": "4.20.2-4.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libxfce4ui-4.20.2-4.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libxfce4util.so.7",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libxfce4util7"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libxfce4util",
+          "evr": "4.20.1-4.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libxfce4util-4.20.1-4.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libxfce4windowing-0.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libxfce4windowing-0-0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libxfce4windowing",
+          "evr": "4.20.7-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libxfce4windowing-4.20.7-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libxfce4windowingui-0.so.0",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libxfce4windowing-0-0"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libxfce4windowing",
+          "evr": "4.20.7-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libxfce4windowing-4.20.7-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libxfconf-0.so.3",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libxfconf-0-3"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "xfconf",
+          "evr": "4.20.0-5.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "xfconf-4.20.0-5.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    },
+    {
+      "SONAME": "libxklavier.so.16",
+      "actual_Ubuntu2604_repository_package_candidates": [
+        "libxklavier16"
+      ],
+      "actual_Fedora45_repository_candidates": [
+        {
+          "name": "libxklavier",
+          "evr": "5.4-32.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libxklavier-5.4-32.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "not_original_ISO_installed_owner_or_full_ABI_acceptance": true
+    }
+  ],
+  "Fedora_exact_capability_results": [
+    {
+      "original_required_soname": "libQt5Core.so.5",
+      "searched_term": "libQt5Core",
+      "capability": "libQt5Core.so.5()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "qt5-qtbase",
+          "evr": "5.15.18-5.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "qt5-qtbase-5.15.18-5.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "qt5-qtbase",
+          "evr": "5.15.18-6.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "qt5-qtbase-5.15.18-6.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libQt5Gui.so.5",
+      "searched_term": "libQt5Gui",
+      "capability": "libQt5Gui.so.5()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "qt5-qtbase-gui",
+          "evr": "5.15.18-5.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "qt5-qtbase-5.15.18-5.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "qt5-qtbase-gui",
+          "evr": "5.15.18-6.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "qt5-qtbase-5.15.18-6.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libQt5Network.so.5",
+      "searched_term": "libQt5Network",
+      "capability": "libQt5Network.so.5()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "qt5-qtbase",
+          "evr": "5.15.18-5.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "qt5-qtbase-5.15.18-5.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "qt5-qtbase",
+          "evr": "5.15.18-6.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "qt5-qtbase-5.15.18-6.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libQt5Widgets.so.5",
+      "searched_term": "libQt5Widgets",
+      "capability": "libQt5Widgets.so.5()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "qt5-qtbase-gui",
+          "evr": "5.15.18-5.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "qt5-qtbase-5.15.18-5.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "qt5-qtbase-gui",
+          "evr": "5.15.18-6.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "qt5-qtbase-5.15.18-6.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libX11-xcb.so.1",
+      "searched_term": "libX11-xcb",
+      "capability": "libX11-xcb.so.1()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libX11-xcb",
+          "evr": "1.8.13-3.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libX11-1.8.13-3.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libX11.so.6",
+      "searched_term": "libX11",
+      "capability": "libX11.so.6()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libX11",
+          "evr": "1.8.13-3.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libX11-1.8.13-3.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libXext.so.6",
+      "searched_term": "libXext",
+      "capability": "libXext.so.6()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libXext",
+          "evr": "1.3.6-6.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libXext-1.3.6-6.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libXfixes.so.3",
+      "searched_term": "libXfixes",
+      "capability": "libXfixes.so.3()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libXfixes",
+          "evr": "6.0.1-8.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libXfixes-6.0.1-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libXi.so.6",
+      "searched_term": "libXi",
+      "capability": "libXi.so.6()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libXi",
+          "evr": "1.8.3-2.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libXi-1.8.3-2.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "libXi",
+          "evr": "1.8.4-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "libXi-1.8.4-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libXrandr.so.2",
+      "searched_term": "libXrandr",
+      "capability": "libXrandr.so.2()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libXrandr",
+          "evr": "1.5.4-8.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libXrandr-1.5.4-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libXtst.so.6",
+      "searched_term": "libXtst",
+      "capability": "libXtst.so.6()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libXtst",
+          "evr": "1.2.5-5.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libXtst-1.2.5-5.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libappmenu-gtk3-parser.so.0",
+      "searched_term": "libappmenu-gtk3-parser",
+      "capability": "libappmenu-gtk3-parser.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [],
+      "status": "no-provider-in-queried-enabled-repositories-not-substituted"
+    },
+    {
+      "original_required_soname": "libatk-1.0.so.0",
+      "searched_term": "libatk-1.0",
+      "capability": "libatk-1.0.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "atk",
+          "evr": "2.62.0.1-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "at-spi2-core-2.62.0.1-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "atk",
+          "evr": "2.62.2-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "at-spi2-core-2.62.2-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libayatana-ido3-0.4.so.0",
+      "searched_term": "libayatana-ido3-0.4",
+      "capability": "libayatana-ido3-0.4.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libayatana-ido-gtk3",
+          "evr": "0.10.4-8.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libayatana-ido-0.10.4-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libayatana-indicator3.so.7",
+      "searched_term": "libayatana-indicator3",
+      "capability": "libayatana-indicator3.so.7()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libayatana-indicator-gtk3",
+          "evr": "0.9.5-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libayatana-indicator-0.9.5-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libc.so.6",
+      "searched_term": "libc",
+      "capability": "libc.so.6()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "glibc",
+          "evr": "2.44-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "glibc-2.44-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "glibc",
+          "evr": "2.44-2.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "glibc-2.44-2.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libcairo.so.2",
+      "searched_term": "libcairo",
+      "capability": "libcairo.so.2()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "cairo",
+          "evr": "1.18.6-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "cairo-1.18.6-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libcanberra-gtk3.so.0",
+      "searched_term": "libcanberra-gtk3",
+      "capability": "libcanberra-gtk3.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libcanberra-gtk3",
+          "evr": "0.30-52.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libcanberra-0.30-52.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libdbus-1.so.3",
+      "searched_term": "libdbus-1",
+      "capability": "libdbus-1.so.3()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "dbus-libs",
+          "evr": "1:1.16.2-6.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "dbus-1.16.2-6.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "dbus-libs",
+          "evr": "1:1.16.4-2.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "dbus-1.16.4-2.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libdbusmenu-gtk3.so.4",
+      "searched_term": "libdbusmenu-gtk3",
+      "capability": "libdbusmenu-gtk3.so.4()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libdbusmenu-gtk3",
+          "evr": "16.04.0-32.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libdbusmenu-16.04.0-32.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libepoxy.so.0",
+      "searched_term": "libepoxy",
+      "capability": "libepoxy.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libepoxy",
+          "evr": "1.5.10-13.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libepoxy-1.5.10-13.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libev.so.4",
+      "searched_term": "libev",
+      "capability": "libev.so.4()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libev",
+          "evr": "4.33-16.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libev-4.33-16.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libexo-2.so.0",
+      "searched_term": "libexo-2",
+      "capability": "libexo-2.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "exo",
+          "evr": "4.20.0-5.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "exo-4.20.0-5.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libgarcon-1.so.0",
+      "searched_term": "libgarcon-1",
+      "capability": "libgarcon-1.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "garcon",
+          "evr": "4.20.0-6.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "garcon-4.20.0-6.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libgarcon-gtk3-1.so.0",
+      "searched_term": "libgarcon-gtk3-1",
+      "capability": "libgarcon-gtk3-1.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "garcon",
+          "evr": "4.20.0-6.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "garcon-4.20.0-6.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libgcc_s.so.1",
+      "searched_term": "libgcc_s",
+      "capability": "libgcc_s.so.1()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libgcc",
+          "evr": "16.2.1-2.fc45.1",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "gcc-16.2.1-2.fc45.1.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "libgcc",
+          "evr": "16.2.1-3.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "gcc-16.2.1-3.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libgdk-3.so.0",
+      "searched_term": "libgdk-3",
+      "capability": "libgdk-3.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "gtk3",
+          "evr": "3.24.52-6.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "gtk3-3.24.52-6.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libgdk_pixbuf-2.0.so.0",
+      "searched_term": "libgdk_pixbuf-2.0",
+      "capability": "libgdk_pixbuf-2.0.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "gdk-pixbuf2",
+          "evr": "2.44.8-3.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "gdk-pixbuf2-2.44.8-3.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libgio-2.0.so.0",
+      "searched_term": "libgio-2.0",
+      "capability": "libgio-2.0.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "glib2",
+          "evr": "2.90.0-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "glib2-2.90.0-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "glib2",
+          "evr": "2.90.1-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "glib2-2.90.1-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libglib-2.0.so.0",
+      "searched_term": "libglib-2.0",
+      "capability": "libglib-2.0.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "glib2",
+          "evr": "2.90.0-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "glib2-2.90.0-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "glib2",
+          "evr": "2.90.1-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "glib2-2.90.1-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libgmodule-2.0.so.0",
+      "searched_term": "libgmodule-2.0",
+      "capability": "libgmodule-2.0.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "glib2",
+          "evr": "2.90.0-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "glib2-2.90.0-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "glib2",
+          "evr": "2.90.1-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "glib2-2.90.1-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libgobject-2.0.so.0",
+      "searched_term": "libgobject-2.0",
+      "capability": "libgobject-2.0.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "glib2",
+          "evr": "2.90.0-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "glib2-2.90.0-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "glib2",
+          "evr": "2.90.1-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "glib2-2.90.1-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libgsound.so.0",
+      "searched_term": "libgsound",
+      "capability": "libgsound.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "gsound",
+          "evr": "1.0.3-21.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "gsound-1.0.3-21.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libgtk-3.so.0",
+      "searched_term": "libgtk-3",
+      "capability": "libgtk-3.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "gtk3",
+          "evr": "3.24.52-6.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "gtk3-3.24.52-6.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libgtk-layer-shell.so.0",
+      "searched_term": "libgtk-layer-shell",
+      "capability": "libgtk-layer-shell.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "gtk-layer-shell",
+          "evr": "0.10.1-2.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "gtk-layer-shell-0.10.1-2.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libinput.so.10",
+      "searched_term": "libinput",
+      "capability": "libinput.so.10()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libinput",
+          "evr": "1.32.0-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libinput-1.32.0-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libjson-glib-1.0.so.0",
+      "searched_term": "libjson-glib-1.0",
+      "capability": "libjson-glib-1.0.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "json-glib",
+          "evr": "1.10.8-11.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "json-glib-1.10.8-11.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libkeybinder-3.0.so.0",
+      "searched_term": "libkeybinder-3.0",
+      "capability": "libkeybinder-3.0.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "keybinder3",
+          "evr": "0.3.2-23.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "keybinder3-0.3.2-23.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libm.so.6",
+      "searched_term": "libm",
+      "capability": "libm.so.6()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "glibc",
+          "evr": "2.44-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "glibc-2.44-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "glibc",
+          "evr": "2.44-2.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "glibc-2.44-2.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libnotify.so.4",
+      "searched_term": "libnotify",
+      "capability": "libnotify.so.4()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libnotify",
+          "evr": "0.8.8-8.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libnotify-0.8.8-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "libnotify",
+          "evr": "0.8.9-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "libnotify-0.8.9-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libpango-1.0.so.0",
+      "searched_term": "libpango-1.0",
+      "capability": "libpango-1.0.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "pango",
+          "evr": "1.58.2-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "pango-1.58.2-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libpangocairo-1.0.so.0",
+      "searched_term": "libpangocairo-1.0",
+      "capability": "libpangocairo-1.0.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "pango",
+          "evr": "1.58.2-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "pango-1.58.2-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libpcre2-8.so.0",
+      "searched_term": "libpcre2-8",
+      "capability": "libpcre2-8.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "pcre2",
+          "evr": "10.47-1.fc45.2",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "pcre2-10.47-1.fc45.2.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "pcre2",
+          "evr": "10.49-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "pcre2-10.49-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libpixman-1.so.0",
+      "searched_term": "libpixman-1",
+      "capability": "libpixman-1.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "pixman",
+          "evr": "0.46.2-4.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "pixman-0.46.2-4.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libpugixml.so.1",
+      "searched_term": "libpugixml",
+      "capability": "libpugixml.so.1()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "pugixml",
+          "evr": "1.16-2.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "pugixml-1.16-2.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libpulse-mainloop-glib.so.0",
+      "searched_term": "libpulse-mainloop-glib",
+      "capability": "libpulse-mainloop-glib.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "pulseaudio-libs-glib2",
+          "evr": "17.0-11.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "pulseaudio-17.0-11.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libpulse.so.0",
+      "searched_term": "libpulse",
+      "capability": "libpulse.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "pulseaudio-libs",
+          "evr": "17.0-11.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "pulseaudio-17.0-11.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libpython3.14.so.1.0",
+      "searched_term": "libpython3.14",
+      "capability": "libpython3.14.so.1.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "python3.14-libs",
+          "evr": "3.14.10-2.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "python3.14-3.14.10-2.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "python3.14-libs",
+          "evr": "3.14.7-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "python3.14-3.14.7-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "librsvg-2.so.2",
+      "searched_term": "librsvg-2",
+      "capability": "librsvg-2.so.2()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "librsvg2",
+          "evr": "2.63.2-2.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "librsvg2-2.63.2-2.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "librsvg2",
+          "evr": "2.63.4-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "librsvg2-2.63.4-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libsoup-2.4.so.1",
+      "searched_term": "libsoup-2.4",
+      "capability": "libsoup-2.4.so.1()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libsoup",
+          "evr": "2.74.3-12.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libsoup-2.74.3-12.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libsqlite3.so.0",
+      "searched_term": "libsqlite3",
+      "capability": "libsqlite3.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "sqlite-libs",
+          "evr": "3.53.4-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "sqlite-3.53.4-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "sqlite-libs",
+          "evr": "3.54.1-2.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "sqlite-3.54.1-2.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libstdc++.so.6",
+      "searched_term": "libstdc++",
+      "capability": "libstdc++.so.6()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libstdc++",
+          "evr": "16.2.1-2.fc45.1",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "gcc-16.2.1-2.fc45.1.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "libstdc++",
+          "evr": "16.2.1-3.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "gcc-16.2.1-3.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libudev.so.1",
+      "searched_term": "libudev",
+      "capability": "libudev.so.1()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "systemd-libs",
+          "evr": "262-3.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "systemd-262-3.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "systemd-libs",
+          "evr": "262.2-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "systemd-262.2-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libupower-glib.so.3",
+      "searched_term": "libupower-glib",
+      "capability": "libupower-glib.so.3()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "upower-libs",
+          "evr": "1.91.5-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "upower-1.91.5-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libwayland-client.so.0",
+      "searched_term": "libwayland-client",
+      "capability": "libwayland-client.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libwayland-client",
+          "evr": "1.26.0-3.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "wayland-1.26.0-3.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libwnck-3.so.0",
+      "searched_term": "libwnck-3",
+      "capability": "libwnck-3.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libwnck3",
+          "evr": "43.3-8.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libwnck3-43.3-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libxapp.so.1",
+      "searched_term": "libxapp",
+      "capability": "libxapp.so.1()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "xapps",
+          "evr": "3.3.6^unstable-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "xapps-3.3.6^unstable-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "xapps",
+          "evr": "3.4.3-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "xapps-3.4.3-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libxcb-composite.so.0",
+      "searched_term": "libxcb-composite",
+      "capability": "libxcb-composite.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libxcb",
+          "evr": "1.17.0-8.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libxcb-1.17.0-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libxcb-damage.so.0",
+      "searched_term": "libxcb-damage",
+      "capability": "libxcb-damage.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libxcb",
+          "evr": "1.17.0-8.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libxcb-1.17.0-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libxcb-glx.so.0",
+      "searched_term": "libxcb-glx",
+      "capability": "libxcb-glx.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libxcb",
+          "evr": "1.17.0-8.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libxcb-1.17.0-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libxcb-image.so.0",
+      "searched_term": "libxcb-image",
+      "capability": "libxcb-image.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "xcb-util-image",
+          "evr": "0.4.1-10.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "xcb-util-image-0.4.1-10.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libxcb-present.so.0",
+      "searched_term": "libxcb-present",
+      "capability": "libxcb-present.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libxcb",
+          "evr": "1.17.0-8.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libxcb-1.17.0-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libxcb-randr.so.0",
+      "searched_term": "libxcb-randr",
+      "capability": "libxcb-randr.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libxcb",
+          "evr": "1.17.0-8.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libxcb-1.17.0-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libxcb-render-util.so.0",
+      "searched_term": "libxcb-render-util",
+      "capability": "libxcb-render-util.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "xcb-util-renderutil",
+          "evr": "0.3.10-10.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "xcb-util-renderutil-0.3.10-10.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libxcb-render.so.0",
+      "searched_term": "libxcb-render",
+      "capability": "libxcb-render.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libxcb",
+          "evr": "1.17.0-8.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libxcb-1.17.0-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libxcb-shape.so.0",
+      "searched_term": "libxcb-shape",
+      "capability": "libxcb-shape.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libxcb",
+          "evr": "1.17.0-8.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libxcb-1.17.0-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libxcb-sync.so.1",
+      "searched_term": "libxcb-sync",
+      "capability": "libxcb-sync.so.1()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libxcb",
+          "evr": "1.17.0-8.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libxcb-1.17.0-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libxcb-util.so.1",
+      "searched_term": "libxcb-util",
+      "capability": "libxcb-util.so.1()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "xcb-util",
+          "evr": "0.4.1-10.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "xcb-util-0.4.1-10.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libxcb-xfixes.so.0",
+      "searched_term": "libxcb-xfixes",
+      "capability": "libxcb-xfixes.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libxcb",
+          "evr": "1.17.0-8.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libxcb-1.17.0-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libxcb.so.1",
+      "searched_term": "libxcb",
+      "capability": "libxcb.so.1()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libxcb",
+          "evr": "1.17.0-8.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libxcb-1.17.0-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libxfce4panel-2.0.so.4",
+      "searched_term": "libxfce4panel-2.0",
+      "capability": "libxfce4panel-2.0.so.4()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "xfce4-panel",
+          "evr": "4.20.8-4.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "xfce4-panel-4.20.8-4.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libxfce4ui-2.so.0",
+      "searched_term": "libxfce4ui-2",
+      "capability": "libxfce4ui-2.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libxfce4ui",
+          "evr": "4.20.2-4.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libxfce4ui-4.20.2-4.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libxfce4util.so.7",
+      "searched_term": "libxfce4util",
+      "capability": "libxfce4util.so.7()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libxfce4util",
+          "evr": "4.20.1-4.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libxfce4util-4.20.1-4.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libxfce4windowing-0.so.0",
+      "searched_term": "libxfce4windowing-0",
+      "capability": "libxfce4windowing-0.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libxfce4windowing",
+          "evr": "4.20.7-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libxfce4windowing-4.20.7-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libxfce4windowingui-0.so.0",
+      "searched_term": "libxfce4windowingui-0",
+      "capability": "libxfce4windowingui-0.so.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libxfce4windowing",
+          "evr": "4.20.7-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libxfce4windowing-4.20.7-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libxfconf-0.so.3",
+      "searched_term": "libxfconf-0",
+      "capability": "libxfconf-0.so.3()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "xfconf",
+          "evr": "4.20.0-5.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "xfconf-4.20.0-5.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": "libxklavier.so.16",
+      "searched_term": "libxklavier",
+      "capability": "libxklavier.so.16()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "libxklavier",
+          "evr": "5.4-32.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "libxklavier-5.4-32.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": null,
+      "searched_term": "see-extra-search-terms",
+      "capability": "libpython3.14.so.1.0()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "python3.14-libs",
+          "evr": "3.14.10-2.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "python3.14-3.14.10-2.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "python3.14-libs",
+          "evr": "3.14.7-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "python3.14-3.14.7-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": null,
+      "searched_term": "see-extra-search-terms",
+      "capability": "libjpeg.so.8()(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [],
+      "status": "no-provider-in-queried-enabled-repositories-not-substituted"
+    },
+    {
+      "original_required_soname": null,
+      "searched_term": "see-extra-search-terms",
+      "capability": "python3dist(ephem)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "python3-ephem",
+          "evr": "4.2.1-4.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "python-ephem-4.2.1-4.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": null,
+      "searched_term": "see-extra-search-terms",
+      "capability": "python3dist(pygobject)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "python3-gobject-base",
+          "evr": "3.58.0-6.fc45",
+          "arch": "i686",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "pygobject3-3.58.0-6.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "python3-gobject-base",
+          "evr": "3.58.0-6.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "pygobject3-3.58.0-6.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "python3-gobject-base",
+          "evr": "3.58.1-6.fc45",
+          "arch": "i686",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "pygobject3-3.58.1-6.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "python3-gobject-base",
+          "evr": "3.58.1-6.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "pygobject3-3.58.1-6.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": null,
+      "searched_term": "see-extra-search-terms",
+      "capability": "python3dist(pillow)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "python3-pillow",
+          "evr": "12.3.0-3.fc45",
+          "arch": "i686",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "python-pillow-12.3.0-3.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "python3-pillow",
+          "evr": "12.3.0-3.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "python-pillow-12.3.0-3.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "python3-pillow",
+          "evr": "12.3.0-8.fc45",
+          "arch": "i686",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "python-pillow-12.3.0-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "python3-pillow",
+          "evr": "12.3.0-8.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "python-pillow-12.3.0-8.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": null,
+      "searched_term": "see-extra-search-terms",
+      "capability": "python3.14dist(pygobject)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [],
+      "status": "no-provider-in-queried-enabled-repositories-not-substituted"
+    },
+    {
+      "original_required_soname": null,
+      "searched_term": "see-extra-search-terms",
+      "capability": "python3.14dist(pillow)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [],
+      "status": "no-provider-in-queried-enabled-repositories-not-substituted"
+    },
+    {
+      "original_required_soname": null,
+      "searched_term": "see-extra-search-terms",
+      "capability": "python3.14dist(ephem)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [],
+      "status": "no-provider-in-queried-enabled-repositories-not-substituted"
+    },
+    {
+      "original_required_soname": null,
+      "searched_term": "see-extra-search-terms",
+      "capability": "libjpeg.so.8(LIBJPEG_8.0)(64bit)",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [],
+      "status": "no-provider-in-queried-enabled-repositories-not-substituted"
+    },
+    {
+      "original_required_soname": null,
+      "searched_term": "see-extra-search-terms",
+      "capability": "appmenu-gtk3",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "unity-gtk3-module",
+          "evr": "0.0.0+17.04.20170403-25.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "unity-gtk-module-0.0.0+17.04.20170403-25.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": null,
+      "searched_term": "see-extra-search-terms",
+      "capability": "/usr/lib64/girepository-1.0/Flatpak-1.0.typelib",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "flatpak-libs",
+          "evr": "1.19.0^really1.18.4-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "flatpak-1.19.0^really1.18.4-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        },
+        {
+          "name": "flatpak-libs",
+          "evr": "1.19.0^really1.18.6-1.fc45",
+          "arch": "x86_64",
+          "repo_id": "updates",
+          "vendor": "Fedora Project",
+          "source_rpm": "flatpak-1.19.0^really1.18.6-1.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": null,
+      "searched_term": "see-extra-search-terms",
+      "capability": "/usr/lib64/xfce4/panel/plugins/libdocklike.so",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "xfce4-docklike-plugin",
+          "evr": "0.5.1-2.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "xfce4-docklike-plugin-0.5.1-2.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    },
+    {
+      "original_required_soname": null,
+      "searched_term": "see-extra-search-terms",
+      "capability": "/usr/lib64/xfce4/panel/plugins/libwckbuttons.so",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [],
+      "status": "no-provider-in-queried-enabled-repositories-not-substituted"
+    },
+    {
+      "original_required_soname": null,
+      "searched_term": "see-extra-search-terms",
+      "capability": "/usr/lib64/gtk-3.0/modules/libappmenu-gtk-module.so",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [],
+      "status": "no-provider-in-queried-enabled-repositories-not-substituted"
+    },
+    {
+      "original_required_soname": null,
+      "searched_term": "see-extra-search-terms",
+      "capability": "/usr/lib64/gtk-3.0/modules/libunity-gtk-module.so",
+      "repoquery_returncode": 0,
+      "actual_repository_providers": [
+        {
+          "name": "unity-gtk3-module",
+          "evr": "0.0.0+17.04.20170403-25.fc45",
+          "arch": "x86_64",
+          "repo_id": "fedora",
+          "vendor": "Fedora Project",
+          "source_rpm": "unity-gtk-module-0.0.0+17.04.20170403-25.fc45.src.rpm",
+          "matches_official_Fedora_metadata": true
+        }
+      ],
+      "status": "candidate-not-ABI-or-action-accepted"
+    }
+  ],
+  "actual_Fedora_repository_runtime_test": {
+    "private_source_build_used": false,
+    "Ubuntu_runtime_used": false,
+    "original_ELF_executed": false,
+    "all_original_UI_actions_accepted": false,
+    "package_checks": {
+      "actual_repo_package_install_succeeded": true,
+      "repository_libpython_original_symbol_size_prerequisite": false,
+      "all_required_modules_import_with_repository_Python314": false
+    },
+    "actual_installed_packages": [
+      "python3.14|3.14.10-2.fc45|x86_64|Fedora Project",
+      "python3.14-libs|3.14.10-2.fc45|x86_64|Fedora Project",
+      "python3-ephem|4.2.1-4.fc45|x86_64|Fedora Project",
+      "python3-gobject-base|3.58.1-6.fc45|x86_64|Fedora Project",
+      "python3-pillow|12.3.0-8.fc45|x86_64|Fedora Project",
+      "xfce4-docklike-plugin|0.5.1-2.fc45|x86_64|Fedora Project",
+      "flatpak-libs|1.19.0^really1.18.6-1.fc45|x86_64|Fedora Project",
+      "binutils|2.47-1.fc45|x86_64|Fedora Project"
+    ],
+    "original_Python_ABI_prerequisite": {
+      "expected_original_PyRuntime_size": 316592,
+      "actual_Fedora_repo_PyRuntime_size": 316616,
+      "symbol_rows": [
+        "1817: 00000000005f1420 0x4d4c8 OBJECT  GLOBAL DEFAULT   29 _PyRuntime"
+      ],
+      "symbol_size_matches": false,
+      "size_match_alone_is_not_original_app_acceptance": true,
+      "actual_repo_library_sha256": "6c877941f22a1feab6b2093f059f7fd2d6c72c8f3ecc2d21f668a6d5858aad8e"
+    },
+    "real_module_imports": {
+      "/usr/bin/python3": {
+        "gi": {
+          "passed": true,
+          "stdout": "{\"python\": \"3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]\", \"module_file\": \"/usr/lib64/python3.15/site-packages/gi/__init__.py\"}\n",
+          "stderr": ""
+        },
+        "ephem": {
+          "passed": true,
+          "stdout": "{\"python\": \"3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]\", \"module_file\": \"/usr/lib64/python3.15/site-packages/ephem/__init__.py\"}\n",
+          "stderr": ""
+        },
+        "PIL": {
+          "passed": true,
+          "stdout": "{\"python\": \"3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]\", \"module_file\": \"/usr/lib64/python3.15/site-packages/PIL/__init__.py\"}\n",
+          "stderr": ""
+        }
+      },
+      "/usr/bin/python3.14": {
+        "gi": {
+          "passed": false,
+          "stdout": "",
+          "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    import importlib,json,sys;m=importlib.import_module('gi');print(json.dumps({\"python\":sys.version,\"module_file\":m.__file__}))\n                                ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\n  File \"/usr/lib64/python3.14/importlib/__init__.py\", line 88, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1406, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1371, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1335, in _find_and_load_unlocked\nModuleNotFoundError: No module named 'gi'\n"
+        },
+        "ephem": {
+          "passed": false,
+          "stdout": "",
+          "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    import importlib,json,sys;m=importlib.import_module('ephem');print(json.dumps({\"python\":sys.version,\"module_file\":m.__file__}))\n                                ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^\n  File \"/usr/lib64/python3.14/importlib/__init__.py\", line 88, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1406, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1371, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1335, in _find_and_load_unlocked\nModuleNotFoundError: No module named 'ephem'\n"
+        },
+        "PIL": {
+          "passed": false,
+          "stdout": "",
+          "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    import importlib,json,sys;m=importlib.import_module('PIL');print(json.dumps({\"python\":sys.version,\"module_file\":m.__file__}))\n                                ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/usr/lib64/python3.14/importlib/__init__.py\", line 88, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1406, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1371, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1335, in _find_and_load_unlocked\nModuleNotFoundError: No module named 'PIL'\n"
+        }
+      }
+    },
+    "official_repository_candidate_rows": {
+      "python3.14": [
+        [
+          "python3.14",
+          "3.14.10-2.fc45",
+          "x86_64",
+          "updates",
+          "Fedora Project"
+        ],
+        [
+          "python3.14",
+          "3.14.7-1.fc45",
+          "x86_64",
+          "fedora",
+          "Fedora Project"
+        ]
+      ],
+      "python3.14-libs": [
+        [
+          "python3.14-libs",
+          "3.14.10-2.fc45",
+          "x86_64",
+          "updates",
+          "Fedora Project"
+        ],
+        [
+          "python3.14-libs",
+          "3.14.7-1.fc45",
+          "x86_64",
+          "fedora",
+          "Fedora Project"
+        ]
+      ],
+      "python3-ephem": [
+        [
+          "python3-ephem",
+          "4.2.1-4.fc45",
+          "x86_64",
+          "fedora",
+          "Fedora Project"
+        ]
+      ],
+      "python3-gobject-base": [
+        [
+          "python3-gobject-base",
+          "3.58.0-6.fc45",
+          "x86_64",
+          "fedora",
+          "Fedora Project"
+        ],
+        [
+          "python3-gobject-base",
+          "3.58.1-6.fc45",
+          "x86_64",
+          "updates",
+          "Fedora Project"
+        ]
+      ],
+      "python3-pillow": [
+        [
+          "python3-pillow",
+          "12.3.0-3.fc45",
+          "x86_64",
+          "fedora",
+          "Fedora Project"
+        ],
+        [
+          "python3-pillow",
+          "12.3.0-8.fc45",
+          "x86_64",
+          "updates",
+          "Fedora Project"
+        ]
+      ],
+      "xfce4-docklike-plugin": [
+        [
+          "xfce4-docklike-plugin",
+          "0.5.1-2.fc45",
+          "x86_64",
+          "fedora",
+          "Fedora Project"
+        ]
+      ],
+      "flatpak-libs": [
+        [
+          "flatpak-libs",
+          "1.19.0^really1.18.4-1.fc45",
+          "x86_64",
+          "fedora",
+          "Fedora Project"
+        ],
+        [
+          "flatpak-libs",
+          "1.19.0^really1.18.6-1.fc45",
+          "x86_64",
+          "updates",
+          "Fedora Project"
+        ]
+      ],
+      "binutils": [
+        [
+          "binutils",
+          "2.47-1.fc45",
+          "x86_64",
+          "fedora",
+          "Fedora Project"
+        ]
+      ]
+    },
+    "actual_Fedora_base_version_ABI_trial": {
+      "exact_real_repository_specs": [
+        "python3.14-3.14.7-1.fc45.x86_64",
+        "python3.14-libs-3.14.7-1.fc45.x86_64"
+      ],
+      "dnf_downgrade_returncode": 0,
+      "not_original_app_acceptance": true,
+      "actual_PyRuntime_size": 316616,
+      "symbol_rows": [
+        "1813: 00000000005ed3e0 0x4d4c8 OBJECT  GLOBAL DEFAULT   29 _PyRuntime"
+      ],
+      "original_size_prerequisite_matches": false,
+      "actual_installed_rpm": "python3.14-3.14.7-1.fc45.x86_64\npython3.14-libs-3.14.7-1.fc45.x86_64\n"
+    },
+    "no_source_build_fallback_or_foreign_extension_path": true,
+    "status": "repository-package-inspection-complete-not-original-UI-acceptance"
+  },
+  "full_repository_only_dependency_goal_met": false
+}

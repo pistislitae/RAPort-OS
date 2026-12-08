@@ -791,12 +791,13 @@
   "repository_package_discovery": {
     "first_run": 47992137326,
     "first_result": "91APT and91DNF actualsearches succeed;80/86capabilities havecandidateproviders,2noSONAMEprovider and4filemetadataqueryerrors (not absence)",
-    "active_run": 47993734200,
+    "active_run": null,
     "source": "74925d87f499110b278ff4d80909bf15ad310b0e",
-    "status": "queued; realUbuntu apt-file packageownership candidate queries and Fedorafunctional alternatives, actualresultunknown",
+    "status": "97APT+97DNFsearches,78APT-file and92Fedoraqueries/errors0; actualpackage mapping produced. BothavailablePython314ABIand314modules remainblocked; unityGTK3 functionalalternativefound, not originalmenuaccepted",
     "full_repository_dependency_compliance": false,
     "latest_run": 47992755616,
     "latest_abi_trial_run": 47993253906,
-    "latest_abi_trial": "ActualFedora base3.14.7 downgrade also316616 vs original316592; python3.14distGI/Pillow/ephem queries give no providers/errors0"
+    "latest_abi_trial": "ActualFedora base3.14.7 downgrade also316616 vs original316592; python3.14distGI/Pillow/ephem queries give no providers/errors0",
+    "latest_completed_run": 47993734200
   }
 }
