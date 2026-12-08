@@ -1,0 +1,28 @@
+{
+  "original_helper_sha256_verified": true,
+  "candidate_signature_and_SONAME_version_prerequisites": true,
+  "required_original_JPEG_symbols": [
+    "jpeg_CreateDecompress@LIBJPEG_8.0",
+    "jpeg_abort_decompress@LIBJPEG_8.0",
+    "jpeg_destroy_decompress@LIBJPEG_8.0",
+    "jpeg_finish_decompress@LIBJPEG_8.0",
+    "jpeg_read_header@LIBJPEG_8.0",
+    "jpeg_read_scanlines@LIBJPEG_8.0",
+    "jpeg_start_decompress@LIBJPEG_8.0",
+    "jpeg_std_error@LIBJPEG_8.0",
+    "jpeg_stdio_src@LIBJPEG_8.0"
+  ],
+  "required_symbol_count": 9,
+  "candidate_export_count": 138,
+  "missing_exact_original_versioned_symbols": [],
+  "static_symbol_contract_satisfied": true,
+  "original_ELF_executed": false,
+  "community_RPM_installed": false,
+  "original_decode_and_overview_actions_accepted": false,
+  "official_Fedora_repository_compliance": false,
+  "security_acceptance": false,
+  "scope_limit": "Exact static symbol names/versions only. Struct layouts, implementation behavior, corrupt-image handling, full dependency closure, security maintenance, original UI and screenshot equivalence remain unproven.",
+  "original_evidence_run": 48007687049,
+  "candidate_evidence_run": 47998113268,
+  "original_evidence_authenticated": true
+}

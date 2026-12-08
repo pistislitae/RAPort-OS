@@ -61,3 +61,21 @@ class ExporterVisualContract(unittest.TestCase):
         self.assertNotIn("probe.key('ctrl+f')",s)
         self.assertIn('reveal_original_search',s)
         self.assertNotIn('entered=True\n    time.sleep',s)
+
+class JpegExactStaticContract(unittest.TestCase):
+    def sample(self):
+        from compare_jpeg8_symbol_contract import EXPECTED_SKIPPY_SHA256
+        original=[{'name':'skippy-xd','sha256':EXPECTED_SKIPPY_SHA256,'packed':False,'undefined_dynamic_symbols':[' 3: 0000000000000000 0 FUNC GLOBAL DEFAULT UND jpeg_std_error@LIBJPEG_8.0 (2)']}]
+        candidate={'signature_against_repository_supplied_key_passed':True,'RPM_sha256_verified':'verified-test-fixture','actual_RPM_library_inspection':[{'actual_SONAME8':True,'actual_LIBJPEG_8_0_version_definition':True,'exported_jpeg_symbols':[' 25: 0000000000001000 20 FUNC GLOBAL DEFAULT 12 jpeg_std_error@@LIBJPEG_8.0']}]}
+        return original,candidate
+    def test_exact_versions_pass_static_only_not_action_or_security(self):
+        from compare_jpeg8_symbol_contract import compare
+        r=compare(*self.sample());self.assertTrue(r['static_symbol_contract_satisfied'])
+        for k in ['original_decode_and_overview_actions_accepted','official_Fedora_repository_compliance','security_acceptance']:self.assertFalse(r[k])
+    def test_matching_name_wrong_version_fails(self):
+        from compare_jpeg8_symbol_contract import compare
+        a,b=self.sample();b['actual_RPM_library_inspection'][0]['exported_jpeg_symbols'][0]=b['actual_RPM_library_inspection'][0]['exported_jpeg_symbols'][0].replace('8.0','6.2')
+        self.assertFalse(compare(a,b)['static_symbol_contract_satisfied'])
+    def test_empty_original_and_wrong_identity_fail_closed(self):
+        from compare_jpeg8_symbol_contract import compare
+        a,b=self.sample();self.assertFalse(compare([],b)['static_symbol_contract_satisfied']);a[0]['sha256']='wrong';self.assertFalse(compare(a,b)['static_symbol_contract_satisfied'])

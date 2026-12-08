@@ -25,7 +25,12 @@ def run_exporter(probe):
     check('unity_exporter_and_parser_owned_by_actual_Fedora_RPMs',all(p.returncode==0 and p.stdout.endswith('|Fedora Project') for p in owners) and owners[0].stdout.startswith('unity-gtk3-module|') and owners[1].stdout.startswith('libunity-gtk3-parser|'),rpm_owners=[p.stdout for p in owners])
     baseline=probe.thunar_window_ids();app=probe.spawn(['thunar',str(Path.home())],'Fedora-thunar-unity-export');time.sleep(4)
     wins=probe.thunar_window_ids();maps=''
-    for pid in probe.run(['pgrep','-x','Thunar']).stdout.split():
+    pids=set()
+    for wid in wins-baseline:
+        owner=probe.run(['xprop','-id',wid,'_NET_WM_PID'])
+        match=re.search(r'=\s*(\d+)',owner.stdout)
+        if match:pids.add(match[1])
+    for pid in sorted(pids):
         try:maps+=Path('/proc',pid,'maps').read_text()
         except OSError:pass
     (probe.out/'actual-thunar-library-maps.txt').write_text(maps)
@@ -38,22 +43,27 @@ def run_exporter(probe):
     check('actual_GTK_menu_export_property',any(re.search(r'_GTK_MENUBAR_OBJECT_PATH.*=\s*"/',s) for s in properties))
     widgets=probe.widgets();check('original_globalmenu_File_visible',any(n.replace('_','')=='File' and len(b)==4 and 0<=b[1]<35 and b[0]>=0 for _,_,n,b in widgets))
     try:
-        run_visual(probe)
+        focus_thunar(probe)
         probe.global_menu_action()
         state=probe.result.get('global_menu_action',{})
         check('original_globalmenu_New_Window_creates_real_Thunar_window',probe.result.get('tests',{}).get('original_global_menu_creates_real_thunar_window',{}).get('passed') is True,actual_action=state)
+        run_visual(probe,allow_restart=not baseline)
         probe.shot('20-original-globalmenu-Fedora-unity','Actual original Desert globalmenu using Fedora unity GTK exporter; accepted only with real action and exact window restoration gates')
     finally:
         for wid in probe.thunar_window_ids()-baseline:probe.run(['wmctrl','-i','-c',wid])
         time.sleep(1)
         check('Thunar_window_state_restored',probe.thunar_window_ids()==baseline,before=sorted(baseline),after=sorted(probe.thunar_window_ids()))
 
-def run_visual(probe):
+def focus_thunar(probe):
+    wins=probe.thunar_window_ids()
+    if wins:probe.run(['wmctrl','-i','-a',sorted(wins)[0]]);time.sleep(1)
+
+def run_visual(probe,allow_restart=False):
     """Reversible shell contract, not per-app UI removal or fake screenshot editing."""
     checks={};probe.result['repository_exporter_visual_checks']=checks
     def check(k,v,**details):checks[k]={'passed':bool(v),'execution':'current','detail':details}
     def local_files():return [(r,n,b) for _,r,n,b in probe.widgets() if n.replace('_','')=='File' and r in ['menu item','menu'] and len(b)==4 and b[0]>=0 and b[1]>40 and b[2]>0 and b[3]>0]
-    props=['/Gtk/ShellShowsMenubar','/Gtk/ShellShowsAppmenu'];before={}
+    props=['/Gtk/ShellShowsMenubar','/Gtk/ShellShowsAppMenu'];before={}
     for prop in props:
         q=probe.run(['xfconf-query','-c','xsettings','-p',prop]);before[prop]={'exists':q.returncode==0,'value':q.stdout.strip()}
         if q.returncode==0 and q.stdout.strip() not in ['true','false']:raise RuntimeError('Unexpected nonboolean shell setting')
@@ -62,12 +72,16 @@ def run_visual(probe):
         time.sleep(2);local_before=local_files();check('counterfactual_local_menu_visible_before_shell_export',bool(local_before),actual_local_menu=local_before)
         for prop in props:probe.run(['xfconf-query','-c','xsettings','-p',prop,'-s','true'])
         time.sleep(3)
+        if allow_restart:
+            probe.run(['thunar','--quit']);time.sleep(1)
+            probe.spawn(['thunar',str(Path.home())],'Fedora-thunar-shell-menu-true');time.sleep(4)
         code="import gi,json;gi.require_version('Gtk','3.0');from gi.repository import Gtk;s=Gtk.Settings.get_default();print(json.dumps({p:s.get_property(p) for p in ['gtk-shell-shows-menubar','gtk-shell-shows-app-menu']}))"
         q=probe.run(['/usr/bin/python3','-c',code]);(probe.out/'actual-GTK-shell-settings.json').write_text(q.stdout+q.stderr)
         try:settings=json.loads(q.stdout)
         except ValueError:settings={}
         check('actual_shell_shows_menubar_setting_received_by_GTK',q.returncode==0 and settings.get('gtk-shell-shows-menubar') is True and settings.get('gtk-shell-shows-app-menu') is True,settings=settings)
         local_after=local_files();check('local_Thunar_menubar_hidden_with_global_menu',bool(local_before) and not local_after,actual_local_menu_after=local_after)
+        focus_thunar(probe)
         probe.global_menu_action();state=probe.result.get('global_menu_action',{})
         check('global_menu_action_still_works_with_local_menubar_hidden',not local_after and bool(state.get('created_windows')),actual_action=state)
         probe.shot('21-original-globalmenu-shell-contract','Actual Fedora Unity exporter with native XFCE shell menu contract; no reconstructed scene; visual parity still requires original reference comparison')
