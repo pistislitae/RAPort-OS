@@ -80,6 +80,27 @@ def native_settings_runtime(payload,hashes,native=NATIVE_PREFIX,report_path=Path
         additional.append('skippy-xd')
     meta=payload/'opt/desert-compat';manifest=meta/'helper-manifest.json'
     helpers=json.loads(manifest.read_text())
+    # The original Software and theme daemon share Settings' exact embedded-Python
+    # ABI. Scope the SAME Fedora-built dependency to their processes, not system Python.
+    import re
+    for row in helpers:
+        name=row['name']
+        if name not in ['desert-software','desert-theme-daemon']:continue
+        if row.get('needed')!=['libpython3.14.so.1.0','libc.so.6']:
+            raise RuntimeError('Unexpected Python helper dependencies: '+name)
+        symbols=row.get('python_runtime_symbols',[])
+        sizes=[]
+        for symbol in symbols:
+            fields=symbol.split()
+            if len(fields)>=8 and fields[-1]=='_PyRuntime':sizes.append(int(fields[2],0))
+        if sizes!=[report.get('native_runtime_size')] or not report.get('native_runtime_size'):
+            raise RuntimeError('Python helper runtime ABI size unverified: '+name)
+        entrypoint=payload/'usr/local/bin'/name
+        if hashlib.sha256(entrypoint.read_bytes()).hexdigest()!=row['sha256']:raise RuntimeError('Original helper hash changed: '+name)
+        dst=payload/'usr/libexec/desert-original-binaries'/name;entrypoint.rename(dst)
+        key=dst.relative_to(payload).as_posix();expected_helper=hashes.pop('usr/local/bin/'+name);hashes[key]=expected_helper
+        launcher=original.read_text().replace('/usr/libexec/desert-original-binaries/desert-settings','/usr/libexec/desert-original-binaries/'+name)
+        entrypoint.write_text(launcher);entrypoint.chmod(0o755);additional.append(name)
     for row in helpers:
         if row['name']=='desert-settings':row.update(runtime_binary='/'+relocated_key,entrypoint='/usr/local/bin/desert-settings',compatibility_launcher=True)
         elif row['name'] in additional:row.update(runtime_binary='/usr/libexec/desert-original-binaries/'+row['name'],entrypoint='/usr/local/bin/'+row['name'],compatibility_launcher=True)
@@ -141,7 +162,7 @@ def main():
     (top/'SOURCES/files.list').write_text('\n'.join(files)+'\n')
     requires=sorted(set((source/'opt/desert-compat/runtime-provides.txt').read_text().splitlines())|set(native_status['native_runtime_requires'])|set(glx_status['requires']))
     spec='''Name: desert-original-evaluation
-Version: 5.5.3
+Version: 5.5.4
 Release: 1%{?dist}
 Summary: PRIVATE EVALUATION of original DesertOS components on Fedora; incomplete port
 License: LicenseRef-DesertOS-Private-Evaluation-Unreviewed

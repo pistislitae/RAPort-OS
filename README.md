@@ -1,3 +1,9 @@
+## Pengujian lanjutan — belum hasil runtime
+
+Integrasi GLX RPM5.5.3 run47979683266 (`fb26530d5055538315e9d750b39fadd489af6320`) sedang berjalan, hasil belum diketahui. Dua percobaan packaging47978917739/47979013460 dibatalkan saat inspeksi menemukan COPY modul/receipt belum lengkap dan asumsi compositor termasuk helper-manifest; keduanya sudah diperbaiki dengan regression tests. Bukan kegagalan komponen asli dan tidak pernah diterima sebagai runtimepass. Daftar16helper historis dipertahankan persis; compositor diverifikasi melalui hash/receipt terpisah.
+
+Kode percobaan berikut5.5.4 memperluas dependency launcher native Fedora yang sama ke binary ASLI Software dan theme daemon, dengan pemeriksaan hash dan ukuran simbol `_PyRuntime` sesuai ABI hasil build. UI/backend tidak ditulis ulang. Scope `native-extra-apps-only` menuntut native Python/proses asli+OCR title Software dan perubahan/restorasi native GTK setting melalui UI asli. Belum diuji; Software katalog/search/install/remove dan accent/seluruh tema TIDAK diterima hanya karena window bisa terbuka.85unit tests/safety108sourcefiles lulus lokal, bukan bukti runtime.
+
 ## GLX: bukti perubahan frame asli lulus; integrasi RPM sedang diuji
 
 Run [47972103659](https://github.com/pistislitae/RAPort-OS/actions/runs/47972103659) **SUCCESS**, kode `36e2eaf579dec5b103c8ad06faa19cdcb6d580df`. Evidence terenkripsi sudah diverifikasi SHA dan diautentikasi/dekripsi. Tangkapan penuh Home dan Panel ditinjau manual: konten terbaca dan benar-benar berubah, blur tetap tampak. Keempat jalur root/overlay/native XGetImage/framebuffer lulus OCR kedua heading + perubahan piksel. Rata-rata selisih kanal ROI sekitar12.47/13.24/16.45. Ini membuktikan perbaikan frame beku dalam Xvfb/llvmpipe, BUKAN seluruh animasi/GPU/perangkat fisik/efek atau paritas lengkap. Home masih menampilkan identitas DESERT5.5 bawaan aplikasi, bukan bukti boot Fedora.

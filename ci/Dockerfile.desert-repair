@@ -56,6 +56,7 @@ COPY ci/desert_binary_probe.py /opt/desert-compat/desert_binary_probe.py
 COPY ci/desert_desktop_detail.py /opt/desert-compat/desert_desktop_detail.py
 COPY ci/feature_acceptance.py /opt/desert-compat/feature_acceptance.py
 COPY ci/validated-baseline.json /opt/desert-compat/validated-baseline.json
+COPY ci/native_extra_apps.py /opt/desert-compat/native_extra_apps.py
 COPY ci/glx_visual_probes.py /opt/desert-compat/glx_visual_probes.py
 COPY ci/glx_visual_acceptance.py /opt/desert-compat/glx_visual_acceptance.py
 COPY ci/remaining-retained-baseline.json /opt/desert-compat/remaining-retained-baseline.json

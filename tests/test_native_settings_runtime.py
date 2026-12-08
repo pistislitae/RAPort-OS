@@ -66,3 +66,30 @@ class NativeSettingsCompatibility(unittest.TestCase):
             self.assertEqual((payload/'usr/local/bin/desert-settings').read_bytes(),original)
 
 if __name__=='__main__':unittest.main()
+
+
+class MoreOriginalPythonHelpers(unittest.TestCase):
+    fixture=NativeSettingsCompatibility.fixture
+    def test_same_native_runtime_scoped_to_software_and_theme_without_replacing_ui(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            payload,native,report,hashes,original=self.fixture(tmp)
+            r=json.loads(report.read_text());r['native_runtime_size']=int('4d4b0',16);report.write_text(json.dumps(r))
+            manifest=payload/'opt/desert-compat/helper-manifest.json';rows=json.loads(manifest.read_text())
+            for name in ['desert-software','desert-theme-daemon']:
+                data=('unchanged original '+name).encode();(payload/'usr/local/bin'/name).write_bytes(data);h=hashlib.sha256(data).hexdigest();hashes['usr/local/bin/'+name]=h
+                rows.append({'name':name,'sha256':h,'needed':['libpython3.14.so.1.0','libc.so.6'],'python_runtime_symbols':['263: 0000149c80 0x4d4b0 OBJECT GLOBAL DEFAULT 27 _PyRuntime']})
+            manifest.write_text(json.dumps(rows))
+            class R:stdout=''
+            with patch.object(rpm.subprocess,'run',return_value=R()):result=rpm.native_settings_runtime(payload,hashes,native,report)
+            for name in ['desert-software','desert-theme-daemon']:
+                self.assertEqual((payload/'usr/libexec/desert-original-binaries'/name).read_bytes(),('unchanged original '+name).encode())
+                script=(payload/'usr/local/bin'/name).read_text();self.assertIn('PYTHONHOME=',script);self.assertIn('exec /usr/libexec/desert-original-binaries/'+name,script)
+                self.assertNotIn('apt',script);self.assertNotIn('Gtk',script);self.assertIn(name,result['additional_native_compatibility_launchers'])
+            self.assertFalse(result['ubuntu_runtime_used'])
+    def test_unmatched_original_python_helper_runtime_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            payload,native,report,hashes,original=self.fixture(tmp);name='desert-software';p=payload/'usr/local/bin'/name;p.write_bytes(b'unchanged')
+            manifest=payload/'opt/desert-compat/helper-manifest.json';rows=json.loads(manifest.read_text());rows.append({'name':name,'needed':['libpython3.14.so.1.0','libc.so.6'],'python_runtime_symbols':['263: 0000 0x999 OBJECT GLOBAL DEFAULT 27 _PyRuntime']});manifest.write_text(json.dumps(rows))
+            class R:stdout=''
+            with patch.object(rpm.subprocess,'run',return_value=R()),self.assertRaises(RuntimeError):rpm.native_settings_runtime(payload,hashes,native,report)
+            self.assertEqual(p.read_bytes(),b'unchanged')
