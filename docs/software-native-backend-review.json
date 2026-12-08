@@ -1,5 +1,5 @@
 {
-  "status": "Experimental real native RPM/DNF adapter implemented; runtime/transaction/original UI search gates pending",
+  "status": "Native DNF six actual transaction checks accepted narrowly run47987522869; original Software UI FAILED init_system; retry47989318977 outcome unknown",
   "original_software_elf_sha256": "d882d85c123e9c65f91e1511b50b19133a8d401b8292f443c80d4602296608fc",
   "runtime_failure_run": 47980471851,
   "runtime_observation": "With unchanged original ELF and Fedora-built Python, original app explicitly exits requesting python3-apt; actual app title is absent from full-frame OCR.",
@@ -42,5 +42,14 @@
   "production_ready": false,
   "full_parity": false,
   "implementation": "src/fedora_package_backend.py + src/fedora_software_api/; process-local API translation, native RPM database/DNF queries/librpm ordering and authenticated DNF transactions; original UI/ELF unchanged",
-  "all_actions_accepted": false
+  "all_actions_accepted": false,
+  "latest_runtime_failure_run": 47987522869,
+  "latest_runtime_observation": "Native RPM-backed API matches actual Mousepad0.7.0-5.fc45; Software original exits1 AttributeError apt_pkg.init_system; title/search/liveness fail; available DNF catalog unavailable",
+  "accepted_native_backend_fixture": {
+    "run": 47987522869,
+    "checks": 6,
+    "real_native_DNF": true,
+    "synthetic_local_RPM_fixture_only": true,
+    "original_UI_PolicyKit_accepted": false
+  }
 }

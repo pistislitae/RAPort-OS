@@ -13,3 +13,9 @@ class NativeOneShotGate(unittest.TestCase):
         r=self.result();r['status']='failed';self.assertFalse(assess_theme_actions(r)['all_native_theme_action_scoped_checks_passed'])
     def test_test_invokes_original_helper_and_observes_native_changes_not_longevity(self):
         s=(Path(__file__).resolve().parents[1]/'ci/theme_native_actions.py').read_text();self.assertIn('theme-action-counterfactual',s);self.assertIn('after_x[k]!=fixture_x[k]',s);self.assertIn("'fake_location_or_time_injected':False",s)
+
+    def test_independent_action_gate_is_copied_executed_sealed_and_enforced_without_changing_old_gate(self):
+        root=Path(__file__).resolve().parents[1]
+        for name,needle in [('ci/Dockerfile.desert-repair','ci/theme_native_actions.py'),('ci/desert_feature_repair.py','run_theme_actions(p)'),('ci/seal_feature_repair.py','assess_theme_actions(r)'),('.github/workflows/desert-feature-repair.yml',"['all_native_theme_action_scoped_checks_passed']")]:
+            self.assertIn(needle,(root/name).read_text())
+        self.assertIn("['all_theme_daemon_scoped_checks_passed']",(root/'.github/workflows/desert-feature-repair.yml').read_text())

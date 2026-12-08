@@ -7,9 +7,9 @@
   "testing_branch": "testing/original-desert-unfinished",
   "source_checks_are_not_feature_acceptance": true,
   "active_software_experiment": {
-    "run": 47987522869,
-    "source": "56c9a6920d48b0c42038956896b3340c3c1bcad0",
-    "outcome": "overallFAIL; real DNF six checks and nativeMousepadRPM/API consistency accepted; original Software exits because init_system API not yet implemented, now fixed for retry"
+    "run": 47989318977,
+    "source": "2431f72906d04542417db475bfe0d91f7170ebfb",
+    "outcome": "in_progress; fixes real native RPM init_system and available DNF queryformat/cache; no acceptance until authenticated runtime evidence"
   },
   "behaviors": [
     {
@@ -521,13 +521,13 @@
       "behavior": "native_runtime_dependency_closure",
       "status": "pending_or_failed_not_accepted",
       "evidence_runs": [],
-      "scope": "Inventory every packaged original ELF SONAME and actual loaded library; replace original upstream runtime libraries with native Fedora provider or Fedora source build; custom desktop ELFs remain honestly reused, not source-rebuild claims."
+      "scope": "47987522869 inventories47packaged originalELFs + actually loaded libraries, no unresolved static SONAME. Still includes original appmenu module/parser, docklike,wckbuttons requiring native provider/source-build and affected-action regression; NOT a complete Ubuntu ISO dependency audit."
     },
     {
       "behavior": "Software:actual_original_window_and_native_RPM_catalog",
       "status": "pending_or_failed_not_accepted",
       "evidence_runs": [],
-      "scope": "Real RPM/DNF API adapter implemented; pending native runtime/OCR evidence, no libapt/Python-apt Ubuntu runtime."
+      "scope": "47987522869 actual original UI exits1: apt_pkg.init_system missing. Original ELF preserved. Real RPM initialization now implemented for retry47989318977; UI/catalog still unaccepted."
     },
     {
       "behavior": "Software:search_native_package_from_original_UI",
@@ -746,5 +746,13 @@
   ],
   "excluded_not_original": [
     "L4ki/Blur-Glassy absent from inspected original inventories; removed, not an unfinished DesertOS requirement"
-  ]
+  ],
+  "native_theme_action_experiment": {
+    "status": "new independent gate wired locally; not runtime accepted",
+    "old_failed_gate_runs_unchanged": [
+      47982022350,
+      47983109689
+    ],
+    "scope": "Original helper counterfactual real xfconf/gsettings action, native ephem, original ELF, exact state restoration. Does not establish geolocation/solar policy/scheduling/LightDM."
+  }
 }

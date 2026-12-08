@@ -1,7 +1,7 @@
 """Test the ORIGINAL helper's observed one-shot native action, not fictitious daemon uptime.
 Automatic geolocation/day-night/scheduling/greeter remain separate unaccepted behaviors.
 """
-import hashlib,json,os,time
+import hashlib,json,os,signal,subprocess
 from pathlib import Path
 from native_extra_apps import retained_theme
 from remaining_acceptance import SETUP
@@ -22,16 +22,18 @@ def run_theme_actions(probe):
     def read_x():return {c+':'+k:probe.run(['xfconf-query','-c',c,'-p',k]).stdout.strip() for c,k in channels}
     def read_g():return {k:probe.run(['gsettings','get','org.gnome.desktop.interface',k]).stdout.strip().strip("'") for k in gkeys}
     def set_x(values):
-        return all(probe.run(['xfconf-query','-c',c,'-p',k,'-s',values[c+':'+k]]).returncode==0 for c,k in channels)
+        return all([probe.run(['xfconf-query','-c',c,'-p',k,'-s',values[c+':'+k]]).returncode==0 for c,k in channels])
     def set_g(values):
-        return all(probe.run(['gsettings','set','org.gnome.desktop.interface',k,values[k]]).returncode==0 for k in gkeys)
+        return all([probe.run(['gsettings','set','org.gnome.desktop.interface',k,values[k]]).returncode==0 for k in gkeys])
     before_x,before_g=read_x(),read_g();helper=Path('/usr/libexec/desert-original-binaries/desert-theme-daemon')
     meta=json.loads(Path('/opt/desert-compat/helper-manifest.json').read_text());expected=next(x['sha256'] for x in meta if x['name']=='desert-theme-daemon')
     env={**os.environ,'DESERT_SETTINGS_DIAGNOSTICS':'1'}
     def invoke(name):
         p=probe.spawn(['/usr/local/bin/desert-theme-daemon'],name,env=env)
         try:p.wait(timeout=20)
-        except __import__('subprocess').TimeoutExpired:return None
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid,signal.SIGTERM);p.wait(timeout=5)
+            return None
         return p.returncode
     try:
         first=invoke('theme-action-discover');chosen_x,chosen_g=read_x(),read_g();chosen=chosen_x['xsettings:/Net/ThemeName']
@@ -47,5 +49,5 @@ def run_theme_actions(probe):
         check('original_helper_elf_preserved',hashlib.sha256(helper.read_bytes()).hexdigest()==expected,expected_sha256=expected)
         probe.result['native_theme_action_scope']={'selection_reference':'Observed original helper output, not an independently verified solar/location policy','fake_location_or_time_injected':False,'long_running_daemon_required':False,'original_software_not_retested':True}
     finally:
-        restored=set_x(before_x) and set_g(before_g)
+        restore_x=set_x(before_x);restore_g=set_g(before_g);restored=restore_x and restore_g
         check('theme_test_restores_preexisting_user_values',restored and read_x()==before_x and read_g()==before_g,before_x=before_x,after_restore_x=read_x(),before_g=before_g,after_restore_g=read_g())

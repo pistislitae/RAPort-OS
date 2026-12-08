@@ -1,3 +1,17 @@
+## Pembaruan terverifikasi — native DNF, bukan UI Software lulus
+
+Run47987522869 keseluruhan **FAILURE**, bukti sealedSHA/dekripsi terautentikasi. **Enam pemeriksaan backend DNF nyata lulus**: installRPMfixture1.0, queryRPM, upgrade2.0, remove, epoch/version librpm, dan paket pembanding tetap utuh. Hanya repo lokal sintetis disposable tanpa GPG, **bukan end-to-end UI/PolicyKit atau keamanan repository produksi**. API frontend juga cocok dengan MousepadRPM nyata0.7.0-5.fc45. Original Software tetap gagal sebelum window karena `apt_pkg.init_system` belum diimplementasikan; snapshot membuktikan966paket installed, katalog available gagal. Tidak ada penerimaan Softwarewindow/search.
+
+Retry **47989318977**, source2431f72906d04542417db475bfe0d91f7170ebfb sedang berjalan, hasil belum diketahui. Implementasi init_system kini benar-benar membuka nativeRPMdatabase melalui systemPython, bukan noop; DNF queryformat kini memakai pemisah dan recordterminator eksplisit serta sharedcachedir; metadata native dipertahankan dalam imageprivat untuk query offline. Semua API/ABI/katalog masih harus ditinjau hasil nyata.
+
+Audit runtime47987522869 memeriksa47originalELFs + library benar-benar ter-load; staticSONAMEterpecahkan bukan seluruhfungsi lulus. Originalupstream appmenu module/parser,docklike,wckbuttons masih harus diganti provider/source-build Fedora lalu regressiontest tanpa merusak UI asli. Originalapp variants/greeter-review dipisahkan jujur dari generic runtime. Bukan seluruhlibraryISO Ubuntu sudah diaudit/diadaptasi.
+
+Gate tema one-shot baru terpisah sudah diwiring: originalhelper harus mengubah seluruhchannel xfconf/gsettings dari nilai berlawanan, nativeephem nyata, hashELF asli dan exactrestore. Tidak mengubah gagal47983109689, tidak menerima solar/lokasi/scheduler/LightDM. Belum runtimeaccepted.
+
+**109unittests/safety127sourcefiles lokal lulus**, bukan bukti runtimeFedora. Main tetap43dc29ae6a8656e744b919567ec6922cac498ff6; privateRPM terautentikasi tetap5.5.3/run47979683266. Ledger94perilaku di STATUS-PER-FITUR.md; fullparityfalse.
+
+--- Histori di bawah; pembaruan di atas mengungguli pointer lama ---
+
 ## Penyesuaian native Fedora — backend APT sedang dipindahkan ke RPM/DNF
 
 Arahan pengguna dipertegas: library/dependency Ubuntu diekstrak/diinventarisasi untuk dianalisis, lalu dicari provider/ABI/API native Fedora atau dibangun dari source di Fedora bila perlu. **Bukan memasukkan runtime Ubuntu.** Binary/UI DesertOS asli dipertahankan; perintah dan backend khusus distro boleh disesuaikan menjadi native Fedora. Nama paket APT tidak diasumsikan satu-ke-satu sama dengan DNF: fungsi, SONAME/ABI, Python/GI API, path, versi, transaksi dan hak akses harus diuji.

@@ -5,7 +5,7 @@ on:
       focus:
         description: 'Failed Settings only, or investigate still-failed GLX rendering'
         type: choice
-        options: [failed-only, glx-only, remaining-only, glx-visual-only, tiling-failed-only, native-extra-apps-only, theme-daemon-failed-only, software-fedora-only]
+        options: [failed-only, glx-only, remaining-only, glx-visual-only, tiling-failed-only, native-extra-apps-only, theme-daemon-failed-only, software-fedora-only, theme-native-actions-only]
         default: failed-only
 permissions:
   contents: read
@@ -69,7 +69,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/desert-repair-evidence"
           chmod 0777 "$RUNNER_TEMP/desert-repair-evidence"
           modes="picom-xrender xfwm"
-          if [ "$DESERT_TEST_FOCUS" = software-fedora-only ] || [ "$DESERT_TEST_FOCUS" = theme-daemon-failed-only ] || [ "$DESERT_TEST_FOCUS" = native-extra-apps-only ] || [ "$DESERT_TEST_FOCUS" = glx-only ] || [ "$DESERT_TEST_FOCUS" = glx-visual-only ]; then modes=picom-glx; fi
+          if [ "$DESERT_TEST_FOCUS" = theme-native-actions-only ] || [ "$DESERT_TEST_FOCUS" = software-fedora-only ] || [ "$DESERT_TEST_FOCUS" = theme-daemon-failed-only ] || [ "$DESERT_TEST_FOCUS" = native-extra-apps-only ] || [ "$DESERT_TEST_FOCUS" = glx-only ] || [ "$DESERT_TEST_FOCUS" = glx-visual-only ]; then modes=picom-glx; fi
           if [ "$DESERT_TEST_FOCUS" = remaining-only ] || [ "$DESERT_TEST_FOCUS" = tiling-failed-only ]; then modes=picom-xrender; fi
           for mode in $modes; do
             timeout 420s docker run --rm --name "desert-repair-$mode" --network none --user 1000:1000 --read-only \
@@ -120,6 +120,9 @@ jobs:
           if os.environ['DESERT_TEST_FOCUS']=='software-fedora-only':
               assert r['modes']['picom-glx']['all_software_fedora_scoped_checks_passed'], 'Original Software native Fedora catalog/search scope not accepted'
               assert r['private_rpm']['native_backend_transaction']['all_native_transaction_checks_passed'], 'Actual native DNF transactions failed; loader-only not accepted'
+              modes=[]
+          if os.environ['DESERT_TEST_FOCUS']=='theme-native-actions-only':
+              assert r['modes']['picom-glx']['all_native_theme_action_scoped_checks_passed'], 'Original one-shot helper actual native action or exact restoration failed; not automatic-theme parity'
               modes=[]
           if os.environ['DESERT_TEST_FOCUS']=='theme-daemon-failed-only':
               assert r['modes']['picom-glx']['all_theme_daemon_scoped_checks_passed'], 'Original theme daemon native runtime is still incomplete; Software backend remains unresolved, not retested'
