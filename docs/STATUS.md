@@ -1,3 +1,15 @@
+## GLX: bukti perubahan frame asli lulus; integrasi RPM sedang diuji
+
+Run [47972103659](https://github.com/pistislitae/RAPort-OS/actions/runs/47972103659) **SUCCESS**, kode `36e2eaf579dec5b103c8ad06faa19cdcb6d580df`. Evidence terenkripsi sudah diverifikasi SHA dan diautentikasi/dekripsi. Tangkapan penuh Home dan Panel ditinjau manual: konten terbaca dan benar-benar berubah, blur tetap tampak. Keempat jalur root/overlay/native XGetImage/framebuffer lulus OCR kedua heading + perubahan piksel. Rata-rata selisih kanal ROI sekitar12.47/13.24/16.45. Ini membuktikan perbaikan frame beku dalam Xvfb/llvmpipe, BUKAN seluruh animasi/GPU/perangkat fisik/efek atau paritas lengkap. Home masih menampilkan identitas DESERT5.5 bawaan aplikasi, bukan bukti boot Fedora.
+
+Penyebab yang ditangani: original picom v12.5 modern GLX menggunakan impor pixmap yang stale pada llvmpipe. Glue native Fedora melakukan release/rebind impor yang sama, tanpa mengganti compositor/aplikasi/konfigurasi/efek asli atau merangkai gambar. Hash ELF asli dan library native dicatat dalam receipt. Percobaan lulus belum otomatis mengubah RPM sebelumnya.
+
+Perubahan berikut khusus branch `testing/original-desert-unfinished`: RPM evaluasi5.5.3 dengan launcher picom per-proses, default opt-in glue hanya efektif di llvmpipe, renderer lain passthrough, bisa nonaktifkan `DESERT_GLX_SOFTWARE_REBIND=0`. Tidak ada `/etc/ld.so.preload`, perubahan library inti, layanan atau greeter otomatis. Native library/source/ELF original harus cocok dengan receipt trial yang lulus; paket dibangun dengan dependency SONAME native. Pengujian berikut wajib transaksi install/verify/erase/reinstall dan frame asli melalui launcher RPM TANPA preload disisipkan tester.79unit tests dan safety106files lulus; itu bukan bukti runtime RPM baru.
+
+**Main tetap43dc29ae6a8656e744b919567ec6922cac498ff6**, tidak dipromosikan sebelum semua kriteria pengguna lulus. Fitur di luar scope masih belum selesai: backend Software, tema/accent, aksi media lengkap, weather online, login/video, autostart/hardware dan bukti paritas efek lengkap. Cortile/corners/video/baseline yang sudah lulus dipertahankan sesuai scope, tidak rerun khusus.
+
+
+
 # Verified status — original DesertOS on Fedora45 XFCE/X11
 
 Not a new ISO, a look-alike theme, or replacement RAPort UI. Full appearance/functionality parity remains **unachieved**. Earlier add-on smoke runs do not establish original-desktop parity.

@@ -112,6 +112,10 @@ def main():
             dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(src,dest)
             hashes[rel]=hashlib.sha256(src.read_bytes()).hexdigest()
     native_status=native_settings_runtime(payload,hashes)
+    from package_glx_bridge import package_bridge
+    glx_status=package_bridge(payload,hashes)
+    # Builder copy must not masquerade as a preexisting host file in rollback tests.
+    Path("/opt/desert-compat/libdesert-glx-software-rebind.so").unlink()
     # Remove the builder-only unowned prefix before RPM install/rollback verification.
     shutil.rmtree(NATIVE_PREFIX)
     tool=payload/'usr/bin/desert-original-profile';tool.parent.mkdir(parents=True,exist_ok=True)
@@ -135,9 +139,9 @@ def main():
             assert '\n' not in name and '"' not in name and '%' not in name
             files.append('"/'+name+'"')
     (top/'SOURCES/files.list').write_text('\n'.join(files)+'\n')
-    requires=sorted(set((source/'opt/desert-compat/runtime-provides.txt').read_text().splitlines())|set(native_status['native_runtime_requires']))
+    requires=sorted(set((source/'opt/desert-compat/runtime-provides.txt').read_text().splitlines())|set(native_status['native_runtime_requires'])|set(glx_status['requires']))
     spec='''Name: desert-original-evaluation
-Version: 5.5.2
+Version: 5.5.3
 Release: 1%{?dist}
 Summary: PRIVATE EVALUATION of original DesertOS components on Fedora; incomplete port
 License: LicenseRef-DesertOS-Private-Evaluation-Unreviewed
@@ -165,7 +169,7 @@ cp -a '''+str(payload)+'''/. %{buildroot}/
     for p in (top/'RPMS').rglob('*.rpm'):shutil.copy2(p,out/p.name)
     (out/'packaging-status.json').write_text(json.dumps({'mode':'private original-binary evaluation RPM; not native source rebuild',
       'license_cleared_for_redistribution':False,'production_ready':False,'native_aliases':alias_status,
-      'native_settings_compatibility':native_status,'original_regular_files':len(hashes),'safe_asset_links':len(links),'core_ubuntu_runtime_libraries_bundled':False},indent=2))
+      'native_settings_compatibility':native_status,'native_glx_compatibility':glx_status,'original_regular_files':len(hashes),'safe_asset_links':len(links),'core_ubuntu_runtime_libraries_bundled':False},indent=2))
     shutil.rmtree(top)
 
 if __name__=='__main__':main()

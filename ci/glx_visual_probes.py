@@ -13,10 +13,20 @@ def run_visual(probe):
     if not bridge.is_file():raise RuntimeError('Native Fedora GLX bridge missing')
     oldpid=probe.compositor.pid
     os.killpg(oldpid,signal.SIGTERM);probe.compositor.wait(timeout=8)
-    bridge_env={**os.environ,'LD_PRELOAD':str(bridge),'DESERT_GLX_SOFTWARE_REBIND':'1','LIBGL_DEBUG':'verbose','MESA_DEBUG':'context'}
+    receipt=json.loads(Path('/opt/desert-compat/native-glx-bridge-receipt.json').read_text())
+    if hashlib.sha256(bridge.read_bytes()).hexdigest()!=receipt['library_sha256']:raise RuntimeError('Installed bridge hash mismatch')
+    launcher=Path('/usr/local/bin/picom').read_text()
+    if not launcher.startswith('#!/bin/sh') or 'exec /usr/libexec/desert-original-binaries/picom' not in launcher:raise RuntimeError('Installed compositor launcher missing')
+    # No explicit preload or opt-in here: exercise the installed RPM launcher itself.
+    bridge_env={k:v for k,v in os.environ.items() if k not in ['LD_PRELOAD','DESERT_GLX_SOFTWARE_REBIND']}
+    bridge_env.update(LIBGL_DEBUG='verbose',MESA_DEBUG='context')
     probe.compositor=probe.spawn(['/usr/local/bin/picom','--config',str(Path.home()/'picom-evaluation.conf')],'picom-native-glx-rebind',env=bridge_env)
     time.sleep(3)
     probe.result['native_GLX_compatibility_experiment']={'library_sha256':hashlib.sha256(bridge.read_bytes()).hexdigest(),'original_compositor_ELF_unchanged':True,'native_Fedora_build':True,'process_scope':'picom llvmpipe only, opt-in','action':'refresh existing GLX texture-from-pixmap imports by native release/rebind','image_reconstruction':False,'effects_removed':False,'old_compositor_pid':oldpid,'new_compositor_pid':probe.compositor.pid,'configuration_sha256':hashlib.sha256(base.encode()).hexdigest(),'upstream_related_issue':'https://github.com/yshui/picom/issues/1030','production_enabled':False}
+    maps=Path('/proc')/str(probe.compositor.pid)/'maps'
+    if str(bridge) not in maps.read_text():raise RuntimeError('Installed launcher did not load native bridge')
+    if Path('/proc',str(probe.compositor.pid),'exe').resolve()!=Path('/usr/libexec/desert-original-binaries/picom'):raise RuntimeError('Original compositor ELF not running')
+    probe.result['native_GLX_compatibility_experiment']['installed_RPM_launcher_exercised']=True
     process=probe.spawn(['/usr/local/bin/desert-settings'],'visual-original-settings');time.sleep(5)
     trials=[];probe.result['glx_visual_trials']=trials
     identity=probe.test.get('original_helper_hashes_preserved',{}).get('passed') is True

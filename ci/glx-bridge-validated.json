@@ -1,0 +1,18 @@
+{
+  "run_id": 47972103659,
+  "source_code_commit": "36e2eaf579dec5b103c8ad06faa19cdcb6d580df",
+  "report_sha256": "a2f798dd67fee0ebd153341bd8e26b039262ca6e09dc83a132b38d13001953af",
+  "library_sha256": "b9406cad61c45aa08aa62bcf13af19e95d15e2fce89f78c14dda97446c094900",
+  "source_C_sha256": "71239690fd7850bcd88e6c5a549c687da48d17127fc427a47563951dd97b51fb",
+  "original_picom_elf_sha256": "fe11a5bcb99ecd3ea8371d23fd4aaf9f8e8dc33c383b4c6dd2c1e6d8ca9fd450",
+  "actual_visual_checks_passed": true,
+  "native_Fedora_build": true,
+  "four_independent_sources_passed": [
+    "root",
+    "overlay",
+    "xgetimage",
+    "framebuffer"
+  ],
+  "original_effects_removed": false,
+  "release_ready": false
+}

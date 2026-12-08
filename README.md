@@ -1,3 +1,15 @@
+## GLX: bukti perubahan frame asli lulus; integrasi RPM sedang diuji
+
+Run [47972103659](https://github.com/pistislitae/RAPort-OS/actions/runs/47972103659) **SUCCESS**, kode `36e2eaf579dec5b103c8ad06faa19cdcb6d580df`. Evidence terenkripsi sudah diverifikasi SHA dan diautentikasi/dekripsi. Tangkapan penuh Home dan Panel ditinjau manual: konten terbaca dan benar-benar berubah, blur tetap tampak. Keempat jalur root/overlay/native XGetImage/framebuffer lulus OCR kedua heading + perubahan piksel. Rata-rata selisih kanal ROI sekitar12.47/13.24/16.45. Ini membuktikan perbaikan frame beku dalam Xvfb/llvmpipe, BUKAN seluruh animasi/GPU/perangkat fisik/efek atau paritas lengkap. Home masih menampilkan identitas DESERT5.5 bawaan aplikasi, bukan bukti boot Fedora.
+
+Penyebab yang ditangani: original picom v12.5 modern GLX menggunakan impor pixmap yang stale pada llvmpipe. Glue native Fedora melakukan release/rebind impor yang sama, tanpa mengganti compositor/aplikasi/konfigurasi/efek asli atau merangkai gambar. Hash ELF asli dan library native dicatat dalam receipt. Percobaan lulus belum otomatis mengubah RPM sebelumnya.
+
+Perubahan berikut khusus branch `testing/original-desert-unfinished`: RPM evaluasi5.5.3 dengan launcher picom per-proses, default opt-in glue hanya efektif di llvmpipe, renderer lain passthrough, bisa nonaktifkan `DESERT_GLX_SOFTWARE_REBIND=0`. Tidak ada `/etc/ld.so.preload`, perubahan library inti, layanan atau greeter otomatis. Native library/source/ELF original harus cocok dengan receipt trial yang lulus; paket dibangun dengan dependency SONAME native. Pengujian berikut wajib transaksi install/verify/erase/reinstall dan frame asli melalui launcher RPM TANPA preload disisipkan tester.79unit tests dan safety106files lulus; itu bukan bukti runtime RPM baru.
+
+**Main tetap43dc29ae6a8656e744b919567ec6922cac498ff6**, tidak dipromosikan sebelum semua kriteria pengguna lulus. Fitur di luar scope masih belum selesai: backend Software, tema/accent, aksi media lengkap, weather online, login/video, autostart/hardware dan bukti paritas efek lengkap. Cortile/corners/video/baseline yang sudah lulus dipertahankan sesuai scope, tidak rerun khusus.
+
+
+
 # Original DesertOS desktop → Fedora45 XFCE/X11
 
 An **in-progress port of the original DesertOS desktop layer onto an existing Fedora45 Spin XFCE/X11 installation**. Not a new ISO, a look-alike theme, or replacement RAPort applications presented as DesertOS originals. Full appearance/functionality parity has **not** been achieved.
@@ -23,7 +35,7 @@ The45-check contract is now covered by **10 current checks and35 explicitly reta
 
 **Original Cortile accepted in bounded scope:** [47965291855](https://github.com/pistislitae/RAPort-OS/actions/runs/47965291855) passes actual two-native-window tiling, left/right layout geometry changes and exact geometry restoration, plus original process liveness. Two bottom-left corner passes from47963587831 are explicitly retained, not rerun. Four current + two retained checks with nine required setup checks, not45fresh or all Cortile actions. Original bottom-left daemon launches native Xfdashboard; no full overview/theme parity asserted.
 
-**GLX is NOT visually accepted:** workflow47962691017 passed45functional checks but Panel screenshot still displayed Home. Five actual visual trials47964599022 (unchanged/stencil/fence/no-frame-pacing/combined) ALL returned identical Home/Panel image SHA/RGB0 and Home OCR. [47966646086](https://github.com/pistislitae/RAPort-OS/actions/runs/47966646086) is active, outcome unknown: compare GDKroot/overlay, fresh native XGetImage and shared framebuffer XWD on unchanged original GLX config. A single consistent source must pass both actual page headings and changed pixels. No reconstructed scene, reference substitution, XRender substitution or effects removal. Even passing readback diagnosis is not physical-GPU/all-effects parity.
+**Previous GLX failures:**47962691017/47964599022/47966646086 were rejected; native import-refresh bridge47972103659 now passes the narrow actual-frame gate; see latest evidence scope above.
 
 The external L4ki/Blur-Glassy Plasma theme and GTK palette adaptation were removed at user direction: no matching component was identified in the reviewed39,780-file original inventory, live inventory or1,639-file reference archive. See [inspection receipt](docs/excluded-external-theme.json). This is not a new DesertOS requirement.
 

@@ -1,183 +1,285 @@
 {
   "target": "Fedora45 Spin XFCE/X11",
-  "delivery": "installable RPMs; no new ISO",
-  "source": "sanitized component basenames only; no private archive paths",
+  "delivery": "Private original-binary evaluation RPM exists; no production/full-parity release",
+  "source": "Public sanitized inventory only; original assets stay private",
   "complete_parity": false,
   "components": [
     {
       "component": "libdesertapp.so",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": ""
+      "status": "Original launcher search and popup bounded pass",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": [
+        47852738688
+      ]
     },
     {
       "component": "libdesertcontrolcenter.so",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": ""
+      "status": "Original popup/virtual sink volume bounded pass",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": [
+        47852738688
+      ]
     },
     {
       "component": "libdesertdatetime.so",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": "Original raport-datetime clock/calendar under development; not Desert Time"
+      "status": "Original date/calendar year/event persistence bounded pass",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": [
+        47852738688
+      ]
     },
     {
       "component": "libdesertglobalmenu.so",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": "Source-built upstream Vala Panel AppMenu; not the custom fork"
+      "status": "Original exported menu creates actual native Thunar window",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": [
+        47852738688
+      ]
     },
     {
       "component": "libdesertmenu.so",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": ""
+      "status": "Original system menu and top-left invocation bounded pass",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": [
+        47852738688
+      ]
     },
     {
       "component": "libdesertweather.so",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": "Official Fedora xfce4-weather-plugin; not custom fork"
+      "status": "Original plugin loaded/hash preserved with other five plugins; weather fetch/display/actions NOT accepted",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": [
+        47852738688
+      ]
     },
     {
       "component": "cortile",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": ""
+      "status": "Original binary tile two native processes, layout geometry change and exact restore pass",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": [
+        47965291855
+      ]
     },
     {
       "component": "desert-calculator",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": ""
+      "status": "Original displayed arithmetic2+3=5",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": [
+        47852738688
+      ]
     },
     {
       "component": "desert-calendar",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": ""
+      "status": "Original calendar navigation/event persistence bounded pass",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": [
+        47852738688
+      ]
     },
     {
       "component": "desert-calendar-notifications",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": ""
+      "status": "Original component runtime/actions not yet accepted; absence of matching custom source is not evidence the original binary cannot run on Fedora",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": []
     },
     {
       "component": "desert-cleaner",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": ""
+      "status": "Original component runtime/actions not yet accepted; absence of matching custom source is not evidence the original binary cannot run on Fedora",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": []
     },
     {
       "component": "desert-cloud-master",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": ""
+      "status": "Original component runtime/actions not yet accepted; absence of matching custom source is not evidence the original binary cannot run on Fedora",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": []
     },
     {
       "component": "desert-context-menu",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": ""
+      "status": "Original component runtime/actions not yet accepted; absence of matching custom source is not evidence the original binary cannot run on Fedora",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": []
     },
     {
       "component": "desert-corners",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": ""
+      "status": "Original configured corners open original native tools within tested scope",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": [
+        47852738688,
+        47963587831
+      ]
     },
     {
       "component": "desert-cursor",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": ""
+      "status": "Original component runtime/actions not yet accepted; absence of matching custom source is not evidence the original binary cannot run on Fedora",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": []
     },
     {
       "component": "desert-deb-installer",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": ""
+      "status": "Original component runtime/actions not yet accepted; absence of matching custom source is not evidence the original binary cannot run on Fedora",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": []
     },
     {
       "component": "desert-disk-manager",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": ""
+      "status": "Original component runtime/actions not yet accepted; absence of matching custom source is not evidence the original binary cannot run on Fedora",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": []
     },
     {
       "component": "desert-dynamic-workspaces",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": ""
+      "status": "Original daemon native workspace count2->3->2",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": [
+        47852738688
+      ]
     },
     {
       "component": "desert-exec-bridge",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": ""
+      "status": "Original component runtime/actions not yet accepted; absence of matching custom source is not evidence the original binary cannot run on Fedora",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": []
     },
     {
       "component": "desert-image-writer",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": ""
+      "status": "Original component runtime/actions not yet accepted; absence of matching custom source is not evidence the original binary cannot run on Fedora",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": []
     },
     {
       "component": "desert-mirror-optimizer",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": ""
+      "status": "Original component runtime/actions not yet accepted; absence of matching custom source is not evidence the original binary cannot run on Fedora",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": []
     },
     {
       "component": "desert-pen",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": ""
+      "status": "Original component runtime/actions not yet accepted; absence of matching custom source is not evidence the original binary cannot run on Fedora",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": []
     },
     {
       "component": "desert-session-comand",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": ""
+      "status": "Original component runtime/actions not yet accepted; absence of matching custom source is not evidence the original binary cannot run on Fedora",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": []
     },
     {
       "component": "desert-settings",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": ""
+      "status": "Original ELF with native Fedora-built Python/GI; nine safe pages/panel height/Video page+decode pass; all media actions NOT accepted",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": [
+        47852738688,
+        47959209996
+      ]
     },
     {
       "component": "desert-software",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": ""
+      "status": "Original component runtime/actions not yet accepted; absence of matching custom source is not evidence the original binary cannot run on Fedora",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": []
     },
     {
       "component": "desert-theme-daemon",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": ""
+      "status": "Original component runtime/actions not yet accepted; absence of matching custom source is not evidence the original binary cannot run on Fedora",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": []
     },
     {
       "component": "desert-theme-update",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": ""
+      "status": "Original component runtime/actions not yet accepted; absence of matching custom source is not evidence the original binary cannot run on Fedora",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": []
     },
     {
       "component": "desert-timezone",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": ""
+      "status": "Original component runtime/actions not yet accepted; absence of matching custom source is not evidence the original binary cannot run on Fedora",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": []
     },
     {
       "component": "desert-touch",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": ""
+      "status": "Original component runtime/actions not yet accepted; absence of matching custom source is not evidence the original binary cannot run on Fedora",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": []
     },
     {
       "component": "desert-user-admin",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": ""
+      "status": "Original component runtime/actions not yet accepted; absence of matching custom source is not evidence the original binary cannot run on Fedora",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": []
     },
     {
       "component": "desert-welcome",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": ""
+      "status": "Original component runtime/actions not yet accepted; absence of matching custom source is not evidence the original binary cannot run on Fedora",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": []
     },
     {
       "component": "picom",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": "Fedora native picom; compositor parity not proven"
+      "status": "Original GLX dynamic Home\u2192Panel actual frames passed with native Fedora import-refresh glue on llvmpipe; RPM integration pending, not all effects/hardware",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": [
+        47972103659
+      ]
     },
     {
       "component": "video-wallpapers",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": "Pinned source-built xwinwrap and original optional mpv helper"
+      "status": "Original component runtime/actions not yet accepted; absence of matching custom source is not evidence the original binary cannot run on Fedora",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": []
     },
     {
       "component": "widget",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": ""
+      "status": "Original component runtime/actions not yet accepted; absence of matching custom source is not evidence the original binary cannot run on Fedora",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": []
     },
     {
       "component": "xwinwrap",
-      "status": "blocked: matching source and redistribution license not confirmed; Ubuntu binary not packaged",
-      "labelled_alternative": "Pinned source-built xwinwrap and original optional mpv helper"
+      "status": "Original wallpaper playback position progresses; full Add/Apply/Stop not accepted",
+      "labelled_alternative": "",
+      "source_and_redistribution_status": "Matching custom source/redistribution rights not fully cleared; separate from runtime compatibility",
+      "evidence_runs": [
+        47852738688
+      ]
     }
-  ]
+  ],
+  "testing_branch": "testing/original-desert-unfinished",
+  "main_updates_blocked_until_all_requested_criteria_pass": true
 }
