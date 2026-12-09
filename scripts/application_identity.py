@@ -101,7 +101,7 @@ def make_plan(home,roots=None,icon_roots=None,theme=None):
         data=os.environ.get('XDG_DATA_DIRS','/usr/local/share:/usr/share').split(':')
         roots=[Path(os.environ.get('XDG_DATA_HOME',str(home/'.local/share')))/'applications',*[Path(x)/'applications' for x in data if x and Path(x).is_absolute()]]
     if theme is None:
-        theme='DESERT-Dark'
+        theme='RAPort-Dark'
         profile=home/'.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml'
         if profile.is_file():
             import xml.etree.ElementTree as E
@@ -118,9 +118,12 @@ def make_plan(home,roots=None,icon_roots=None,theme=None):
     for row in entries.values():row['identity_aliases']=aliases[str(Path(row['path']).resolve())]
     for ident,row in entries.items():
         icon,origin=choose_icon(row,custom,native)
-        apps.append({'desktop_id':ident,'source':row['path'],'exec_identity':row['exec'],'StartupWMClass':row['startup_wm_class'],'declared_icon':row['icon'],'selected_icon':icon,'icon_source':origin})
-        if icon and icon!=row['icon']:
-            c=row['config'];c['Desktop Entry']['Icon']=icon
+        # Emit themed icon stems (never absolute theme paths with '/') so both Docklike
+        # and App Grid (gtk_image_new_from_icon_name) resolve icons through GtkIconTheme.
+        themed_icon=Path(icon).stem if (icon and origin=='custom-theme-exact-application-identity') else (Path(icon).stem if (icon and origin=='declared-valid-file' and Path(icon).stem in native and Path(native[Path(icon).stem]).resolve()==Path(icon).resolve()) else icon)
+        apps.append({'desktop_id':ident,'source':row['path'],'exec_identity':row['exec'],'StartupWMClass':row['startup_wm_class'],'declared_icon':row['icon'],'selected_icon':themed_icon,'resolved_icon_path':icon,'icon_source':origin})
+        if themed_icon and themed_icon!=row['icon']:
+            c=row['config'];c['Desktop Entry']['Icon']=themed_icon
             import io
             buf=io.StringIO();c.write(buf,space_around_delimiters=False)
             changes['.local/share/applications/'+ident]=buf.getvalue()

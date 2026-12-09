@@ -53,7 +53,7 @@ class GUIEngineTests(unittest.TestCase):
         self.assertEqual(stat.S_IMODE(pkg_toml.stat().st_mode), 0o644)
         self.assertFalse(eng.dnf5_state_unreadable(fake_sysimage))
 
-    def test_stage_commandline_rpms_populates_missing_local_rpm_for_dnf5_replay(self):
+    def test_stage_commandline_rpms_populates_missing_local_rpm_for_dnf5_replay_and_050_upgrade(self):
         stored = self.home / 'dnf-stored-sim'
         pkgs = stored / 'packages'
         pkgs.mkdir(parents=True, mode=0o700)
@@ -62,9 +62,9 @@ class GUIEngineTests(unittest.TestCase):
         remote_rpm.write_bytes(b'REMOTE_RPM')
         os.chmod(remote_rpm, 0o600)
 
-        local_src = self.home / 'Downloads/desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm'
+        local_src = self.home / 'Downloads/raport-os-desktop-1.0.0-1.fc45.x86_64.rpm'
         local_src.parent.mkdir(parents=True)
-        local_src.write_bytes(b'DESERT_BASE_RPM_PAYLOAD')
+        local_src.write_bytes(b'RAPORT_OS_BASE_RPM_PAYLOAD')
 
         tx = {
             'rpms': [
@@ -75,10 +75,15 @@ class GUIEngineTests(unittest.TestCase):
                     'package_path': './packages/mpv-0.41.0-10.fc45.x86_64.rpm',
                 },
                 {
-                    'nevra': 'desert-original-evaluation-5.5.10-1.fc45.x86_64',
+                    'nevra': 'raport-os-desktop-1.0.0-1.fc45.x86_64',
                     'action': 'Install',
                     'repo_id': '@stored_transaction(@commandline)',
-                    'package_path': './packages/desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm',
+                    'package_path': './packages/raport-os-desktop-1.0.0-1.fc45.x86_64.rpm',
+                },
+                {
+                    'nevra': 'desert-original-evaluation-5.5.10-1.fc45.x86_64',
+                    'action': 'Obsoleted',
+                    'repo_id': '@System',
                 },
                 {
                     'nevra': 'noopenh264-2.6.0-5.fc45.x86_64',
@@ -89,40 +94,39 @@ class GUIEngineTests(unittest.TestCase):
         }
         (stored / 'transaction.json').write_text(json.dumps(tx))
 
-        # Before staging: inspect_transaction must catch the missing @commandline RPM!
         with self.assertRaisesRegex(ValueError, 'missing or unreadable RPM file'):
             eng.inspect_transaction(stored, require_package_files=True)
 
         staged = eng.stage_commandline_rpms(stored, local_rpm_paths=[local_src])
-        self.assertEqual(staged, ['packages/desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm'])
-        staged_file = pkgs / 'desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm'
+        self.assertEqual(staged, ['packages/raport-os-desktop-1.0.0-1.fc45.x86_64.rpm'])
+        staged_file = pkgs / 'raport-os-desktop-1.0.0-1.fc45.x86_64.rpm'
         self.assertTrue(staged_file.is_file())
-        self.assertEqual(staged_file.read_bytes(), b'DESERT_BASE_RPM_PAYLOAD')
+        self.assertEqual(staged_file.read_bytes(), b'RAPORT_OS_BASE_RPM_PAYLOAD')
         self.assertEqual(stat.S_IMODE(stored.stat().st_mode), 0o755)
         self.assertEqual(stat.S_IMODE(pkgs.stat().st_mode), 0o755)
         self.assertEqual(stat.S_IMODE(staged_file.stat().st_mode), 0o644)
         self.assertEqual(stat.S_IMODE(remote_rpm.stat().st_mode), 0o644)
 
         rows = eng.inspect_transaction(stored, require_package_files=True)
-        self.assertEqual(len(rows), 3)
+        self.assertEqual(len(rows), 4)
 
     def test_stage_commandline_rpms_handles_renamed_downloaded_rpm_and_blocks_traversal(self):
         stored = self.home / 'stored-renamed'
         (stored / 'packages').mkdir(parents=True)
-        renamed_rpm = self.home / 'desert (copy).rpm'
+        renamed_rpm = self.home / 'raport-os (copy).rpm'
         renamed_rpm.write_bytes(b'RENAMED_PAYLOAD')
         (stored / 'transaction.json').write_text(json.dumps({
             'rpms': [{
-                'nevra': 'desert-original-evaluation-5.5.10-1.fc45.x86_64',
+                'nevra': 'raport-os-desktop-1.0.0-1.fc45.x86_64',
                 'action': 'Install',
                 'repo_id': '@stored_transaction(@commandline)',
-                'package_path': './packages/desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm',
+                'package_path': './packages/raport-os-desktop-1.0.0-1.fc45.x86_64.rpm',
             }]
         }))
         staged = eng.stage_commandline_rpms(stored, local_rpm_paths=[renamed_rpm])
-        self.assertEqual(staged, ['packages/desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm'])
+        self.assertEqual(staged, ['packages/raport-os-desktop-1.0.0-1.fc45.x86_64.rpm'])
         self.assertEqual(
-            (stored / 'packages/desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm').read_bytes(),
+            (stored / 'packages/raport-os-desktop-1.0.0-1.fc45.x86_64.rpm').read_bytes(),
             b'RENAMED_PAYLOAD',
         )
 
@@ -130,7 +134,7 @@ class GUIEngineTests(unittest.TestCase):
         bad.mkdir()
         (bad / 'transaction.json').write_text(json.dumps({
             'rpms': [{
-                'nevra': 'desert-original-evaluation-5.5.10-1.fc45.x86_64',
+                'nevra': 'raport-os-desktop-1.0.0-1.fc45.x86_64',
                 'action': 'Install',
                 'package_path': '../escape.rpm',
             }]
@@ -138,16 +142,40 @@ class GUIEngineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             eng.stage_commandline_rpms(bad, local_rpm_paths=[renamed_rpm])
 
-    def test_verify_desert_rpm_integrity_allows_nonroot_0600_desert_conf_only(self):
+    def test_sanitize_user_desktop_icons_converts_stale_050_slash_paths_to_themed_stems(self):
+        apps = self.home / '.local/share/applications'
+        apps.mkdir(parents=True)
+        stale = apps / 'gimp.desktop'
+        stale.write_text(
+            '[Desktop Entry]\n'
+            'Type=Application\n'
+            'Name=GIMP\n'
+            'Exec=gimp-2.10 %U\n'
+            'Icon=/usr/share/icons/DESERT/apps/scalable/gimp.svg\n'
+        )
+        custom = apps / 'custom-user-app.desktop'
+        custom.write_text(
+            '[Desktop Entry]\n'
+            'Type=Application\n'
+            'Name=Custom\n'
+            'Exec=/opt/custom/bin/app\n'
+            'Icon=/opt/custom/logo.png\n'
+        )
+        backups = eng.sanitize_user_desktop_icons(self.home)
+        self.assertEqual(len(backups), 1)
+        self.assertEqual(backups[0]['relpath'], '.local/share/applications/gimp.desktop')
+        self.assertIn('Icon=gimp\n', stale.read_text())
+        self.assertNotIn('/usr/share/icons/', stale.read_text())
+        # Non-system custom icon outside /share/icons/ is preserved untouched:
+        self.assertIn('Icon=/opt/custom/logo.png\n', custom.read_text())
+
+    def test_verify_desert_rpm_integrity_rejects_tampered_files(self):
         self.assertTrue(eng.verify_desert_rpm_integrity(lambda _: {'returncode': 0, 'stdout': ''}))
         self.assertTrue(eng.verify_desert_rpm_integrity(
             lambda _: {'returncode': 1, 'stdout': '..?......    /usr/local/bin/desert.conf\n'}
         ))
-        self.assertTrue(eng.verify_desert_rpm_integrity(
-            lambda _: {'returncode': 1, 'stdout': '..?......  c /usr/local/bin/desert.conf\n'}
-        ))
         self.assertFalse(eng.verify_desert_rpm_integrity(
-            lambda _: {'returncode': 1, 'stdout': '..5......    /usr/bin/desert-original-profile\n'}
+            lambda _: {'returncode': 1, 'stdout': '..5......    /usr/local/bin/raport-super-key\n'}
         ))
         self.assertFalse(eng.verify_desert_rpm_integrity(
             lambda _: {'returncode': 1, 'stdout': 'missing     /usr/local/bin/desert-settings\n'}
@@ -202,13 +230,13 @@ class GUIEngineTests(unittest.TestCase):
         self.assertEqual(eng.app_selection([]), [])
 
     def test_missing_mandatory_base_blocks_before_optional_package_commands(self):
-        with patch.object(self.engine, 'target'), patch.object(self.engine, 'base_already_installed', return_value=False), patch.object(eng.core, 'installed_inventory', side_effect=AssertionError('Must not plan apps without Desert')):
+        with patch.object(self.engine, 'target'), patch.object(self.engine, 'base_already_installed', return_value=False), patch.object(eng.core, 'installed_inventory', side_effect=AssertionError('Must not plan apps without RAPort OS')):
             with self.assertRaises(RuntimeError):
                 self.engine.prepare(['firefox'])
         self.assertIsNone(self.engine.prepared)
 
     def test_user_theme_shadow_preserved_and_rejected(self):
-        shadow = self.home / '.themes/DESERT-Dark'
+        shadow = self.home / '.themes/RAPort-Dark'
         shadow.mkdir(parents=True)
         (shadow / 'user.txt').write_text('preserve')
         with self.assertRaisesRegex(RuntimeError, 'menutupi'):
@@ -216,26 +244,29 @@ class GUIEngineTests(unittest.TestCase):
         self.assertEqual((shadow / 'user.txt').read_text(), 'preserve')
 
     def test_shadow_blocks_even_when_original_RPM_supplied(self):
-        (self.home / '.themes/DESERT').mkdir(parents=True)
+        (self.home / '.themes/RAPort').mkdir(parents=True)
         with patch.object(self.engine, 'target'), patch.object(eng.core, 'validate_original', side_effect=AssertionError('Must stop before artifact/package commands')):
             with self.assertRaisesRegex(RuntimeError, 'menutupi'):
                 self.engine.prepare(['firefox'], self.home / 'candidate.rpm')
         self.assertIsNone(self.engine.prepared)
 
-    def test_plan_schema_openh264_swap_and_forbidden_dependency_guard(self):
+    def test_plan_schema_openh264_swap_050_obsoletes_and_forbidden_dependency_guard(self):
         root = self.home / 'stored'
         root.mkdir()
         file = root / 'transaction.json'
         file.write_text(json.dumps({'rpms': [
+            {'nevra': 'raport-os-desktop-0:1.0.0-1.fc45.x86_64', 'action': 'Install'},
+            {'nevra': 'desert-original-evaluation-0:5.5.10-1.fc45.x86_64', 'action': 'Obsoleted'},
             {'nevra': 'openh264-0:2.6.0-2.fc45.x86_64', 'action': 'Install'},
             {'nevra': 'noopenh264-0:2.6.0-5.fc45.x86_64', 'action': 'Remove'},
         ]}))
         rows = eng.inspect_transaction(root)
-        self.assertEqual([r['name'] for r in rows], ['openh264', 'noopenh264'])
+        self.assertEqual([r['name'] for r in rows], ['raport-os-desktop', 'desert-original-evaluation', 'openh264', 'noopenh264'])
 
         for rpms in [
             [{'nevra': 'plasma-desktop-0:6.3.0-1.fc45.x86_64', 'action': 'Install'}],
             [{'nevra': 'tree-0:1-1.fc45.x86_64', 'action': 'Remove'}],
+            [{'nevra': 'desert-original-evaluation-0:5.5.10-1.fc45.x86_64', 'action': 'Remove'}],
             [{'nevra': 'noopenh264-0:2.6.0-5.fc45.x86_64', 'action': 'Remove'}],
             [{'nevra': 'tree-0:1-1.fc45.x86_64', 'action': 'Downgrade'}],
         ]:
@@ -245,7 +276,7 @@ class GUIEngineTests(unittest.TestCase):
 
     def test_prepare_handles_already_installed_packages_without_transaction_json_crash(self):
         fake_inv = {
-            'desert-original-evaluation.x86_64': ['0:5.5.10-1.fc45'],
+            'raport-os-desktop.x86_64': ['0:1.0.0-1.fc45'],
             'unity-gtk3-module.x86_64': ['0:0.0.0-1.fc45'],
             'firefox.x86_64': ['0:158.0.1-2.fc45'],
         }
@@ -258,50 +289,72 @@ class GUIEngineTests(unittest.TestCase):
         self.assertEqual(plan['resolved_transaction'], [])
         self.assertEqual(plan['already_installed_selected'], ['firefox'])
 
-    def test_panel_xfconf_commands_force_array_scale_geometry_and_commit_panels_last(self):
+    def test_3panel_raport_layout_eliminates_panel4_merges_dock_appgrid_and_places_datetime_topright(self):
         panel_xml = self.home / 'xfce4-panel.xml'
         panel_xml.write_text('''<?xml version="1.0" encoding="UTF-8"?>
 <channel name="xfce4-panel" version="1.0">
   <property name="panels" type="array">
     <value type="int" value="1"/>
+    <value type="int" value="2"/>
     <value type="int" value="3"/>
+    <value type="int" value="4"/>
     <property name="panel-1" type="empty">
       <property name="position" type="string" value="p=6;x=0;y=0"/>
       <property name="plugin-ids" type="array">
         <value type="int" value="2"/>
         <value type="int" value="12"/>
+        <value type="int" value="13"/>
+        <value type="int" value="21"/>
+      </property>
+    </property>
+    <property name="panel-2" type="empty">
+      <property name="position" type="string" value="p=8;x=18;y=1052"/>
+      <property name="plugin-ids" type="array">
+        <value type="int" value="17"/>
       </property>
     </property>
     <property name="panel-3" type="empty">
-      <property name="position" type="string" value="p=10;x=958;y=1052"/>
+      <property name="position" type="string" value="p=10;x=960;y=1052"/>
       <property name="autohide-behavior" type="uint" value="1"/>
       <property name="plugin-ids" type="array">
         <value type="int" value="19"/>
+        <value type="int" value="24"/>
+        <value type="int" value="22"/>
       </property>
+    </property>
+    <property name="panel-4" type="empty">
+      <property name="position" type="string" value="p=4;x=1819;y=1051"/>
     </property>
   </property>
   <property name="plugins" type="empty">
     <property name="plugin-2" type="string" value="desert-menu"/>
     <property name="plugin-12" type="string" value="indicator"/>
+    <property name="plugin-13" type="string" value="desert-control-center"/>
+    <property name="plugin-17" type="string" value="desert-weather"/>
     <property name="plugin-19" type="string" value="docklike"/>
+    <property name="plugin-21" type="string" value="desert-datetime"/>
+    <property name="plugin-22" type="string" value="desert-app"/>
+    <property name="plugin-24" type="string" value="separator"/>
   </property>
 </channel>
 ''')
         pdir = self.home / 'plugins'
         pdir.mkdir()
-        (pdir / 'desert-menu.desktop').write_text('[Xfce Panel]\n')
-        (pdir / 'docklike.desktop').write_text('[Xfce Panel]\n')
+        for name in ('desert-menu', 'desert-control-center', 'desert-weather', 'docklike', 'desert-datetime', 'desert-app', 'separator'):
+            (pdir / (name + '.desktop')).write_text('[Xfce Panel]\n')
+
         cmds = eng.build_panel_xfconf_commands(panel_xml, width=1366, height=768, plugin_dir=pdir)
         dock_ids_cmd = next(c for c in cmds if '/panels/panel-3/plugin-ids' in c)
         self.assertIn('-a', dock_ids_cmd)
-        self.assertIn('19', dock_ids_cmd)
+        self.assertEqual([dock_ids_cmd[i + 1] for i, v in enumerate(dock_ids_cmd) if v == '-s'], ['19', '24', '22'])
         top_ids_cmd = next(c for c in cmds if '/panels/panel-1/plugin-ids' in c)
-        self.assertIn('2', top_ids_cmd)
-        self.assertNotIn('12', top_ids_cmd)
+        self.assertEqual([top_ids_cmd[i + 1] for i, v in enumerate(top_ids_cmd) if v == '-s'], ['2', '13', '21'])
         pos_cmd = next(c for c in cmds if '/panels/panel-3/position' in c)
         self.assertEqual(pos_cmd[-1], 'p=10;x=683;y=740')
-        # Atomic panel switch: `/panels` array must be written LAST after all plugin/panel properties!
+        # Panel-4 is completely stripped and `/panels` is committed LAST as [1, 2, 3]:
+        self.assertFalse(any('panel-4' in ' '.join(c) for c in cmds))
         self.assertIn('/panels', cmds[-1])
+        self.assertEqual([cmds[-1][i + 1] for i, v in enumerate(cmds[-1]) if v == '-s'], ['1', '2', '3'])
 
     def test_unknown_stored_schema_fails_closed(self):
         root = self.home / 'stored'
@@ -359,7 +412,7 @@ class GUIEngineTests(unittest.TestCase):
         events = [json.loads(x) for x in (self.engine.journal.directory / 'events.jsonl').read_text().splitlines()]
         self.assertTrue(any(e['event'] == 'explicit_GUI_consent' for e in events))
 
-    def test_desert_theme_applies_and_restores_exact_old_values(self):
+    def test_raport_theme_applies_and_restores_exact_old_values(self):
         original = {(c, p): 'original-' + str(n) for n, (c, p, _) in enumerate(eng.BASE_SETTINGS)}
         values = dict(original)
 
@@ -411,15 +464,16 @@ class GUIEngineTests(unittest.TestCase):
         self.assertEqual(a.read_bytes(), b.read_bytes())
         with zipfile.ZipFile(a) as z:
             self.assertTrue(any(n.endswith('desert_installer_gui.py') for n in z.namelist()))
+            self.assertTrue(any(n.endswith('raport-super-key.c') for n in z.namelist()))
             self.assertTrue(any(n.endswith('TUTORIAL-LENGKAP-LAPTOP-FEDORA-XFCE.md') for n in z.namelist()))
             self.assertFalse(any(n.endswith(('.rpm', '.sealed', '.key')) for n in z.namelist()))
-            manifest = json.loads(z.read('desert-gui-installer-0.5.0/MANIFEST.json'))
-            self.assertTrue(manifest['mandatory_Desert'])
+            manifest = json.loads(z.read('raport-os-gui-installer-1.0.0/MANIFEST.json'))
+            self.assertTrue(manifest['mandatory_RAPort_OS'])
             self.assertTrue(manifest['universal_fedora_xfce_laptop_ready'])
             self.assertFalse(manifest['private_original_assets_included'])
             unpack = self.home / 'unpacked'
             z.extractall(unpack)
-        extracted = unpack / 'desert-gui-installer-0.5.0'
+        extracted = unpack / 'raport-os-gui-installer-1.0.0'
         with patch.object(bundle, 'ROOT', extracted):
             c = self.home / 'rebuilt.zip'
             bundle.build(c, commit, 48113014493)

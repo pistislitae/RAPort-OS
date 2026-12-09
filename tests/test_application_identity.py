@@ -4,8 +4,8 @@ from unittest.mock import patch
 spec=importlib.util.spec_from_file_location('application_identity',Path(__file__).resolve().parents[1]/'scripts/application_identity.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 class ApplicationIdentity(unittest.TestCase):
     def fixture(self,base):
-        home=base/'home';apps=base/'apps';icons=base/'icons';apps.mkdir();home.mkdir();(icons/'DESERT-Dark/scalable/apps').mkdir(parents=True);(icons/'hicolor/scalable/apps').mkdir(parents=True)
-        (icons/'DESERT-Dark/scalable/apps/com.example.Editor.svg').write_text('<svg/>');(icons/'hicolor/scalable/apps/native-other.svg').write_text('<svg/>')
+        home=base/'home';apps=base/'apps';icons=base/'icons';apps.mkdir();home.mkdir();(icons/'RAPort-Dark/scalable/apps').mkdir(parents=True);(icons/'hicolor/scalable/apps').mkdir(parents=True)
+        (icons/'RAPort-Dark/scalable/apps/com.example.Editor.svg').write_text('<svg/>');(icons/'hicolor/scalable/apps/native-other.svg').write_text('<svg/>')
         (apps/'com.example.Editor.desktop').write_text('[Desktop Entry]\nType=Application\nName=Editor\nExec=example-editor %U\nIcon=native-editor\nStartupWMClass=ExampleEditor\nActions=New;\n[Desktop Action New]\nName=New window\nExec=example-editor --new\n')
         (apps/'other.desktop').write_text('[Desktop Entry]\nType=Application\nName=Other\nExec=other\nIcon=native-other\n')
         pin=home/'.config/xfce4/panel/docklike-1.rc';pin.parent.mkdir(parents=True);pin.write_bytes(b'[user]\r\npinned=example-editor;other;\r\niconSize=54\r\n')
@@ -14,7 +14,10 @@ class ApplicationIdentity(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             home,apps,icons,pin=self.fixture(Path(t));p=m.make_plan(home,[apps],[icons]);rows={x['desktop_id']:x for x in p['applications']}
             self.assertEqual(rows['com.example.Editor.desktop']['icon_source'],'custom-theme-exact-application-identity')
-            self.assertTrue(rows['com.example.Editor.desktop']['selected_icon'].endswith('com.example.Editor.svg'))
+            self.assertEqual(rows['com.example.Editor.desktop']['selected_icon'],'com.example.Editor')
+            self.assertTrue(rows['com.example.Editor.desktop']['resolved_icon_path'].endswith('com.example.Editor.svg'))
+            self.assertIn('Icon=com.example.Editor\n',p['changes']['.local/share/applications/com.example.Editor.desktop'])
+            self.assertNotIn('Icon=/',p['changes']['.local/share/applications/com.example.Editor.desktop'])
             self.assertEqual(rows['other.desktop']['selected_icon'],'native-other');self.assertEqual(rows['other.desktop']['icon_source'],'native-application-icon')
             self.assertTrue(p['all_pins_resolved']);self.assertFalse(p['manual_per_app_mapping']);self.assertIn('[Desktop Action New]',p['changes']['.local/share/applications/com.example.Editor.desktop'])
     def test_missing_or_ambiguous_identity_never_chooses_first_or_generic(self):
@@ -54,14 +57,14 @@ class ApplicationIdentity(unittest.TestCase):
     def test_theme_inheritance_resolves_custom_parent_and_avoids_cycles(self):
         with tempfile.TemporaryDirectory() as t:
             home,apps,icons,pin=self.fixture(Path(t))
-            (icons/'DESERT-Dark/index.theme').write_text('[Icon Theme]\nInherits=ParentTheme\n')
+            (icons/'RAPort-Dark/index.theme').write_text('[Icon Theme]\nInherits=ParentTheme\n')
             (icons/'ParentTheme/scalable/apps').mkdir(parents=True)
-            (icons/'ParentTheme/index.theme').write_text('[Icon Theme]\nInherits=DESERT-Dark,hicolor\n')
+            (icons/'ParentTheme/index.theme').write_text('[Icon Theme]\nInherits=RAPort-Dark,hicolor\n')
             (icons/'ParentTheme/scalable/apps/native-editor.svg').write_text('<svg/>')
             # Remove active icon so only the declared parent can satisfy the request.
-            (icons/'DESERT-Dark/scalable/apps/com.example.Editor.svg').unlink()
+            (icons/'RAPort-Dark/scalable/apps/com.example.Editor.svg').unlink()
             plan=m.make_plan(home,[apps],[icons]);row=next(x for x in plan['applications'] if x['desktop_id']=='com.example.Editor.desktop')
-            self.assertIn('ParentTheme',plan['theme_inheritance']);self.assertIn('/ParentTheme/',row['selected_icon'])
+            self.assertIn('ParentTheme',plan['theme_inheritance']);self.assertIn('/ParentTheme/',row['resolved_icon_path']);self.assertEqual(row['selected_icon'],'native-editor')
             self.assertEqual(len(plan['theme_inheritance']),len(set(plan['theme_inheritance'])))
     def test_active_icon_precedes_inherited_higher_resolution_and_alias_is_real(self):
         with tempfile.TemporaryDirectory() as t:

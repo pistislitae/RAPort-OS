@@ -16,23 +16,57 @@ defaults:
     shell: bash
 jobs:
   checks:
-    runs-on: ubuntu-24.04 # GitHub host VM only; every command below runs inside Fedora.
+    runs-on: ubuntu-24.04 # GitHub host VM only; every command below runs inside Fedora 45.
     container:
       image: fedora:45
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Install tools inside Fedora 45
-        run: dnf -y install git-core python3 python3-cairosvg findutils
+        run: >-
+          dnf -y install git-core python3 python3-cairosvg python3-pillow python3-gobject
+          gtk3 librsvg2 xorg-x11-server-Xvfb dbus-x11 gcc libX11-devel libXi-devel findutils shadow-utils util-linux
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Syntax, security, and unit checks in Fedora
+      - name: Syntax, security, and unit checks in Fedora 45
         run: |
           cat /etc/os-release
           python3 -m compileall -q scripts src ci tests
           find scripts ci -name '*.sh' -print0 | xargs -0 -n1 bash -n
           python3 scripts/check_repository.py
           python3 -m unittest discover -s tests -v
+      - name: Live Fedora 45 DNF5 0.5.0->1.0.0 RPM upgrade, GTK3 icon resolution, Super-key XInput2 & GUI smoke
+        run: |
+          set -euo pipefail
+          gcc -O2 -Wall -Wextra -std=gnu11 src/raport_super_key/raport-super-key.c -o /tmp/raport-super-key -lX11 -lXi
+          strip -s /tmp/raport-super-key
+          xvfb-run -a /tmp/raport-super-key --self-test
+          python3 ci/build_raport_rpm.py --synthetic-smoke-dir /tmp/raport-smoke --super-key-elf /tmp/raport-super-key
+          dnf5 install -y --setopt=localpkg_gpgcheck=0 --setopt=install_weak_deps=False /tmp/raport-smoke/desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm
+          rpm -q desert-original-evaluation
+          dnf5 install -y --setopt=localpkg_gpgcheck=0 --setopt=install_weak_deps=False /tmp/raport-smoke/raport-os-desktop-1.0.0-1.fc45.x86_64.rpm
+          rpm -q raport-os-desktop
+          if rpm -q desert-original-evaluation >/dev/null 2>&1; then
+            echo "ERROR: desert-original-evaluation was not obsoleted by raport-os-desktop" >&2
+            exit 1
+          fi
+          test "$(rpm -q --qf '%{NAME}' --whatprovides desert-original-evaluation)" = "raport-os-desktop"
+          useradd -m smokeuser
+          runuser -u smokeuser -- rpm -V raport-os-desktop
+          runuser -u smokeuser -- test -r /usr/local/bin/desert.conf
+          runuser -u smokeuser -- xvfb-run -a -s '-screen 0 1280x900x24' dbus-run-session -- python3 -c '
+          import gi
+          gi.require_version("Gtk", "3.0")
+          from gi.repository import Gtk
+          theme = Gtk.IconTheme.new()
+          theme.set_custom_theme("RAPort-Dark")
+          for icon_name in ("raport-logo", "desert-logo", "desert-control-center", "raport-control-center", "desert-app", "raport-app"):
+              pb = theme.load_icon(icon_name, 24, 0)
+              assert pb is not None and pb.get_width() > 0, f"Failed to load {icon_name}"
+          print("GTK3_ICON_THEME_VERIFIED_OK")
+          '
+          runuser -u smokeuser -- xvfb-run -a -s '-screen 0 1280x900x24' dbus-run-session -- python3 scripts/desert_installer_gui.py --smoke --capture /tmp/raport-gui-smoke.png
+          test -s /tmp/raport-gui-smoke.png
 
   laptop-provider-metadata:
     if: inputs.audit_laptop_providers == true

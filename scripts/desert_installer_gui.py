@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Native GTK3 GUI Installer (0.5.0) for Fedora XFCE / DNF5 laptops:
-Mandatory full DESERT desktop setup + optional user-selectable DNF5 apps.
+"""Native GTK3 GUI Installer (1.0.0) for RAPort OS on Fedora XFCE / DNF5 laptops:
+Mandatory full RAPort OS 3-panel desktop setup + optional user-selectable DNF5 apps.
 """
 import argparse
 import json
@@ -37,27 +37,30 @@ def main():
     gi.require_version('Gtk', '3.0')
     gi.require_version('Gdk', '3.0')
     from gi.repository import Gtk, Gdk, GLib
-    from desert_installer_engine import Engine, APPS, VERSION
+    from desert_installer_engine import (
+        Engine, APPS, VERSION, BASE_RPM_PACKAGE, LEGACY_BASE_RPM_PACKAGE,
+    )
 
-    GLib.set_prgname('desert-installer')
+    GLib.set_prgname('raport-os-installer')
     errors = []
     ready = {'busy': False, 'plan': False}
     installed_names = set() if args.smoke else query_installed_names()
 
-    window = Gtk.Window(title=f'DESERT Installer {VERSION} — Fedora 45 XFCE / DNF5')
+    window = Gtk.Window(title=f'RAPort OS Installer {VERSION} — Fedora 45+ XFCE / DNF5')
     window.set_default_size(1160, 800)
     root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
     root.set_border_width(18)
     window.add(root)
 
     title = Gtk.Label(xalign=0)
-    title.set_markup(f'<span size="xx-large" weight="bold">DESERT Installer {VERSION}</span>  •  Fedora 45 XFCE / DNF5')
+    title.set_markup(f'<span size="xx-large" weight="bold">RAPort OS Installer {VERSION}</span>  •  Fedora 45+ XFCE / DNF5')
     root.pack_start(title, False, False, 0)
 
     warning = Gtk.Label(
         label=(
-            'Desktop DESERT (Tema GTK, Ikon, Kursur, Font, Wallpaper, XFWM4 & 4-Panel Docklike) diterapkan secara WAJIB.\n'
-            'Aplikasi tambahan di bawah bersifat OPSIONAL (bebas dipilih) dan dipasang dalam satu transaksi DNF5 tanpa menghapus paket lama Anda.'
+            'Desktop RAPort OS 1.0.0 (Tema RAPort-Dark, Ikon Vektor Tajam, Kompositor Sudut Membulat, Tombol Super App Grid,\n'
+            'serta 3-Panel Harmonis: Top Bar Control Center+Tanggal/Jam & Dock Tengah Menyatu) diterapkan secara WAJIB.\n'
+            'Aplikasi tambahan di bawah bersifat OPSIONAL (bebas dipilih) dalam satu transaksi DNF5 tanpa menghapus paket lama Anda.'
         ),
         xalign=0,
     )
@@ -65,25 +68,27 @@ def main():
     root.pack_start(warning, False, False, 0)
 
     base = Gtk.CheckButton(
-        label='WAJIB — Desktop DESERT Lengkap: Tema DESERT-Dark, Ikon, Kursur, Font, Wallpaper, XFWM4 & 4-Panel Docklike'
+        label='WAJIB — Desktop RAPort OS 1.0.0 Lengkap: Tema RAPort-Dark, Ikon Vektor, Tombol Super & Tata Letak 3-Panel Harmonis'
     )
     base.set_active(True)
     base.set_sensitive(False)
     root.pack_start(base, False, False, 0)
 
     file_row = Gtk.Box(spacing=10)
-    file_row.pack_start(Gtk.Label(label='Paket RPM Basis DESERT (otomatis terisi dari folder base/):'), False, False, 0)
-    chooser = Gtk.FileChooserButton(title='Pilih desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm', action=Gtk.FileChooserAction.OPEN)
+    file_row.pack_start(Gtk.Label(label='Paket RPM Basis RAPort OS (otomatis terisi dari folder base/):'), False, False, 0)
+    chooser = Gtk.FileChooserButton(title='Pilih raport-os-desktop-1.0.0-1.fc45.x86_64.rpm', action=Gtk.FileChooserAction.OPEN)
     filt = Gtk.FileFilter()
     filt.set_name('RPM (*.rpm)')
     filt.add_pattern('*.rpm')
     chooser.add_filter(filt)
-    bundled_base = Path(__file__).resolve().parents[1] / 'base/desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm'
+    bundled_base = Path(__file__).resolve().parents[1] / 'base/raport-os-desktop-1.0.0-1.fc45.x86_64.rpm'
     if bundled_base.is_file():
         chooser.set_filename(str(bundled_base))
     file_row.pack_start(chooser, True, True, 0)
-    if 'desert-original-evaluation' in installed_names:
+    if BASE_RPM_PACKAGE in installed_names:
         file_row.pack_start(Gtk.Label(label='[Sudah terpasang di sistem]'), False, False, 0)
+    elif LEGACY_BASE_RPM_PACKAGE in installed_names:
+        file_row.pack_start(Gtk.Label(label='[Siap upgrade otomatis dari 0.5.0]'), False, False, 0)
     root.pack_start(file_row, False, False, 0)
 
     paned = Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL)
@@ -136,7 +141,7 @@ def main():
     row = Gtk.Box(spacing=10)
     spinner = Gtk.Spinner()
     plan_button = Gtk.Button(label='1. Periksa & buat rencana')
-    install_button = Gtk.Button(label='2. Pasang pilihan + terapkan DESERT')
+    install_button = Gtk.Button(label='2. Pasang pilihan + terapkan RAPort OS')
     install_button.set_sensitive(False)
     export_button = Gtk.Button(label='Ekspor log ZIP')
     restore_button = Gtk.Button(label='Pulihkan tema & panel')
@@ -163,7 +168,7 @@ def main():
         engine = Engine(notify=append)
         footer.set_text(
             'Direktori log & cadangan lokal: ' + str(engine.journal.directory) +
-            '\nCatatan: Setelah pemasangan selesai, tampilan DESERT aktif langsung; disarankan Logout & Login sekali agar Global Menu aktif penuh.'
+            '\nCatatan: Setelah pemasangan selesai, Desktop RAPort OS, sudut membulat & tombol Super aktif langsung; disarankan Logout & Login sekali untuk Global Menu penuh.'
         )
     except Exception as error:
         dialog = Gtk.MessageDialog(
@@ -244,14 +249,14 @@ def main():
         def done(result):
             tx_rows = result['resolved_transaction']
             if tx_rows:
-                append(f'\n=== RINGKASAN TRANSAKSI DNF5 ({len(tx_rows)} paket) ===')
+                append(f'\n=== RINGKASAN TRANSAKASAN DNF5 ({len(tx_rows)} paket) ===')
                 append(json.dumps(tx_rows, indent=2))
                 status.set_text(
-                    f'Rencana siap ({len(tx_rows)} perubahan paket). Tinjau daftar di log, lalu klik "2. Pasang pilihan + terapkan DESERT".'
+                    f'Rencana siap ({len(tx_rows)} perubahan paket). Tinjau daftar di log, lalu klik "2. Pasang pilihan + terapkan RAPort OS".'
                 )
             else:
-                append('\n=== RINGKASAN RENCANA: Semua paket sudah terpasang; siap menerapkan profil penuh desktop DESERT ===')
-                status.set_text('Rencana siap (tanpa unduhan paket tambahan). Klik "2. Pasang pilihan + terapkan DESERT".')
+                append('\n=== RINGKASAN RENCANA: Semua paket sudah terpasang; siap menerapkan profil penuh desktop RAPort OS ===')
+                status.set_text('Rencana siap (tanpa unduhan paket tambahan). Klik "2. Pasang pilihan + terapkan RAPort OS".')
 
         work(lambda: engine.prepare(selected, rpm), done)
 
@@ -259,11 +264,11 @@ def main():
         dialog = Gtk.MessageDialog(
             transient_for=window, modal=True, message_type=Gtk.MessageType.QUESTION,
             buttons=Gtk.ButtonsType.OK_CANCEL,
-            text='Pasang paket yang direncanakan dan terapkan Desktop DESERT sekarang?',
+            text='Pasang paket yang direncanakan dan terapkan Desktop RAPort OS 1.0.0 sekarang?',
         )
         dialog.format_secondary_text(
             'Satu konfirmasi ini mengizinkan eksekusi satu transaksi DNF5 yang baru saja Anda tinjau (melalui dialog sandi PolicyKit standar) '
-            'serta penerapan penuh Tema, Ikon, Kursur, Font, Wallpaper, XFWM4, dan 4-Panel Docklike DESERT.\n'
+            'serta penerapan penuh Tema RAPort-Dark, Ikon Vektor, Kursur, Font, Wallpaper, Sudut Membulat, Tombol Super, dan 3-Panel Harmonis RAPort OS.\n'
             'Cadangan konfigurasi XFCE Anda disimpan otomatis di theme-backup.json dan dapat dipulihkan kapan saja.'
         )
         response = dialog.run()
@@ -272,7 +277,7 @@ def main():
             work(
                 lambda: engine.install(consent=True),
                 lambda result: status.set_text(
-                    'SELESAI (' + engine.report['status'] + ') — Desktop DESERT berhasil diterapkan! Silakan Logout & Login sekali untuk mengaktifkan Global Menu sesi penuh.'
+                    'SELESAI (' + engine.report['status'] + ') — Desktop RAPort OS 1.0.0 berhasil diterapkan! Silakan Logout & Login sekali untuk mengaktifkan Global Menu sesi penuh.'
                 ),
             )
 
@@ -285,7 +290,7 @@ def main():
             action=Gtk.FileChooserAction.SAVE,
         )
         dialog.add_buttons(Gtk.STOCK_CANCEL, Gtk.ResponseType.CANCEL, Gtk.STOCK_SAVE, Gtk.ResponseType.OK)
-        dialog.set_current_name('desert-installer-log.zip')
+        dialog.set_current_name('raport-os-installer-log.zip')
         dialog.set_do_overwrite_confirmation(True)
         if dialog.run() == Gtk.ResponseType.OK:
             destination = Path(dialog.get_filename())
@@ -378,7 +383,7 @@ def main():
 
 if __name__ == '__main__':
     try:
-        raise SystemExit(main())
-    except ImportError as error:
-        print('Butuh Python GI/GTK3 native Fedora (python3-gobject & gtk3):', error, file=sys.stderr)
-        raise SystemExit(2)
+        sys.exit(main())
+    except Exception as exc:
+        print('ERROR:', exc, file=sys.stderr)
+        sys.exit(2)

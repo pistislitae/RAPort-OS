@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Universal XFCE/DNF5 GUI installer engine (0.5.0) for Fedora XFCE X11 laptops.
-Applies mandatory DESERT desktop profile + optional native DNF5 applications
-in one reviewed stored transaction with normal PolicyKit authentication.
+"""Universal XFCE/DNF5 GUI installer engine (1.0.0) for RAPort OS on Fedora XFCE X11 laptops.
+Applies mandatory RAPort OS desktop profile (3-panel unified Docklike + App Grid, top-right
+Control Center + DateTime, RAPort-Dark GTK/XFWM4/Icon theme, picom rounded-glass compositor,
+and XInput2 Super-key launcher) + optional native DNF5 applications in one reviewed stored
+transaction with normal PolicyKit authentication.
 """
 import base64
 import fnmatch
@@ -19,7 +21,9 @@ import uuid
 import xml.etree.ElementTree as ET
 import laptop_installer as core
 
-VERSION = '0.5.0'
+VERSION = '1.0.0'
+BASE_RPM_PACKAGE = 'raport-os-desktop'
+LEGACY_BASE_RPM_PACKAGE = 'desert-original-evaluation'
 
 # Exclude only competing desktop sessions & display managers so legitimate shared
 # libraries already installed on Fedora XFCE (e.g. mate-desktop-libs for atril,
@@ -64,27 +68,28 @@ CISCO_REPO_PATHS = (
 )
 
 BASE_SETTINGS = [
-    ('xsettings', '/Net/ThemeName', 'DESERT-Dark'),
-    ('xsettings', '/Net/IconThemeName', 'DESERT-Dark'),
-    ('xfwm4', '/general/theme', 'DESERT-Dark'),
+    ('xsettings', '/Net/ThemeName', 'RAPort-Dark'),
+    ('xsettings', '/Net/IconThemeName', 'RAPort-Dark'),
+    ('xfwm4', '/general/theme', 'RAPort-Dark'),
 ]
 
-DESERT_XFCONF_SETTINGS = [
-    ('xsettings', '/Net/ThemeName', 'string', 'DESERT-Dark'),
-    ('xsettings', '/Net/IconThemeName', 'string', 'DESERT-Dark'),
+RAPORT_XFCONF_SETTINGS = [
+    ('xsettings', '/Net/ThemeName', 'string', 'RAPort-Dark'),
+    ('xsettings', '/Net/IconThemeName', 'string', 'RAPort-Dark'),
+    ('xsettings', '/Net/FallbackIconTheme', 'string', 'Adwaita'),
     ('xsettings', '/Net/SoundThemeName', 'string', 'desert'),
-    ('xsettings', '/Gtk/CursorThemeName', 'string', 'DESERT'),
-    ('xsettings', '/Gtk/CursorThemeSize', 'int', '16'),
+    ('xsettings', '/Gtk/CursorThemeName', 'string', 'RAPort-White'),
+    ('xsettings', '/Gtk/CursorThemeSize', 'int', '24'),
     ('xsettings', '/Gtk/DecorationLayout', 'string', 'close,minimize,maximize:'),
-    ('xsettings', '/Gtk/FontName', 'string', 'DESERT 12'),
-    ('xsettings', '/Gtk/MonospaceFontName', 'string', 'Monospace 12'),
+    ('xsettings', '/Gtk/FontName', 'string', 'DESERT 11'),
+    ('xsettings', '/Gtk/MonospaceFontName', 'string', 'Monospace 11'),
     ('xsettings', '/Gtk/DialogsUseHeader', 'bool', 'false'),
     ('xsettings', '/Gtk/MenuImages', 'bool', 'true'),
     ('xsettings', '/Gtk/ButtonImages', 'bool', 'true'),
     ('xsettings', '/Xfce/SyncThemes', 'bool', 'true'),
-    ('xfwm4', '/general/theme', 'string', 'DESERT-Dark'),
+    ('xfwm4', '/general/theme', 'string', 'RAPort-Dark'),
     ('xfwm4', '/general/button_layout', 'string', 'CHM|'),
-    ('xfwm4', '/general/title_font', 'string', 'DESERT Medium 12'),
+    ('xfwm4', '/general/title_font', 'string', 'DESERT Medium 11'),
     ('xfwm4', '/general/title_alignment', 'string', 'center'),
     ('xfwm4', '/general/borderless_maximize', 'bool', 'true'),
     ('xfwm4', '/general/titleless_maximize', 'bool', 'true'),
@@ -92,9 +97,10 @@ DESERT_XFCONF_SETTINGS = [
     ('xfwm4', '/general/tile_on_move', 'bool', 'true'),
     ('xfwm4', '/general/snap_to_border', 'bool', 'true'),
     ('xfwm4', '/general/use_compositing', 'bool', 'true'),
-    ('xfce4-notifyd', '/theme', 'string', 'DESERT'),
+    ('xfce4-notifyd', '/theme', 'string', 'RAPort'),
     ('xfce4-notifyd', '/notify-location', 'uint', '2'),
 ]
+DESERT_XFCONF_SETTINGS = RAPORT_XFCONF_SETTINGS
 
 STATIC_PROFILE_RELPATHS = [
     '.config/skippy-xd/skippy-xd.rc',
@@ -105,17 +111,94 @@ STATIC_PROFILE_RELPATHS = [
     '.config/xfce4/panel/wckbuttons-3.rc',
 ]
 
+GENERATED_USER_FILES = {
+    '.config/gtk-3.0/settings.ini': (
+        0o644,
+        '[Settings]\n'
+        'gtk-theme-name=RAPort-Dark\n'
+        'gtk-icon-theme-name=RAPort-Dark\n'
+        'gtk-fallback-icon-theme=Adwaita\n'
+        'gtk-cursor-theme-name=RAPort-White\n'
+        'gtk-cursor-theme-size=24\n'
+        'gtk-font-name=DESERT 11\n'
+        'gtk-application-prefer-dark-theme=1\n'
+        'gtk-menu-images=1\n'
+        'gtk-button-images=1\n'
+        'gtk-decoration-layout=close,minimize,maximize:\n',
+    ),
+    '.config/desert-menu/config.ini': (
+        0o644,
+        '[Icons]\n'
+        'plugin=raport-logo\n\n'
+        '[Commands]\n'
+        'settings=desert-settings\n'
+        'suspend=desert-session-comand suspend\n'
+        'restart=desert-session-comand restart\n'
+        'shutdown=desert-session-comand shutdown\n'
+        'logout=desert-session-comand logout\n'
+        'lockscreen=xflock4\n',
+    ),
+    '.config/desert-control-center/config.ini': (
+        0o644,
+        '[ControlCenter]\n'
+        'sound_settings_cmd=pavucontrol\n'
+        'network_settings_cmd=nm-connection-editor\n'
+        'bluetooth_settings_cmd=blueman-manager\n'
+        'display_settings_cmd=xfce4-display-settings\n'
+        'user_settings_cmd=desert-user-admin\n'
+        'settings_cmd=desert-settings\n'
+        'lock_cmd=xflock4\n',
+    ),
+    '.config/autostart/raport-super-key.desktop': (
+        0o644,
+        '[Desktop Entry]\n'
+        'Type=Application\n'
+        'Name=RAPort Super Key App Launcher\n'
+        'Comment=Open RAPort App Grid on bare Super key press\n'
+        'Exec=/usr/local/bin/raport-super-key\n'
+        'Icon=raport-logo\n'
+        'Terminal=false\n'
+        'OnlyShowIn=XFCE;\n'
+        'X-GNOME-Autostart-enabled=true\n',
+    ),
+    '.config/autostart/raport-picom.desktop': (
+        0o644,
+        '[Desktop Entry]\n'
+        'Type=Application\n'
+        'Name=RAPort Rounded Glass Compositor\n'
+        'Comment=Rounded corners and dock/panel shadows for RAPort OS\n'
+        'Exec=/usr/local/bin/desert-picom\n'
+        'Icon=raport-logo\n'
+        'Terminal=false\n'
+        'OnlyShowIn=XFCE;\n'
+        'X-GNOME-Autostart-enabled=true\n',
+    ),
+}
+
 ALLOWED_RESTORE_CHANNELS = {'xsettings', 'xfwm4', 'xfce4-notifyd', 'xfce4-desktop', 'xfce4-panel'}
 
-# /usr/local/bin/desert.conf in desert-original-evaluation 5.5.10 is 0600 root:root, so
-# unprivileged `rpm -V` reports `..?...... /usr/local/bin/desert.conf` (unreadable digest).
+# Tolerate benign `rpm -V` output for %config /etc/lsb-release or legacy 0600 desert.conf in tests.
 NONROOT_RPM_VERIFY_ALLOW = re.compile(
-    r'\.[.M][.?]\.{5,7}\s+(?:[cdglrsu]\s+)?/usr/local/bin/desert\.conf\Z'
+    r'(?:\.[.M][.?]\.{5,7}\s+(?:[cdglrsu]\s+)?/usr/local/bin/desert\.conf|[.SM5DLUGTP?]{8,9}\s+c\s+/etc/lsb-release)\Z'
+)
+
+LEGACY_GLOBALMENU_XINITRC = (
+    '#!/bin/sh\n'
+    '# DESERT GUI Installer globalmenu session wrapper v1\n'
+    'if [ -f /usr/lib64/gtk-3.0/modules/libunity-gtk-module.so ]; then\n'
+    '  export GTK_MODULES="${GTK_MODULES:+$GTK_MODULES:}unity-gtk-module"\n'
+    '  export UBUNTU_MENUPROXY=1\n'
+    'elif [ -f /usr/lib64/gtk-3.0/modules/libappmenu-gtk-module.so ]; then\n'
+    '  export GTK_MODULES="${GTK_MODULES:+$GTK_MODULES:}appmenu-gtk-module"\n'
+    '  export UBUNTU_MENUPROXY=1\n'
+    'fi\n'
+    'exec /etc/xdg/xfce4/xinitrc "$@"\n'
 )
 
 GLOBALMENU_XINITRC = (
     '#!/bin/sh\n'
-    '# DESERT GUI Installer globalmenu session wrapper v1\n'
+    '# RAPort OS globalmenu & branding session wrapper v2\n'
+    'export RAPORT_BRAND_UI=1\n'
     'if [ -f /usr/lib64/gtk-3.0/modules/libunity-gtk-module.so ]; then\n'
     '  export GTK_MODULES="${GTK_MODULES:+$GTK_MODULES:}unity-gtk-module"\n'
     '  export UBUNTU_MENUPROXY=1\n'
@@ -143,6 +226,8 @@ DNF5_REPAIR_SCRIPT = (
     '                if fp.name != "tempfiles.json" and not fp.name.endswith(".lock"):\n'
     '                    os.chmod(fp, 0o644)\n'
 )
+
+SAFE_ICON_STEM_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}\Z')
 
 
 def forbidden(name):
@@ -203,17 +288,62 @@ def dnf5_state_unreadable(sysimage=Path('/usr/lib/sysimage/libdnf5')):
     return False
 
 
-def verify_desert_rpm_integrity(run_fn):
-    """Verify installed desert-original-evaluation RPM files as an unprivileged user.
-    Tolerates only the expected non-root unreadable digest on 0600 /usr/local/bin/desert.conf.
-    """
-    res = run_fn(['/usr/bin/rpm', '-V', 'desert-original-evaluation'])
+def verify_desert_rpm_integrity(run_fn, pkg_name=BASE_RPM_PACKAGE):
+    """Verify installed RAPort OS base RPM files as an unprivileged user."""
+    res = run_fn(['/usr/bin/rpm', '-V', pkg_name])
     if res['returncode'] == 0:
         return True
     lines = [ln.strip() for ln in res.get('stdout', '').splitlines() if ln.strip()]
     if not lines:
         return False
     return all(NONROOT_RPM_VERIFY_ALLOW.fullmatch(ln) is not None for ln in lines)
+
+
+def sanitize_user_desktop_icons(home):
+    """Rewrite stale 0.5.0 absolute Icon=/usr/share/icons/.../<stem>.svg lines in
+    ~/.local/share/applications/*.desktop into themed stems so libdesertapp.so
+    (`gtk_image_new_from_icon_name`) renders every icon cleanly in the App Grid.
+    Returns backup records so rollback remains lossless.
+    """
+    apps_dir = Path(home) / '.local/share/applications'
+    if not apps_dir.is_dir() or apps_dir.is_symlink():
+        return []
+    modified = []
+    for entry in sorted(apps_dir.glob('*.desktop')):
+        if entry.is_symlink() or not entry.is_file():
+            continue
+        if entry.name == 'desert-power-tools.desktop':
+            continue
+        raw = entry.read_bytes()
+        text = raw.decode('utf-8', 'replace')
+        changed = False
+        new_lines = []
+        for line in text.splitlines(keepends=True):
+            stripped = line.rstrip('\r\n')
+            eol = line[len(stripped):] or '\n'
+            if stripped.startswith('Icon=/') and (
+                '/share/icons/' in stripped or '/share/pixmaps/' in stripped
+            ):
+                val = stripped.split('=', 1)[1].strip()
+                p = Path(val)
+                if p.suffix.lower() in {'.svg', '.png', '.xpm'} and SAFE_ICON_STEM_RE.fullmatch(p.stem):
+                    new_lines.append(f'Icon={p.stem}{eol}')
+                    changed = True
+                    continue
+            new_lines.append(line)
+        if changed:
+            new_bytes = ''.join(new_lines).encode('utf-8')
+            rel = entry.relative_to(Path(home)).as_posix()
+            old_mode = stat.S_IMODE(entry.stat().st_mode)
+            core.atomic(entry, new_bytes, mode=old_mode or 0o644)
+            modified.append({
+                'relpath': rel,
+                'existed': True,
+                'before_b64': base64.b64encode(raw).decode('ascii'),
+                'mode': old_mode or 0o644,
+                'applied_sha256': hashlib.sha256(new_bytes).hexdigest(),
+            })
+    return modified
 
 
 def normalize_stored_permissions(stored_root):
@@ -360,6 +490,10 @@ def inspect_transaction(root, require_package_files=False):
         r['name'] == 'openh264' and r['action'].lower() in {'install', 'upgrade', 'reinstall'}
         for r in parsed
     )
+    installing_raport_base = any(
+        r['name'] == BASE_RPM_PACKAGE and r['action'].lower() in {'install', 'upgrade', 'reinstall'}
+        for r in parsed
+    )
     for row in parsed:
         name = row['name']
         action = row['action'].lower()
@@ -369,6 +503,9 @@ def inspect_transaction(root, require_package_files=False):
             continue
         # Allow Fedora's stub noopenh264 placeholder to be replaced by real Cisco openh264.
         if name == 'noopenh264' and action in {'remove', 'obsoleted'} and installing_openh264:
+            continue
+        # Allow 0.5.0 legacy desert-original-evaluation package to be cleanly obsoleted by raport-os-desktop 1.0.0.
+        if name == LEGACY_BASE_RPM_PACKAGE and action in {'remove', 'obsoleted', 'replaced'} and installing_raport_base:
             continue
         raise ValueError('Unapproved package action: ' + row['action'] + ' (' + name + ')')
     return parsed
@@ -410,7 +547,10 @@ def build_panel_xfconf_commands(
     plugin_dir=Path('/usr/share/xfce4/panel/plugins'),
     xfdashboard_bin=Path('/usr/bin/xfdashboard'),
 ):
-    """Convert DESERT xfce4-panel.xml into ordered xfconf-query commands adapted to screen size & installed plugins.
+    """Convert RAPort OS 3-panel xfce4-panel.xml into ordered xfconf-query commands adapted to screen size.
+    - panel-1 (top bar): R menu, window controls, global menu, tray, Control Center + DateTime at top-right
+    - panel-2 (bottom-left pill): xfdashboard overview + weather
+    - panel-3 (bottom-center unified dock): Docklike + vertical divider + App Grid launcher
     Writes plugin and panel definitions FIRST and switches `/panels` LAST so xfconfd never exposes half-built panels.
     """
     tree = ET.parse(panel_xml_path)
@@ -434,9 +574,8 @@ def build_panel_xfconf_commands(
 
     positions = {
         'panel-1': f'p=6;x={width // 2};y=14',
-        'panel-2': f'p=8;x=14;y={max(64, height - 33)}',
+        'panel-2': f'p=8;x=18;y={max(64, height - 28)}',
         'panel-3': f'p=10;x={width // 2};y={max(64, height - 28)}',
-        'panel-4': f'p=4;x={max(100, width - 101)};y={max(64, height - 29)}',
     }
 
     def emit_node(node, prefix):
@@ -482,9 +621,11 @@ def build_panel_xfconf_commands(
                 emit_node(child, f'/plugins/plugin-{pid}')
 
     for pnode in panels_prop.findall('./property'):
+        if pnode.get('name') == 'panel-4':
+            continue
         emit_node(pnode, '/panels')
 
-    panel_ids = [v.get('value') for v in panels_prop.findall('./value') if v.get('value')]
+    panel_ids = [v.get('value') for v in panels_prop.findall('./value') if v.get('value') and v.get('value') != '4']
     if panel_ids:
         cmd = ['/usr/bin/xfconf-query', '-c', 'xfce4-panel', '-p', '/panels', '-n', '-a']
         for pid in panel_ids:
@@ -528,7 +669,7 @@ class Engine:
             core.fcntl.flock(self.lock, core.fcntl.LOCK_EX | core.fcntl.LOCK_NB)
         except Exception:
             self.lock.close()
-            raise RuntimeError('Pemasang GUI DESERT lain masih aktif')
+            raise RuntimeError('Pemasang GUI RAPort OS lain masih aktif')
         self.notify = notify or (lambda text: None)
         self.journal = core.Journal(
             base / (time.strftime('%Y%m%dT%H%M%S') + '-' + uuid.uuid4().hex[:8]),
@@ -537,6 +678,7 @@ class Engine:
         self.report = {
             'version': VERSION,
             'status': 'opened',
+            'mandatory_raport_os': True,
             'mandatory_desert': True,
             'backend': 'DNF5 only',
             'flatpak_used': False,
@@ -643,13 +785,15 @@ class Engine:
 
     def validate_shadows(self):
         for suffix in [
-            '.themes/DESERT', '.themes/DESERT-Dark', '.local/share/themes/DESERT',
-            '.local/share/themes/DESERT-Dark', '.icons/DESERT', '.icons/DESERT-Dark',
-            '.local/share/icons/DESERT', '.local/share/icons/DESERT-Dark',
+            '.themes/RAPort', '.themes/RAPort-Dark', '.local/share/themes/RAPort', '.local/share/themes/RAPort-Dark',
+            '.icons/RAPort', '.icons/RAPort-Dark', '.icons/RAPort-White',
+            '.local/share/icons/RAPort', '.local/share/icons/RAPort-Dark', '.local/share/icons/RAPort-White',
+            '.themes/DESERT', '.themes/DESERT-Dark', '.local/share/themes/DESERT', '.local/share/themes/DESERT-Dark',
+            '.icons/DESERT', '.icons/DESERT-Dark', '.local/share/icons/DESERT', '.local/share/icons/DESERT-Dark',
         ]:
             shadow = self.home / suffix
             if shadow.exists() or shadow.is_symlink():
-                raise RuntimeError('Tema lokal pengguna dapat menutupi aset sistem DESERT; pindahkan dulu: ' + str(shadow))
+                raise RuntimeError('Tema lokal pengguna dapat menutupi aset sistem RAPort OS; pindahkan dulu: ' + str(shadow))
 
     def base_already_installed(self):
         try:
@@ -659,12 +803,12 @@ class Engine:
                 if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest() != digest:
                     return False
             q = self.command(
-                ['/usr/bin/rpm', '-q', '--qf', '%{NAME}|%{VERSION}|%{RELEASE}|%{ARCH}', 'desert-original-evaluation'],
+                ['/usr/bin/rpm', '-q', '--qf', '%{NAME}|%{VERSION}|%{RELEASE}|%{ARCH}', BASE_RPM_PACKAGE],
                 check=False, stream_output=False,
             )
             if q['returncode'] != 0 or q['stdout'].strip() != core.ORIGINAL_NEVRA:
                 return False
-            return verify_desert_rpm_integrity(lambda a: self.command(a, check=False, stream_output=False))
+            return verify_desert_rpm_integrity(lambda a: self.command(a, check=False, stream_output=False), BASE_RPM_PACKAGE)
         except Exception:
             return False
 
@@ -674,12 +818,12 @@ class Engine:
         for name, digest in expected.items():
             p = Path(name)
             if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest() != digest:
-                raise RuntimeError('Basis DESERT belum terpasang atau tidak sesuai: ' + name)
-        metadata = self.command(['/usr/bin/rpm', '-q', '--qf', '%{NAME}|%{VERSION}|%{RELEASE}|%{ARCH}', 'desert-original-evaluation'])
+                raise RuntimeError('Basis RAPort OS belum terpasang atau tidak sesuai: ' + name)
+        metadata = self.command(['/usr/bin/rpm', '-q', '--qf', '%{NAME}|%{VERSION}|%{RELEASE}|%{ARCH}', BASE_RPM_PACKAGE])
         if metadata['stdout'].strip() != core.ORIGINAL_NEVRA:
-            raise RuntimeError('Paket basis DESERT harus berasal dari RPM kandidat 5.5.10 yang terverifikasi')
-        if not verify_desert_rpm_integrity(lambda a: self.command(a, check=False, stream_output=False)):
-            raise RuntimeError('Verifikasi berkas paket desert-original-evaluation gagal (rpm -V)')
+            raise RuntimeError('Paket basis RAPort OS harus berasal dari RPM resmi raport-os-desktop 1.0.0 yang terverifikasi')
+        if not verify_desert_rpm_integrity(lambda a: self.command(a, check=False, stream_output=False), BASE_RPM_PACKAGE):
+            raise RuntimeError(f'Verifikasi berkas paket {BASE_RPM_PACKAGE} gagal (rpm -V)')
         return True
 
     def prepare(self, ids, original_rpm=None):
@@ -705,7 +849,6 @@ class Engine:
                 raise RuntimeError('Paket sesi non-XFCE tidak diizinkan: ' + package)
 
         if not original_rpm and not self.base_already_installed():
-            # Fail closed before running package queries if mandatory DESERT base is absent.
             self.validate_theme()
 
         repaired = self.ensure_dnf5_readable()
@@ -723,12 +866,17 @@ class Engine:
 
         dnf_targets = []
         extra_repos = []
-        base_installed = 'desert-original-evaluation' in installed_names and self.base_already_installed()
+        base_installed = BASE_RPM_PACKAGE in installed_names and self.base_already_installed()
         if base_installed:
-            self.notify('Basis DESERT (desert-original-evaluation 5.5.10) sudah terpasang & utuh; melewati pemasangan ulang RPM basis.')
+            self.notify('Basis RAPort OS (raport-os-desktop 1.0.0) sudah terpasang & utuh; melewati pemasangan ulang RPM basis.')
             if 'unity-gtk3-module' not in installed_names:
                 dnf_targets.append('unity-gtk3-module')
         elif original_rpm:
+            if LEGACY_BASE_RPM_PACKAGE in installed_names:
+                self.notify(
+                    'Mendeteksi paket generasi sebelumnya (desert-original-evaluation 0.5.0); '
+                    'DNF5 akan meng-upgrade otomatis ke raport-os-desktop 1.0.0.'
+                )
             rpm_resolved = str((verified_local_rpms[0] if verified_local_rpms else Path(original_rpm)).resolve())
             if not verified_local_rpms:
                 verified_local_rpms.append(Path(rpm_resolved))
@@ -784,7 +932,7 @@ class Engine:
         else:
             if stored.exists() and stored.parent != self.journal.directory:
                 shutil.rmtree(stored, ignore_errors=True)
-            self.notify('Semua paket basis & pilihan sudah terpasang; siap menerapkan profil penuh desktop DESERT.')
+            self.notify('Semua paket basis & pilihan sudah terpasang; siap menerapkan profil penuh desktop RAPort OS.')
 
         self.prepared = {
             'selected': list(ids),
@@ -818,11 +966,12 @@ class Engine:
         argv += ['-s', str(value)]
         r = self.command(argv, check=False)
         if r['returncode'] != 0 and existed:
-            # Property might not exist yet on a fresh XFCE user channel; create with explicit type.
             self.command(['/usr/bin/xfconf-query', '-c', channel, '-p', prop, '-n', '-t', ptype, '-s', str(value)])
 
     def _discover_wallpaper_targets(self):
-        wallpaper = '/usr/share/backgrounds/DESERT-v1.jpg'
+        wallpaper = '/usr/share/backgrounds/RAPort-v1.jpg'
+        if not Path(wallpaper).is_file():
+            wallpaper = '/usr/share/backgrounds/DESERT-v1.jpg'
         if not Path(wallpaper).is_file():
             wallpaper = '/usr/share/backgrounds/DESERT-default.jpg'
         if not Path(wallpaper).is_file():
@@ -856,6 +1005,53 @@ class Engine:
             text = text.replace('pinned=thunar;chromium;', f'pinned=thunar;chromium;{pin_id};')
         return text.encode('utf-8')
 
+    def _sync_gsettings_and_xfsettingsd(self):
+        """Sync GSettings for GTK4/portal apps and ensure xfsettingsd broadcasts RAPort-Dark on X11."""
+        if Path('/usr/bin/gsettings').is_file():
+            for key, val in (
+                ('gtk-theme', 'RAPort-Dark'),
+                ('icon-theme', 'RAPort-Dark'),
+                ('cursor-theme', 'RAPort-White'),
+                ('color-scheme', 'prefer-dark'),
+            ):
+                self.command(
+                    ['/usr/bin/gsettings', 'set', 'org.gnome.desktop.interface', key, val],
+                    check=False, stream_output=False,
+                )
+        if Path('/usr/bin/xfsettingsd').is_file() and Path('/usr/bin/pgrep').is_file():
+            running = subprocess.run(
+                ['/usr/bin/pgrep', '-u', str(os.getuid()), '-x', 'xfsettingsd'],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False,
+            )
+            if running.returncode != 0:
+                subprocess.Popen(
+                    ['/usr/bin/xfsettingsd', '--no-daemon'],
+                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                    start_new_session=True, umask=0o022,
+                )
+                time.sleep(0.4)
+
+    def _start_live_session_daemons(self):
+        """Start rounded-glass compositor (`desert-picom`) and XInput2 Super-key daemon (`raport-super-key`)."""
+        if Path('/usr/local/bin/desert-picom').is_file():
+            subprocess.Popen(
+                ['/usr/local/bin/desert-picom'],
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                start_new_session=True, umask=0o022,
+            )
+        if Path('/usr/local/bin/raport-super-key').is_file():
+            if Path('/usr/bin/pkill').is_file():
+                subprocess.run(
+                    ['/usr/bin/pkill', '-u', str(os.getuid()), '-x', 'raport-super-key'],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False,
+                )
+                time.sleep(0.15)
+            subprocess.Popen(
+                ['/usr/local/bin/raport-super-key'],
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                start_new_session=True, umask=0o022,
+            )
+
     def _wait_panel_stopped(self, max_wait=2.0):
         if not Path('/usr/bin/pgrep').is_file():
             time.sleep(0.3)
@@ -873,7 +1069,7 @@ class Engine:
     def _start_clean_panel(self):
         if not Path('/usr/bin/xfce4-panel').is_file():
             return
-        env = {**os.environ, 'GTK_MODULES': 'gail:atk-bridge'}
+        env = {**os.environ, 'GTK_MODULES': 'gail:atk-bridge', 'RAPORT_BRAND_UI': '1'}
         env.pop('UBUNTU_MENUPROXY', None)
         subprocess.Popen(
             ['/usr/bin/xfce4-panel', '--disable-wm-check'],
@@ -894,8 +1090,8 @@ class Engine:
                 )
 
     def apply_theme(self):
-        """Apply mandatory DESERT theme; when /opt/desert-compat/profile exists, apply full DESERT desktop setup."""
-        self.notify('Memverifikasi keutuhan berkas paket Desktop DESERT yang terpasang...')
+        """Apply mandatory RAPort OS theme; when /opt/desert-compat/profile exists, apply full RAPort OS 3-panel desktop."""
+        self.notify('Memverifikasi keutuhan berkas paket Desktop RAPort OS yang terpasang...')
         self.validate_theme()
         if not PROFILE_ROOT.is_dir():
             # Minimal fallback / unit-test path when /opt/desert-compat/profile is not mounted.
@@ -917,18 +1113,18 @@ class Engine:
                 for row in entries:
                     current = self.command(['/usr/bin/xfconf-query', '-c', row['channel'], '-p', row['property']])
                     if current['stdout'].rstrip('\n') != row['applied']:
-                        raise RuntimeError('XFCE did not retain the mandatory Desert theme value')
+                        raise RuntimeError('XFCE did not retain the mandatory RAPort OS theme value')
             except Exception:
                 self.restore_theme(self.journal.directory)
                 raise
             return {'status': 'applied_and_xfconf_readback_verified', 'settings': entries, 'full_desktop_profile_applied': False}
 
-        # Full DESERT desktop setup matching verified Fedora 45 XFCE X11 profile across all laptops.
-        self.notify('Menyiapkan font, konfigurasi panel, dan sesi Global Menu DESERT...')
+        # Full RAPort OS desktop setup across all Fedora 45+ XFCE X11 laptops.
+        self.notify('Menyiapkan font, ikon RAPort-Dark, kompositor sudut membulat, tombol Super, dan tata letak 3-Panel RAPort OS...')
         if Path('/usr/bin/fc-cache').is_file() and Path('/usr/share/fonts/truetype/DESERT').is_dir():
             self.command(['/usr/bin/fc-cache', '-f', '/usr/share/fonts/truetype/DESERT'], check=False)
 
-        all_settings = list(DESERT_XFCONF_SETTINGS) + self._discover_wallpaper_targets()
+        all_settings = list(RAPORT_XFCONF_SETTINGS) + self._discover_wallpaper_targets()
         entries = []
         for channel, prop, ptype, desired in all_settings:
             existed, old = self._xfconf_get(channel, prop)
@@ -944,12 +1140,16 @@ class Engine:
                 'written': False,
             })
 
-        # Snapshot static files & panel XML before modifying anything.
+        # Snapshot static files, generated configs, autostarts & panel XML before modifying anything.
         file_backups = []
-        tracked_rels = list(STATIC_PROFILE_RELPATHS) + [
-            '.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml',
-            '.config/xfce4/xinitrc',
-        ]
+        tracked_rels = (
+            list(STATIC_PROFILE_RELPATHS)
+            + list(GENERATED_USER_FILES.keys())
+            + [
+                '.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml',
+                '.config/xfce4/xinitrc',
+            ]
+        )
         for rel in tracked_rels:
             dst = core.safe_path(self.home, rel)
             if dst.exists() and not dst.is_file():
@@ -966,14 +1166,17 @@ class Engine:
             'schema': 2,
             'entries': entries,
             'files': file_backups,
+            'sanitized_desktop_files': [],
             'identity_applied': False,
             'panel_applied': False,
+            'daemons_started': False,
         }
         core.write_json(self.journal.directory / 'theme-backup.json', backup_doc)
 
         try:
-            # 1. Copy static DESERT RC & launcher files (docklike, wckbuttons, skippy-xd, helpers, default panel).
             backup_by_rel = {f['relpath']: f for f in file_backups}
+
+            # 1. Copy static RAPort OS RC & launcher files (docklike, wckbuttons, skippy-xd, helpers, default panel).
             for rel in STATIC_PROFILE_RELPATHS:
                 src = PROFILE_ROOT / rel
                 if not src.is_file() or src.is_symlink():
@@ -987,10 +1190,18 @@ class Engine:
                 core.atomic(dst, data, mode=0o644)
                 backup_by_rel[rel]['applied_sha256'] = hashlib.sha256(data).hexdigest()
 
-            # 2. Configure Global Menu GTK3 session wrapper for next XFCE login if no custom user xinitrc exists.
+            # 2. Write GTK3 settings.ini, R menu config, Control Center config & Super/Picom XDG autostarts.
+            for rel, (fmode, body) in GENERATED_USER_FILES.items():
+                data = body.encode('utf-8')
+                dst = core.safe_path(self.home, rel)
+                core.atomic(dst, data, mode=fmode)
+                backup_by_rel[rel]['applied_sha256'] = hashlib.sha256(data).hexdigest()
+
+            # 3. Configure Global Menu & RAPort UI branding session wrapper for next XFCE login.
             xinit_dst = core.safe_path(self.home, '.config/xfce4/xinitrc')
             if Path('/etc/xdg/xfce4/xinitrc').is_file() and (
-                not xinit_dst.exists() or xinit_dst.read_text(errors='replace') == GLOBALMENU_XINITRC
+                not xinit_dst.exists()
+                or xinit_dst.read_text(errors='replace') in {GLOBALMENU_XINITRC, LEGACY_GLOBALMENU_XINITRC}
             ):
                 data = GLOBALMENU_XINITRC.encode()
                 core.atomic(xinit_dst, data, mode=0o755)
@@ -998,9 +1209,9 @@ class Engine:
 
             core.write_json(self.journal.directory / 'theme-backup.json', backup_doc)
 
-            # 3. Apply all XFCE theme, icon, cursor, font, XFWM4, notifyd & wallpaper settings via xfconf-query FIRST
-            # so IconThemeName=DESERT-Dark is active before resolving application icons & Docklike pins.
-            self.notify('Menerapkan tema DESERT-Dark, ikon, kursor, dekorasi XFWM4, dan wallpaper DESERT...')
+            # 4. Apply all XFCE theme, icon, cursor, font, XFWM4, notifyd & wallpaper settings via xfconf-query FIRST
+            # and sync GSettings + xfsettingsd so IconThemeName=RAPort-Dark is broadcast live on X11.
+            self.notify('Menerapkan tema RAPort-Dark, ikon vektor tajam, kursor, dekorasi XFWM4, dan wallpaper RAPort OS...')
             for row in entries:
                 row['write_started'] = True
                 self._xfconf_set(row['channel'], row['property'], row['type'], row['applied'], existed=row['existed'])
@@ -1010,17 +1221,21 @@ class Engine:
             for channel, prop, expected_val in BASE_SETTINGS:
                 ok, current = self._xfconf_get(channel, prop)
                 if not ok or current != expected_val:
-                    raise RuntimeError(f'XFCE tidak menyimpan properti wajib DESERT: {channel} {prop}')
+                    raise RuntimeError(f'XFCE tidak menyimpan properti wajib RAPort OS: {channel} {prop}')
+
+            self._sync_gsettings_and_xfsettingsd()
 
             if Path('/usr/bin/xfdesktop').is_file():
                 self.command(['/usr/bin/xfdesktop', '--reload'], check=False)
 
-            # 4. Apply automatic XDG application icon & Docklike pin resolution.
+            # 5. Rollback any legacy 0.5.0 absolute-path desktop overrides, sanitize stale ~/.local/share/applications
+            # entries, and apply themed-stem XDG application identity & Docklike pin resolution.
             if Path('/usr/bin/desert-application-identity').is_file():
-                self.notify('Menyelaraskan identitas ikon aplikasi & pin Docklike...')
+                self.notify('Menyelaraskan ikon aplikasi di App Grid & pin Docklike menggunakan nama tema standar...')
                 prior_id = self.home / '.local/state/desert-application-identity/transaction.json'
                 if prior_id.is_file():
                     self.command(['/usr/bin/desert-application-identity', '--rollback', '--force'], check=False)
+                backup_doc['sanitized_desktop_files'] = sanitize_user_desktop_icons(self.home)
                 id_res = self.command(
                     ['/usr/bin/desert-application-identity', '--apply', '--output',
                      str(self.journal.directory / 'application-identity-plan.json')],
@@ -1028,12 +1243,16 @@ class Engine:
                 )
                 backup_doc['identity_applied'] = (id_res['returncode'] == 0)
                 core.write_json(self.journal.directory / 'theme-backup.json', backup_doc)
+            else:
+                backup_doc['sanitized_desktop_files'] = sanitize_user_desktop_icons(self.home)
+                core.write_json(self.journal.directory / 'theme-backup.json', backup_doc)
 
-            # 5. Apply full 4-panel DESERT layout (Top Bar + Docklike Bottom Dock + Weather + DateTime) scaled to laptop screen.
+            # 6. Apply harmonious 3-panel RAPort OS layout (Top Bar with Control Center + DateTime at top-right,
+            # Bottom-Left Overview+Weather pill, Bottom-Center Unified Docklike + App Grid; bottom-right cleared!).
             panel_src = PROFILE_ROOT / '.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml'
             if panel_src.is_file():
                 width, height = detect_screen_geometry(lambda a: self.command(a, check=False, stream_output=False))
-                self.notify(f'Menerapkan tata letak 4-panel DESERT untuk resolusi layar {width}x{height}...')
+                self.notify(f'Menerapkan tata letak harmonis 3-panel RAPort OS untuk resolusi layar {width}x{height}...')
                 panel_cmds = build_panel_xfconf_commands(panel_src, width=width, height=height)
                 if Path('/usr/bin/xfce4-panel').is_file():
                     self.command(['/usr/bin/xfce4-panel', '--quit'], check=False)
@@ -1047,17 +1266,23 @@ class Engine:
                     backup_by_rel['.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml']['applied_sha256'] = hashlib.sha256(panel_dst.read_bytes()).hexdigest()
                 core.write_json(self.journal.directory / 'theme-backup.json', backup_doc)
                 self._start_clean_panel()
-            self.notify('Desktop DESERT berhasil diterapkan penuh!')
+
+            # 7. Launch live rounded-glass compositor & Super-key App Grid daemon immediately!
+            self._start_live_session_daemons()
+            backup_doc['daemons_started'] = True
+            core.write_json(self.journal.directory / 'theme-backup.json', backup_doc)
+            self.notify('Desktop RAPort OS 1.0.0 berhasil diterapkan penuh!')
         except Exception:
             self.restore_theme(self.journal.directory, force=True)
             raise
 
         return {
-            'status': 'applied_full_desert_desktop_and_verified',
+            'status': 'applied_full_raport_os_desktop_and_verified',
             'settings_count': len(entries),
             'full_desktop_profile_applied': True,
             'panel_applied': backup_doc['panel_applied'],
             'application_identity_applied': backup_doc['identity_applied'],
+            'daemons_started': backup_doc['daemons_started'],
         }
 
     def restore_theme(self, source, force=False):
@@ -1095,6 +1320,13 @@ class Engine:
         if schema != 2:
             raise ValueError('Unsupported theme backup schema')
 
+        if doc.get('daemons_started') and Path('/usr/bin/pkill').is_file():
+            for proc_name in ('raport-super-key', 'picom'):
+                subprocess.run(
+                    ['/usr/bin/pkill', '-u', str(os.getuid()), '-x', proc_name],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False,
+                )
+
         rows = doc.get('entries', [])
         for row in rows:
             if row.get('channel') not in ALLOWED_RESTORE_CHANNELS or not str(row.get('property', '')).startswith('/'):
@@ -1119,6 +1351,12 @@ class Engine:
 
         if doc.get('identity_applied') and Path('/usr/bin/desert-application-identity').is_file():
             self.command(['/usr/bin/desert-application-identity', '--rollback', '--force'], check=False)
+
+        for srow in reversed(doc.get('sanitized_desktop_files', [])):
+            dst = core.safe_path(self.home, srow['relpath'])
+            if srow.get('before_b64') is not None:
+                core.atomic(dst, base64.b64decode(srow['before_b64']), mode=srow.get('mode') or 0o644)
+                restored += 1
 
         panel_row = None
         for frow in doc.get('files', []):
@@ -1203,7 +1441,7 @@ class Engine:
                         status='providers_installed' if all(found.values()) else 'missing_after_transaction',
                     )
             self.report['status'] = (
-                'selesai_desktop_DESERT_dan_aplikasi_pilihan_terpasang'
+                'selesai_desktop_RAPort_OS_dan_aplikasi_pilihan_terpasang'
                 if all(r['status'] in {'not_selected', 'providers_installed'} for r in self.report['optional_apps'])
                 else 'finished_with_missing_packages'
             )

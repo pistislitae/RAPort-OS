@@ -44,8 +44,9 @@ BLOCKED = {
 DEFAULTS = ['browsers', 'archive', 'notes', 'downloader']
 NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9+_.-]{0,180}\Z')
 TRUSTED_FLATHUB = {'https://dl.flathub.org/repo/', 'https://flathub.org/repo/'}
-ORIGINAL_SHA256 = 'dedba3c5498da9eef57e68f11ee57a117510eec79223c41190b48cb73c78b623'
-ORIGINAL_NEVRA = 'desert-original-evaluation|5.5.10|1.fc45|x86_64'
+ORIGINAL_PACKAGE = 'raport-os-desktop'
+ORIGINAL_SHA256 = '84de0d1d13a47b453718873b22ad0808cc66ad77476fceb8c7363cf9adfd7131'
+ORIGINAL_NEVRA = 'raport-os-desktop|1.0.0|1.fc45|x86_64'
 
 
 def now():
@@ -506,25 +507,25 @@ def install_providers(journal, report, home, allow_flatpak):
 def validate_original(journal, path):
     path = Path(path).resolve()
     if not path.is_file() or sha(path.read_bytes()) != ORIGINAL_SHA256:
-        raise ValueError('Original evaluation RPM absent or SHA256 does not match authenticated candidate5.5.10')
+        raise ValueError('RAPort OS desktop RPM absent or SHA256 does not match authenticated 1.0.0 release')
     metadata = journal.command(['rpm', '-qp', '--qf', '%{NAME}|%{VERSION}|%{RELEASE}|%{ARCH}', str(path)])
     if metadata['returncode'] != 0 or metadata['stdout'].strip() != ORIGINAL_NEVRA:
-        raise ValueError('Unexpected original evaluation RPM identity')
+        raise ValueError('Unexpected RAPort OS desktop RPM identity')
     return path
 
 
 def install_original(journal, path, report):
     if path is None:
         return {'status': 'not_supplied_private_artifact', 'desktop_transformation_performed': False,
-                'reason': 'Original assets/RPM remain private. Add-on installation is not the full Desert desktop.'}
+                'reason': 'Base RPM not supplied. Add-on installation is not the full RAPort OS desktop.'}
     path = validate_original(journal, path)
     if not Path('/usr/bin/pkexec').is_file() or not Path('/usr/bin/dnf').is_file():
         return {'status': 'failed_missing_pkexec_or_dnf'}
     result = journal.command(['/usr/bin/pkexec', '/usr/bin/dnf', '--setopt=install_weak_deps=False',
                               '--setopt=allow_vendor_change=False', 'install', str(path)], timeout=7200, echo=True)
-    verify = journal.command(['rpm', '-q', '--qf', '%{NAME}|%{VERSION}|%{RELEASE}|%{ARCH}', 'desert-original-evaluation'])
+    verify = journal.command(['rpm', '-q', '--qf', '%{NAME}|%{VERSION}|%{RELEASE}|%{ARCH}', ORIGINAL_PACKAGE])
     present = verify['returncode'] == 0 and verify['stdout'].strip() == ORIGINAL_NEVRA
-    integrity = journal.command(['rpm', '-V', 'desert-original-evaluation']) if present else None
+    integrity = journal.command(['rpm', '-V', ORIGINAL_PACKAGE]) if present else None
     intact = present and integrity['returncode'] == 0
     if 'error' in result or result.get('process_termination_unconfirmed'):
         raise RuntimeError('Uncertain original RPM transaction; inspect logs before retry')

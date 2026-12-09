@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Reproducible GUI installer bundle builder (0.5.0).
+"""Reproducible RAPort OS GUI installer bundle builder (1.0.0).
 Default mode produces a clean public source bundle (no large binaries/secrets).
-Pass --with-base-rpm to produce the complete ready-to-run laptop ZIP including base/desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm.
+Pass --with-base-rpm to produce the complete ready-to-run laptop ZIP including base/raport-os-desktop-1.0.0-1.fc45.x86_64.rpm.
 """
 import argparse
 import hashlib
@@ -11,19 +11,21 @@ from pathlib import Path
 import re
 import zipfile
 
-VERSION = '0.5.0'
-PREFIX = f'desert-gui-installer-{VERSION}/'
-EXPECTED_BASE_RPM_NAME = 'desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm'
-EXPECTED_BASE_RPM_SHA256 = 'dedba3c5498da9eef57e68f11ee57a117510eec79223c41190b48cb73c78b623'
+VERSION = '1.0.0'
+PREFIX = f'raport-os-gui-installer-{VERSION}/'
+EXPECTED_BASE_RPM_NAME = 'raport-os-desktop-1.0.0-1.fc45.x86_64.rpm'
+EXPECTED_BASE_RPM_SHA256 = '84de0d1d13a47b453718873b22ad0808cc66ad77476fceb8c7363cf9adfd7131'
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = [
+    'scripts/application_identity.py',
     'scripts/build_gui_installer_bundle.py',
     'scripts/desert_installer_gui.py',
     'scripts/desert_installer_engine.py',
     'scripts/jalankan-installer-gui.sh',
     'scripts/laptop_installer.py',
     'scripts/laptop_preflight.py',
+    'src/raport_super_key/raport-super-key.c',
     'src/powertools_addon/powertools.py',
     'src/powertools_addon/features.json',
     'src/powertools_addon/LICENSE',
@@ -62,7 +64,7 @@ def build(destination, commit, run, base_rpm=None):
         contents['base/' + EXPECTED_BASE_RPM_NAME] = rpm_bytes
         base_included = True
 
-    contents['README.md'] = (f'''# DESERT GUI Installer {VERSION} — Universal Fedora XFCE / DNF5 Laptop Edition
+    contents['README.md'] = (f'''# RAPort OS GUI Installer {VERSION} — Universal Fedora 45+ XFCE / DNF5 Laptop Edition
 
 Panduan lengkap langkah demi langkah tersedia di:
   docs/TUTORIAL-LENGKAP-LAPTOP-FEDORA-XFCE.md
@@ -72,25 +74,29 @@ Cara menjalankan setelah diekstrak (sebagai pengguna desktop biasa, TANPA sudo):
     sha256sum -c SHA256SUMS
     bash scripts/jalankan-installer-gui.sh
 
-Ringkasan pembaruan v{VERSION} (Universal untuk semua laptop Fedora 45+ XFCE X11):
-- Memperbaiki penuh bug upstream `dnf5 install --store` (`@stored_transaction(@commandline)`) yang tidak
-  menyalin RPM lokal `desert-original-evaluation` ke folder `packages/` saat `pkexec dnf5 replay`
-  (`No such file or directory`), sekaligus menempatkan staging transaksi di `/var/tmp` dengan izin baca
-  terverifikasi (`0755`/`0644`) agar berjalan di semua konfigurasi direktori `/home` laptop.
-- Menyelaraskan `docs/desert-theme-required-hashes.json` secara presisi dengan payload RPM kandidat
-  `desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm` sehingga verifikasi pasca-replay berjalan mulus,
-  baik pada laptop baru maupun laptop yang sudah memasang RPM basis pada percobaan sebelumnya.
-- Memperbaiki verifikasi `rpm -V` non-root pada berkas `0600` `/usr/local/bin/desert.conf` serta menambahkan
-  `--setopt=localpkg_gpgcheck=0` untuk kompatibilitas `rpm 6` Fedora 45 di seluruh laptop.
-- Mendukung semua laptop Fedora 45+ XFCE X11 (AMD / Intel / NVIDIA / VM, layar HD / FHD / QHD / 4K HiDPI,
-  SELinux Enforcing maupun Permissive, serta deteksi repositori `/usr/share/dnf5/repos.d/`).
-- Menerapkan Desktop DESERT Lengkap secara live & atomik tanpa race condition panel: Tema DESERT-Dark,
-  Ikon, Kursur, Font, dekorasi XFWM4 tombol kiri (`CHM|`), Wallpaper `DESERT-v1.jpg` di semua monitor,
-  dan tata letak 4-Panel Docklike DESERT sesuai resolusi logis layar laptop.
-- Menyimpan cadangan penuh di `~/.local/state/desert-gui-installer/<RUN-ID>/theme-backup.json`
-  yang dapat dipulihkan kapan saja lewat tombol "Pulihkan tema & panel".
+Ringkasan pembaruan besar v{VERSION} (RAPort OS Desktop Edition):
+- Rebranding menyeluruh menjadi **RAPort OS 1.0.0** (`raport-os-desktop-1.0.0-1.fc45.x86_64.rpm`,
+  otomatis meng-upgrade mulus paket lama `desert-original-evaluation` v0.5.0 melalui DNF5 `Obsoletes`):
+  logo vektor tajam huruf **R**, tema `RAPort-Dark`/`RAPort`/`RAPort-White`, wallpaper `RAPort-v1.jpg`,
+  lokalisasi penuh Inggris & Bahasa Indonesia (`en`, `en_US`, `id`), dan judul aplikasi RAPort.
+- Perbaikan tuntas seluruh ikon App Grid, Control Center, Top Bar, dan Dock:
+  cache ikon `%post gtk-update-icon-cache`, fallback `hicolor` + `Adwaita`, perbaikan 47 symlink ikon rusak,
+  ikon putih vektor `#ffffff` tajam pada Control Center & Top Bar, ikon vektor 3x3 App Grid, serta penulisan
+  nama ikon bertema (`Icon=<stem>`) pada `.desktop` agar seluruh ikon aplikasi tampil penuh di App Grid.
+- Tata letak **3-Panel Harmonis RAPort OS** tanpa panel kanan-bawah yang menumpuk:
+  1. **Top Bar (`panel-1`)**: Menu logo **R** di kiri, Window Controls, Global Menu, Tray indikator tajam,
+     tombol **Control Center** + **Tanggal & Jam 1 baris horizontal** berdampingan di kanan atas (klik
+     membuka popup Kalender interaktif).
+  2. **Bottom-Left Pill (`panel-2`)**: Tombol Overview (`xfdashboard`) + Cuaca (`desert-weather`).
+  3. **Bottom-Center Unified Dock (`panel-3`)**: Dock aplikasi (`docklike`) menyatu harmonis dalam satu
+     kapsul kaca membulat bersama pemisah halus dan tombol **App Grid Launcher** (`desert-app`).
+- **Dukungan Tombol Keyboard `Super` (Windows) Instan (`raport-super-key`)**: menekan tombol `Super`
+  tunggal langsung membuka/menutup App Grid tanpa mengganggu pintasan kombinasi `<Super>+tombol lain`.
+- **Sudut Membulat & Bayangan Halus (`desert.conf` izin `0644` + `desert-picom`)**: memperbaiki bug izin
+  `0600` pada konfigurasi `picom` sehingga panel, dock, menu popup, dan jendela tampil membulat elegan
+  dengan fallback otomatis ke kompositor `xfwm4` pada mesin virtual.
 
-Lisensi integrasi GUI/engine/core: GPL-3.0-or-later. Preflight: MIT.
+Lisensi integrasi GUI/engine/core/super-key: GPL-3.0-or-later. Preflight: MIT.
 Lihat LICENSE-GPL-3.0, LICENSE-MIT dan NOTICE komponen.
 ''').encode()
 
@@ -104,9 +110,10 @@ Lihat LICENSE-GPL-3.0, LICENSE-MIT dan NOTICE komponen.
         'source_workflow_run': int(run),
         'private_original_assets_included': base_included,
         'base_rpm_included': base_included,
+        'mandatory_RAPort_OS': True,
         'mandatory_Desert': True,
         'DNF_backend': 'DNF5 only',
-        'full_desert_desktop_profile_applied': True,
+        'full_raport_os_desktop_profile_applied': True,
         'universal_fedora_xfce_laptop_ready': True,
         'files': {
             k: {'SHA256': hashlib.sha256(v).hexdigest(), 'bytes': len(v)}
@@ -150,6 +157,6 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--commit', required=True)
     parser.add_argument('--run', required=True)
-    parser.add_argument('--with-base-rpm', type=Path, default=None, help='Include verified desert-original-evaluation 5.5.10 RPM under base/')
+    parser.add_argument('--with-base-rpm', type=Path, default=None, help='Include verified raport-os-desktop 1.0.0 RPM under base/')
     args = parser.parse_args()
     print(json.dumps(build(args.output, args.commit, args.run, base_rpm=args.with_base_rpm), indent=2))
