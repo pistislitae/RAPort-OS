@@ -89,6 +89,7 @@ int main(int argc, char **argv) {
     const char *command = "xfce4-panel --plugin-event=desert-app:popup:bool:true";
     int64_t timeout_ms = 650;
     int once_mode = 0;
+    int self_test = 0;
 
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--command") == 0 && i + 1 < argc) {
@@ -100,8 +101,10 @@ int main(int argc, char **argv) {
             }
         } else if (strcmp(argv[i], "--once") == 0) {
             once_mode = 1;
+        } else if (strcmp(argv[i], "--self-test") == 0) {
+            self_test = 1;
         } else if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0) {
-            printf("Usage: %s [--command CMD] [--timeout-ms MS] [--once]\n", argv[0]);
+            printf("Usage: %s [--command CMD] [--timeout-ms MS] [--once] [--self-test]\n", argv[0]);
             return 0;
         }
     }
@@ -157,6 +160,14 @@ int main(int argc, char **argv) {
 
     KeyCode super_l = XKeysymToKeycode(dpy, XK_Super_L);
     KeyCode super_r = XKeysymToKeycode(dpy, XK_Super_R);
+
+    if (self_test) {
+        printf("raport-super-key: XInput2 v%d.%d ready (Super_L=%u, Super_R=%u)\n",
+               major, minor, (unsigned)super_l, (unsigned)super_r);
+        fflush(stdout);
+        XCloseDisplay(dpy);
+        return 0;
+    }
 
     int super_down = 0;
     int tap_armed = 0;

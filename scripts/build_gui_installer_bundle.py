@@ -14,7 +14,7 @@ import zipfile
 VERSION = '1.0.0'
 PREFIX = f'raport-os-gui-installer-{VERSION}/'
 EXPECTED_BASE_RPM_NAME = 'raport-os-desktop-1.0.0-1.fc45.x86_64.rpm'
-EXPECTED_BASE_RPM_SHA256 = '84de0d1d13a47b453718873b22ad0808cc66ad77476fceb8c7363cf9adfd7131'
+EXPECTED_BASE_RPM_SHA256 = '1fc09517c6f0a8242540a1ff01b1c6ea400172ffe32eb981dffd5f9a3c921416'
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = [

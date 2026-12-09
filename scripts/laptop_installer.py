@@ -45,7 +45,7 @@ DEFAULTS = ['browsers', 'archive', 'notes', 'downloader']
 NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9+_.-]{0,180}\Z')
 TRUSTED_FLATHUB = {'https://dl.flathub.org/repo/', 'https://flathub.org/repo/'}
 ORIGINAL_PACKAGE = 'raport-os-desktop'
-ORIGINAL_SHA256 = '84de0d1d13a47b453718873b22ad0808cc66ad77476fceb8c7363cf9adfd7131'
+ORIGINAL_SHA256 = '1fc09517c6f0a8242540a1ff01b1c6ea400172ffe32eb981dffd5f9a3c921416'
 ORIGINAL_NEVRA = 'raport-os-desktop|1.0.0|1.fc45|x86_64'
 
 

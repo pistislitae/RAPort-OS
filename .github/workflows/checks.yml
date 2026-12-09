@@ -36,15 +36,17 @@ jobs:
           python3 scripts/check_repository.py
           python3 -m unittest discover -s tests -v
       - name: Live Fedora 45 DNF5 0.5.0->1.0.0 RPM upgrade, GTK3 icon resolution, Super-key XInput2 & GUI smoke
+        env:
+          NO_AT_BRIDGE: '1'
         run: |
-          set -euo pipefail
+          set -euxo pipefail
           gcc -O2 -Wall -Wextra -std=gnu11 src/raport_super_key/raport-super-key.c -o /tmp/raport-super-key -lX11 -lXi
           strip -s /tmp/raport-super-key
-          xvfb-run -a /tmp/raport-super-key --self-test
+          timeout 20 xvfb-run -a /tmp/raport-super-key --self-test
           python3 ci/build_raport_rpm.py --synthetic-smoke-dir /tmp/raport-smoke --super-key-elf /tmp/raport-super-key
-          dnf5 install -y --setopt=localpkg_gpgcheck=0 --setopt=install_weak_deps=False /tmp/raport-smoke/desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm
+          dnf5 install -y --disablerepo='*' --setopt=localpkg_gpgcheck=0 --setopt=install_weak_deps=False /tmp/raport-smoke/desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm
           rpm -q desert-original-evaluation
-          dnf5 install -y --setopt=localpkg_gpgcheck=0 --setopt=install_weak_deps=False /tmp/raport-smoke/raport-os-desktop-1.0.0-1.fc45.x86_64.rpm
+          dnf5 install -y --disablerepo='*' --setopt=localpkg_gpgcheck=0 --setopt=install_weak_deps=False /tmp/raport-smoke/raport-os-desktop-1.0.0-1.fc45.x86_64.rpm
           rpm -q raport-os-desktop
           if rpm -q desert-original-evaluation >/dev/null 2>&1; then
             echo "ERROR: desert-original-evaluation was not obsoleted by raport-os-desktop" >&2
@@ -54,7 +56,7 @@ jobs:
           useradd -m smokeuser
           runuser -u smokeuser -- rpm -V raport-os-desktop
           runuser -u smokeuser -- test -r /usr/local/bin/desert.conf
-          runuser -u smokeuser -- xvfb-run -a -s '-screen 0 1280x900x24' dbus-run-session -- python3 -c '
+          timeout 30 runuser -u smokeuser -- env NO_AT_BRIDGE=1 xvfb-run -a -s '-screen 0 1280x900x24' python3 -c '
           import gi
           gi.require_version("Gtk", "3.0")
           from gi.repository import Gtk
@@ -65,7 +67,7 @@ jobs:
               assert pb is not None and pb.get_width() > 0, f"Failed to load {icon_name}"
           print("GTK3_ICON_THEME_VERIFIED_OK")
           '
-          runuser -u smokeuser -- xvfb-run -a -s '-screen 0 1280x900x24' dbus-run-session -- python3 scripts/desert_installer_gui.py --smoke --capture /tmp/raport-gui-smoke.png
+          timeout 30 runuser -u smokeuser -- env NO_AT_BRIDGE=1 xvfb-run -a -s '-screen 0 1280x900x24' dbus-run-session -- python3 scripts/desert_installer_gui.py --smoke --capture /tmp/raport-gui-smoke.png
           test -s /tmp/raport-gui-smoke.png
 
   laptop-provider-metadata:
