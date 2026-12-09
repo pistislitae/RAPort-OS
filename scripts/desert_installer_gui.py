@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Native GTK3 GUI Installer (0.3.0) for Fedora 45 XFCE / DNF5:
+"""Native GTK3 GUI Installer (0.4.0) for Fedora XFCE / DNF5 laptops:
 Mandatory full DESERT desktop setup + optional user-selectable DNF5 apps.
 """
 import argparse

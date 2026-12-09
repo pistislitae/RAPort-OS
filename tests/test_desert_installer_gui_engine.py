@@ -53,12 +53,140 @@ class GUIEngineTests(unittest.TestCase):
         self.assertEqual(stat.S_IMODE(pkg_toml.stat().st_mode), 0o644)
         self.assertFalse(eng.dnf5_state_unreadable(fake_sysimage))
 
+    def test_stage_commandline_rpms_populates_missing_local_rpm_for_dnf5_replay(self):
+        stored = self.home / 'dnf-stored-sim'
+        pkgs = stored / 'packages'
+        pkgs.mkdir(parents=True, mode=0o700)
+        os.chmod(stored, 0o700)
+        remote_rpm = pkgs / 'mpv-0.41.0-10.fc45.x86_64.rpm'
+        remote_rpm.write_bytes(b'REMOTE_RPM')
+        os.chmod(remote_rpm, 0o600)
+
+        local_src = self.home / 'Downloads/desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm'
+        local_src.parent.mkdir(parents=True)
+        local_src.write_bytes(b'DESERT_BASE_RPM_PAYLOAD')
+
+        tx = {
+            'rpms': [
+                {
+                    'nevra': 'mpv-0.41.0-10.fc45.x86_64',
+                    'action': 'Install',
+                    'repo_id': '@stored_transaction(fedora)',
+                    'package_path': './packages/mpv-0.41.0-10.fc45.x86_64.rpm',
+                },
+                {
+                    'nevra': 'desert-original-evaluation-5.5.10-1.fc45.x86_64',
+                    'action': 'Install',
+                    'repo_id': '@stored_transaction(@commandline)',
+                    'package_path': './packages/desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm',
+                },
+                {
+                    'nevra': 'noopenh264-2.6.0-5.fc45.x86_64',
+                    'action': 'Replaced',
+                    'repo_id': '@System',
+                },
+            ]
+        }
+        (stored / 'transaction.json').write_text(json.dumps(tx))
+
+        # Before staging: inspect_transaction must catch the missing @commandline RPM!
+        with self.assertRaisesRegex(ValueError, 'missing or unreadable RPM file'):
+            eng.inspect_transaction(stored, require_package_files=True)
+
+        staged = eng.stage_commandline_rpms(stored, local_rpm_paths=[local_src])
+        self.assertEqual(staged, ['packages/desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm'])
+        staged_file = pkgs / 'desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm'
+        self.assertTrue(staged_file.is_file())
+        self.assertEqual(staged_file.read_bytes(), b'DESERT_BASE_RPM_PAYLOAD')
+        self.assertEqual(stat.S_IMODE(stored.stat().st_mode), 0o755)
+        self.assertEqual(stat.S_IMODE(pkgs.stat().st_mode), 0o755)
+        self.assertEqual(stat.S_IMODE(staged_file.stat().st_mode), 0o644)
+        self.assertEqual(stat.S_IMODE(remote_rpm.stat().st_mode), 0o644)
+
+        rows = eng.inspect_transaction(stored, require_package_files=True)
+        self.assertEqual(len(rows), 3)
+
+    def test_stage_commandline_rpms_handles_renamed_downloaded_rpm_and_blocks_traversal(self):
+        stored = self.home / 'stored-renamed'
+        (stored / 'packages').mkdir(parents=True)
+        renamed_rpm = self.home / 'desert (copy).rpm'
+        renamed_rpm.write_bytes(b'RENAMED_PAYLOAD')
+        (stored / 'transaction.json').write_text(json.dumps({
+            'rpms': [{
+                'nevra': 'desert-original-evaluation-5.5.10-1.fc45.x86_64',
+                'action': 'Install',
+                'repo_id': '@stored_transaction(@commandline)',
+                'package_path': './packages/desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm',
+            }]
+        }))
+        staged = eng.stage_commandline_rpms(stored, local_rpm_paths=[renamed_rpm])
+        self.assertEqual(staged, ['packages/desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm'])
+        self.assertEqual(
+            (stored / 'packages/desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm').read_bytes(),
+            b'RENAMED_PAYLOAD',
+        )
+
+        bad = self.home / 'stored-bad'
+        bad.mkdir()
+        (bad / 'transaction.json').write_text(json.dumps({
+            'rpms': [{
+                'nevra': 'desert-original-evaluation-5.5.10-1.fc45.x86_64',
+                'action': 'Install',
+                'package_path': '../escape.rpm',
+            }]
+        }))
+        with self.assertRaises(ValueError):
+            eng.stage_commandline_rpms(bad, local_rpm_paths=[renamed_rpm])
+
+    def test_verify_desert_rpm_integrity_allows_nonroot_0600_desert_conf_only(self):
+        self.assertTrue(eng.verify_desert_rpm_integrity(lambda _: {'returncode': 0, 'stdout': ''}))
+        self.assertTrue(eng.verify_desert_rpm_integrity(
+            lambda _: {'returncode': 1, 'stdout': '..?......    /usr/local/bin/desert.conf\n'}
+        ))
+        self.assertTrue(eng.verify_desert_rpm_integrity(
+            lambda _: {'returncode': 1, 'stdout': '..?......  c /usr/local/bin/desert.conf\n'}
+        ))
+        self.assertFalse(eng.verify_desert_rpm_integrity(
+            lambda _: {'returncode': 1, 'stdout': '..5......    /usr/bin/desert-original-profile\n'}
+        ))
+        self.assertFalse(eng.verify_desert_rpm_integrity(
+            lambda _: {'returncode': 1, 'stdout': 'missing     /usr/local/bin/desert-settings\n'}
+        ))
+
+    def test_universal_laptop_target_accepts_enforcing_and_permissive_and_startxfce4(self):
+        base_facts = {
+            'os': {'ID': 'fedora', 'VERSION_ID': '45'},
+            'architecture': 'x86_64',
+            'desktop': 'XFCE',
+            'session_type': 'x11',
+            'SELinux_mode': 'Permissive',
+            'storage': {'system': {'free_GiB': 20.0}},
+        }
+        with patch.object(eng.core, 'collect', return_value=base_facts), \
+             patch.object(eng.Path, 'is_file', return_value=True):
+            self.engine.target()
+
+        low_disk = {**base_facts, 'storage': {'system': {'free_GiB': 0.4}}}
+        with patch.object(eng.core, 'collect', return_value=low_disk), \
+             patch.object(eng.Path, 'is_file', return_value=True):
+            with self.assertRaisesRegex(RuntimeError, 'Ruang kosong'):
+                self.engine.target()
+
+    def test_hidpi_screen_geometry_scales_by_window_scaling_factor(self):
+        def fake_run(argv):
+            if 'xfconf-query' in argv[0]:
+                return {'returncode': 0, 'stdout': '2\n'}
+            return {'returncode': 0, 'stdout': 'eDP-1 connected primary 3840x2160+0+0 (normal)\n'}
+
+        self.assertEqual(eng.detect_screen_geometry(fake_run), (1920, 1080))
+
     def test_no_flatpak_or_DE_in_curated_app_requests(self):
         for _, _, packages, _ in eng.APPS:
             for name in packages:
                 self.assertFalse(eng.forbidden(name), name)
                 self.assertFalse(name.startswith(('com.', 'org.', 'io.')))
         self.assertIn('--setopt=install_weak_deps=False', eng.options())
+        self.assertIn('--setopt=localpkg_gpgcheck=0', eng.options())
         self.assertTrue(any(o.startswith('--exclude=') for o in eng.options()))
 
     def test_session_excludes_block_competing_desktops_without_breaking_shared_libs(self):
@@ -130,7 +258,7 @@ class GUIEngineTests(unittest.TestCase):
         self.assertEqual(plan['resolved_transaction'], [])
         self.assertEqual(plan['already_installed_selected'], ['firefox'])
 
-    def test_panel_xfconf_commands_force_array_on_single_element_docklike_and_scale_geometry(self):
+    def test_panel_xfconf_commands_force_array_scale_geometry_and_commit_panels_last(self):
         panel_xml = self.home / 'xfce4-panel.xml'
         panel_xml.write_text('''<?xml version="1.0" encoding="UTF-8"?>
 <channel name="xfce4-panel" version="1.0">
@@ -172,6 +300,8 @@ class GUIEngineTests(unittest.TestCase):
         self.assertNotIn('12', top_ids_cmd)
         pos_cmd = next(c for c in cmds if '/panels/panel-3/position' in c)
         self.assertEqual(pos_cmd[-1], 'p=10;x=683;y=740')
+        # Atomic panel switch: `/panels` array must be written LAST after all plugin/panel properties!
+        self.assertIn('/panels', cmds[-1])
 
     def test_unknown_stored_schema_fails_closed(self):
         root = self.home / 'stored'
@@ -206,16 +336,24 @@ class GUIEngineTests(unittest.TestCase):
 
     def test_single_replay_only_after_explicit_consent(self):
         stored = self.home / 'stored'
-        stored.mkdir()
+        stored.mkdir(mode=0o755)
+        os.chmod(stored, 0o755)
         (stored / 'transaction.json').write_text('{"rpms":[]}')
+        os.chmod(stored / 'transaction.json', 0o644)
+        real_uid = os.stat(stored).st_uid
         self.engine.prepared = {'before': {}, 'stored': str(stored), 'stored_hashes': eng.tree_digest(stored), 'selected': []}
-        with patch.object(self.engine, 'target'), patch.object(eng.core, 'installed_inventory', return_value={}), patch.object(self.engine, 'apply_theme', return_value={'status': 'unit_test_not_actual_theme'}), patch.object(self.engine, 'command', return_value={'returncode': 0, 'stdout': ''}) as command:
+        with patch.object(eng.os, 'getuid', return_value=real_uid), \
+             patch.object(self.engine, 'target'), \
+             patch.object(eng.core, 'installed_inventory', return_value={}), \
+             patch.object(self.engine, 'apply_theme', return_value={'status': 'unit_test_not_actual_theme'}), \
+             patch.object(self.engine, 'command', return_value={'returncode': 0, 'stdout': ''}) as command:
             self.engine.install(consent=True)
         self.assertEqual(command.call_count, 1)
         argv = command.call_args.args[0]
         self.assertEqual(argv[:2], ['/usr/bin/pkexec', '/usr/bin/dnf5'])
         self.assertEqual(argv.count('--assumeyes'), 1)
         self.assertIn('replay', argv)
+        self.assertIn('--setopt=localpkg_gpgcheck=0', argv)
         self.assertFalse(any(x in argv for x in ['--nogpgcheck', '--allowerasing', '--ignore-installed']))
         self.assertIsNone(self.engine.prepared)
         events = [json.loads(x) for x in (self.engine.journal.directory / 'events.jsonl').read_text().splitlines()]
@@ -275,12 +413,13 @@ class GUIEngineTests(unittest.TestCase):
             self.assertTrue(any(n.endswith('desert_installer_gui.py') for n in z.namelist()))
             self.assertTrue(any(n.endswith('TUTORIAL-LENGKAP-LAPTOP-FEDORA-XFCE.md') for n in z.namelist()))
             self.assertFalse(any(n.endswith(('.rpm', '.sealed', '.key')) for n in z.namelist()))
-            manifest = json.loads(z.read('desert-gui-installer-0.3.0/MANIFEST.json'))
+            manifest = json.loads(z.read('desert-gui-installer-0.4.0/MANIFEST.json'))
             self.assertTrue(manifest['mandatory_Desert'])
+            self.assertTrue(manifest['universal_fedora_xfce_laptop_ready'])
             self.assertFalse(manifest['private_original_assets_included'])
             unpack = self.home / 'unpacked'
             z.extractall(unpack)
-        extracted = unpack / 'desert-gui-installer-0.3.0'
+        extracted = unpack / 'desert-gui-installer-0.4.0'
         with patch.object(bundle, 'ROOT', extracted):
             c = self.home / 'rebuilt.zip'
             bundle.build(c, commit, 48113014493)

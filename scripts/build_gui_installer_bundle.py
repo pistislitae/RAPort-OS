@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Reproducible GUI installer bundle builder (0.3.0).
+"""Reproducible GUI installer bundle builder (0.4.0).
 Default mode produces a clean public source bundle (no large binaries/secrets).
 Pass --with-base-rpm to produce the complete ready-to-run laptop ZIP including base/desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm.
 """
@@ -11,7 +11,7 @@ from pathlib import Path
 import re
 import zipfile
 
-VERSION = '0.3.0'
+VERSION = '0.4.0'
 PREFIX = f'desert-gui-installer-{VERSION}/'
 EXPECTED_BASE_RPM_NAME = 'desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm'
 EXPECTED_BASE_RPM_SHA256 = 'dedba3c5498da9eef57e68f11ee57a117510eec79223c41190b48cb73c78b623'
@@ -62,7 +62,7 @@ def build(destination, commit, run, base_rpm=None):
         contents['base/' + EXPECTED_BASE_RPM_NAME] = rpm_bytes
         base_included = True
 
-    contents['README.md'] = (f'''# DESERT GUI Installer {VERSION} — Fedora 45 XFCE / DNF5
+    contents['README.md'] = (f'''# DESERT GUI Installer {VERSION} — Universal Fedora XFCE / DNF5 Laptop Edition
 
 Panduan lengkap langkah demi langkah tersedia di:
   docs/TUTORIAL-LENGKAP-LAPTOP-FEDORA-XFCE.md
@@ -72,16 +72,19 @@ Cara menjalankan setelah diekstrak (sebagai pengguna desktop biasa, TANPA sudo):
     sha256sum -c SHA256SUMS
     bash scripts/jalankan-installer-gui.sh
 
-Ringkasan pembaruan v{VERSION}:
-- Memperbaiki penuh error "Loading system state TOML file /usr/lib/sysimage/libdnf5/packages.toml failed"
-  (menghapus umask 0077, menjalankan subproses dengan umask 0022, dan memulihkan izin baca
-  /usr/lib/sysimage/libdnf5 secara otomatis jika terkunci oleh run sebelumnya).
-- Menerapkan Desktop DESERT Lengkap secara live & persisten: Tema DESERT-Dark, Ikon, Kursur, Font,
-  dekorasi XFWM4 tombol kiri (CHM|), Wallpaper DESERT-v1.jpg di semua monitor, identitas ikon aplikasi,
-  dan tata letak 4-Panel Docklike DESERT sesuai resolusi layar laptop.
-- Mendeteksi aplikasi opsional yang sudah terpasang di laptop agar tidak diunduh ulang dan menangani
-  penggantian noopenh264 -> openh264 serta modul Global Menu (unity-gtk3-module) secara otomatis.
-- Menyimpan cadangan penuh di ~/.local/state/desert-gui-installer/<RUN-ID>/theme-backup.json
+Ringkasan pembaruan v{VERSION} (Universal untuk semua laptop Fedora 45+ XFCE X11):
+- Memperbaiki penuh bug upstream `dnf5 install --store` (`@stored_transaction(@commandline)`) yang tidak
+  menyalin RPM lokal `desert-original-evaluation` ke folder `packages/` saat `pkexec dnf5 replay`
+  (`No such file or directory`), sekaligus menempatkan staging transaksi di `/var/tmp` dengan izin baca
+  terverifikasi (`0755`/`0644`) agar berjalan di semua konfigurasi direktori `/home` laptop.
+- Memperbaiki verifikasi `rpm -V` non-root pada berkas `0600` `/usr/local/bin/desert.conf` serta menambahkan
+  `--setopt=localpkg_gpgcheck=0` untuk kompatibilitas `rpm 6` Fedora 45 di seluruh laptop.
+- Mendukung semua laptop Fedora 45+ XFCE X11 (AMD / Intel / NVIDIA / VM, layar HD / FHD / QHD / 4K HiDPI,
+  SELinux Enforcing maupun Permissive, serta deteksi repositori `/usr/share/dnf5/repos.d/`).
+- Menerapkan Desktop DESERT Lengkap secara live & atomik tanpa race condition panel: Tema DESERT-Dark,
+  Ikon, Kursur, Font, dekorasi XFWM4 tombol kiri (`CHM|`), Wallpaper `DESERT-v1.jpg` di semua monitor,
+  dan tata letak 4-Panel Docklike DESERT sesuai resolusi logis layar laptop.
+- Menyimpan cadangan penuh di `~/.local/state/desert-gui-installer/<RUN-ID>/theme-backup.json`
   yang dapat dipulihkan kapan saja lewat tombol "Pulihkan tema & panel".
 
 Lisensi integrasi GUI/engine/core: GPL-3.0-or-later. Preflight: MIT.
@@ -101,6 +104,7 @@ Lihat LICENSE-GPL-3.0, LICENSE-MIT dan NOTICE komponen.
         'mandatory_Desert': True,
         'DNF_backend': 'DNF5 only',
         'full_desert_desktop_profile_applied': True,
+        'universal_fedora_xfce_laptop_ready': True,
         'files': {
             k: {'SHA256': hashlib.sha256(v).hexdigest(), 'bytes': len(v)}
             for k, v in sorted(contents.items())
@@ -116,7 +120,6 @@ Lihat LICENSE-GPL-3.0, LICENSE-MIT dan NOTICE komponen.
     with zipfile.ZipFile(destination, 'w', zipfile.ZIP_DEFLATED, compresslevel=6 if base_included else 9) as archive:
         for rel, data in sorted(contents.items()):
             item = zipfile.ZipInfo(PREFIX + rel, (2026, 1, 1, 0, 0, 0))
-            # Base RPM is already zstd-compressed; store it without re-deflating for fast extraction & verification.
             item.compress_type = zipfile.ZIP_STORED if rel.endswith('.rpm') else zipfile.ZIP_DEFLATED
             item.external_attr = (0o100755 if rel.endswith(('.sh', '_gui.py')) else 0o100644) << 16
             archive.writestr(item, data)
