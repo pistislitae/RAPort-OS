@@ -1,7 +1,8 @@
 {
-  "/usr/share/themes/DESERT/gtk-3.0/gtk.css": "6aa622b00ddc07e5e6b4774376c4253033de03dc993a5488642035512a32ae02",
+  "/usr/share/themes/DESERT/gtk-3.0/gtk.css": "7de184d2f7a15f1522fb195a20c54c3d19391afe1937da620b88483e923f2a1e",
   "/usr/share/themes/DESERT/xfwm4/themerc": "8c92033f44aaa67e0c2f74a37ecdb929bc6162dbb5249542a74904991a6b407c",
-  "/usr/share/themes/DESERT-Dark/gtk-3.0/gtk.css": "00f474ff490824e2f2fbac55627e0dfbbf784fa4318b44a872050dc8866a28db",
+  "/usr/share/themes/DESERT-Dark/gtk-3.0/gtk.css": "a2bc50618ef2b0b5c38b26d25f618bdd12325f6b56481973df249c812d8fd4a7",
+  "/usr/share/themes/DESERT-Dark/xfwm4/themerc": "1a6e7b377893e344862fa4752d6f292a342d90118040dca1da8f10148db44a4d",
   "/usr/share/icons/DESERT/index.theme": "2837861d856a14a9d272e4c0c43472f46dab129562c88ddb0db07f728126376b",
   "/usr/share/icons/DESERT-Dark/index.theme": "1ac68c278388712e4245e6e7c7bead2dd0853b900e6af2eed3de6d814f32315a"
 }

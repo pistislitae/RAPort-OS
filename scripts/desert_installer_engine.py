@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Universal XFCE/DNF5 GUI installer engine (0.4.0) for Fedora XFCE X11 laptops.
+"""Universal XFCE/DNF5 GUI installer engine (0.5.0) for Fedora XFCE X11 laptops.
 Applies mandatory DESERT desktop profile + optional native DNF5 applications
 in one reviewed stored transaction with normal PolicyKit authentication.
 """
@@ -19,7 +19,7 @@ import uuid
 import xml.etree.ElementTree as ET
 import laptop_installer as core
 
-VERSION = '0.4.0'
+VERSION = '0.5.0'
 
 # Exclude only competing desktop sessions & display managers so legitimate shared
 # libraries already installed on Fedora XFCE (e.g. mate-desktop-libs for atril,
@@ -110,7 +110,7 @@ ALLOWED_RESTORE_CHANNELS = {'xsettings', 'xfwm4', 'xfce4-notifyd', 'xfce4-deskto
 # /usr/local/bin/desert.conf in desert-original-evaluation 5.5.10 is 0600 root:root, so
 # unprivileged `rpm -V` reports `..?...... /usr/local/bin/desert.conf` (unreadable digest).
 NONROOT_RPM_VERIFY_ALLOW = re.compile(
-    r'\.[.M][.?]\.\.\.\.\.\.\s+(?:[cdglrsu]\s+)?/usr/local/bin/desert\.conf\Z'
+    r'\.[.M][.?]\.{5,7}\s+(?:[cdglrsu]\s+)?/usr/local/bin/desert\.conf\Z'
 )
 
 GLOBALMENU_XINITRC = (
@@ -895,6 +895,7 @@ class Engine:
 
     def apply_theme(self):
         """Apply mandatory DESERT theme; when /opt/desert-compat/profile exists, apply full DESERT desktop setup."""
+        self.notify('Memverifikasi keutuhan berkas paket Desktop DESERT yang terpasang...')
         self.validate_theme()
         if not PROFILE_ROOT.is_dir():
             # Minimal fallback / unit-test path when /opt/desert-compat/profile is not mounted.
@@ -923,6 +924,7 @@ class Engine:
             return {'status': 'applied_and_xfconf_readback_verified', 'settings': entries, 'full_desktop_profile_applied': False}
 
         # Full DESERT desktop setup matching verified Fedora 45 XFCE X11 profile across all laptops.
+        self.notify('Menyiapkan font, konfigurasi panel, dan sesi Global Menu DESERT...')
         if Path('/usr/bin/fc-cache').is_file() and Path('/usr/share/fonts/truetype/DESERT').is_dir():
             self.command(['/usr/bin/fc-cache', '-f', '/usr/share/fonts/truetype/DESERT'], check=False)
 
@@ -996,20 +998,9 @@ class Engine:
 
             core.write_json(self.journal.directory / 'theme-backup.json', backup_doc)
 
-            # 3. Apply automatic XDG application icon & Docklike pin resolution.
-            if Path('/usr/bin/desert-application-identity').is_file():
-                prior_id = self.home / '.local/state/desert-application-identity/transaction.json'
-                if prior_id.is_file():
-                    self.command(['/usr/bin/desert-application-identity', '--rollback', '--force'], check=False)
-                id_res = self.command(
-                    ['/usr/bin/desert-application-identity', '--apply', '--output',
-                     str(self.journal.directory / 'application-identity-plan.json')],
-                    timeout=120, check=False,
-                )
-                backup_doc['identity_applied'] = (id_res['returncode'] == 0)
-                core.write_json(self.journal.directory / 'theme-backup.json', backup_doc)
-
-            # 4. Apply all XFCE theme, icon, cursor, font, XFWM4, notifyd & wallpaper settings via xfconf-query.
+            # 3. Apply all XFCE theme, icon, cursor, font, XFWM4, notifyd & wallpaper settings via xfconf-query FIRST
+            # so IconThemeName=DESERT-Dark is active before resolving application icons & Docklike pins.
+            self.notify('Menerapkan tema DESERT-Dark, ikon, kursor, dekorasi XFWM4, dan wallpaper DESERT...')
             for row in entries:
                 row['write_started'] = True
                 self._xfconf_set(row['channel'], row['property'], row['type'], row['applied'], existed=row['existed'])
@@ -1023,6 +1014,20 @@ class Engine:
 
             if Path('/usr/bin/xfdesktop').is_file():
                 self.command(['/usr/bin/xfdesktop', '--reload'], check=False)
+
+            # 4. Apply automatic XDG application icon & Docklike pin resolution.
+            if Path('/usr/bin/desert-application-identity').is_file():
+                self.notify('Menyelaraskan identitas ikon aplikasi & pin Docklike...')
+                prior_id = self.home / '.local/state/desert-application-identity/transaction.json'
+                if prior_id.is_file():
+                    self.command(['/usr/bin/desert-application-identity', '--rollback', '--force'], check=False)
+                id_res = self.command(
+                    ['/usr/bin/desert-application-identity', '--apply', '--output',
+                     str(self.journal.directory / 'application-identity-plan.json')],
+                    timeout=120, check=False,
+                )
+                backup_doc['identity_applied'] = (id_res['returncode'] == 0)
+                core.write_json(self.journal.directory / 'theme-backup.json', backup_doc)
 
             # 5. Apply full 4-panel DESERT layout (Top Bar + Docklike Bottom Dock + Weather + DateTime) scaled to laptop screen.
             panel_src = PROFILE_ROOT / '.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml'
@@ -1042,6 +1047,7 @@ class Engine:
                     backup_by_rel['.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml']['applied_sha256'] = hashlib.sha256(panel_dst.read_bytes()).hexdigest()
                 core.write_json(self.journal.directory / 'theme-backup.json', backup_doc)
                 self._start_clean_panel()
+            self.notify('Desktop DESERT berhasil diterapkan penuh!')
         except Exception:
             self.restore_theme(self.journal.directory, force=True)
             raise
@@ -1226,6 +1232,7 @@ class Engine:
 
     def fail(self, error):
         previous = self.report['status']
+        self.notify('[ERROR] ' + str(error))
         self.report.update(status='gagal_atau_dibatalkan_periksa_log', error=str(error), failed_stage=previous)
         for row in self.report['optional_apps']:
             if row['status'] == 'selected':

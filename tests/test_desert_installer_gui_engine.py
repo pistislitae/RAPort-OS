@@ -413,13 +413,13 @@ class GUIEngineTests(unittest.TestCase):
             self.assertTrue(any(n.endswith('desert_installer_gui.py') for n in z.namelist()))
             self.assertTrue(any(n.endswith('TUTORIAL-LENGKAP-LAPTOP-FEDORA-XFCE.md') for n in z.namelist()))
             self.assertFalse(any(n.endswith(('.rpm', '.sealed', '.key')) for n in z.namelist()))
-            manifest = json.loads(z.read('desert-gui-installer-0.4.0/MANIFEST.json'))
+            manifest = json.loads(z.read('desert-gui-installer-0.5.0/MANIFEST.json'))
             self.assertTrue(manifest['mandatory_Desert'])
             self.assertTrue(manifest['universal_fedora_xfce_laptop_ready'])
             self.assertFalse(manifest['private_original_assets_included'])
             unpack = self.home / 'unpacked'
             z.extractall(unpack)
-        extracted = unpack / 'desert-gui-installer-0.4.0'
+        extracted = unpack / 'desert-gui-installer-0.5.0'
         with patch.object(bundle, 'ROOT', extracted):
             c = self.home / 'rebuilt.zip'
             bundle.build(c, commit, 48113014493)

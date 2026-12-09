@@ -18,10 +18,10 @@ python3 laptop_preflight.py
 
 Tidak perlu sudo. Hanya baca, tanpa jaringan, instalasi atau perubahan konfigurasi. Tidak mengambil username/hostname/serial/MAC/IP/UUID. Tinjau JSON sebelum membagikan. Halaman unduhan Fedora tidak membuktikan versi, arsitektur atau sesi yang sedang terpasang.
 
-## Tutorial Publik Lengkap & GUI Installer 0.4.0 (Semua Laptop Fedora XFCE + DNF5)
+## Tutorial Publik Lengkap & GUI Installer 0.5.0 (Semua Laptop Fedora XFCE + DNF5)
 
-- **[TUTORIAL LENGKAP PEMASANGAN DI SEMUA LAPTOP FEDORA XFCE (X11)](docs/TUTORIAL-LENGKAP-LAPTOP-FEDORA-XFCE.md)** — panduan publik langkah demi langkah mulai dari verifikasi SHA-256, staging lengkap paket `@commandline` ke transaksi tersimpan DNF5, perbaikan otomatis error `packages.toml` (`dnf5#1908` / `umask 0022`), kompatibilitas `rpm 6` & layar HiDPI untuk semua laptop, pemasangan Desktop DESERT Lengkap (Tema, Ikon, Kursur, Font, Wallpaper, XFWM4 & 4-Panel Docklike), pemilihan aplikasi opsional DNF5, hingga cara pemulihan (*rollback*) tema & panel.
-- **[Ringkasan Arsitektur GUI Installer 0.4.0](docs/GUI-INSTALLER-XFCE-DNF.md)**
+- **[TUTORIAL LENGKAP PEMASANGAN DI SEMUA LAPTOP FEDORA XFCE (X11)](docs/TUTORIAL-LENGKAP-LAPTOP-FEDORA-XFCE.md)** — panduan publik langkah demi langkah mulai dari verifikasi SHA-256, staging lengkap paket `@commandline` ke transaksi tersimpan DNF5, verifikasi hash tema presisi pasca-replay, perbaikan otomatis error `packages.toml` (`dnf5#1908` / `umask 0022`), kompatibilitas `rpm 6` & layar HiDPI untuk semua laptop, pemasangan Desktop DESERT Lengkap (Tema, Ikon, Kursur, Font, Wallpaper, XFWM4 & 4-Panel Docklike), pemilihan aplikasi opsional DNF5, hingga cara pemulihan (*rollback*) tema & panel.
+- **[Ringkasan Arsitektur GUI Installer 0.5.0](docs/GUI-INSTALLER-XFCE-DNF.md)**
 
 ```sh
 git clone --single-branch --branch testing/original-desert-unfinished https://github.com/pistislitae/RAPort-OS.git

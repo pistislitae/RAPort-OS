@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Reproducible GUI installer bundle builder (0.4.0).
+"""Reproducible GUI installer bundle builder (0.5.0).
 Default mode produces a clean public source bundle (no large binaries/secrets).
 Pass --with-base-rpm to produce the complete ready-to-run laptop ZIP including base/desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm.
 """
@@ -11,7 +11,7 @@ from pathlib import Path
 import re
 import zipfile
 
-VERSION = '0.4.0'
+VERSION = '0.5.0'
 PREFIX = f'desert-gui-installer-{VERSION}/'
 EXPECTED_BASE_RPM_NAME = 'desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm'
 EXPECTED_BASE_RPM_SHA256 = 'dedba3c5498da9eef57e68f11ee57a117510eec79223c41190b48cb73c78b623'
@@ -77,6 +77,9 @@ Ringkasan pembaruan v{VERSION} (Universal untuk semua laptop Fedora 45+ XFCE X11
   menyalin RPM lokal `desert-original-evaluation` ke folder `packages/` saat `pkexec dnf5 replay`
   (`No such file or directory`), sekaligus menempatkan staging transaksi di `/var/tmp` dengan izin baca
   terverifikasi (`0755`/`0644`) agar berjalan di semua konfigurasi direktori `/home` laptop.
+- Menyelaraskan `docs/desert-theme-required-hashes.json` secara presisi dengan payload RPM kandidat
+  `desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm` sehingga verifikasi pasca-replay berjalan mulus,
+  baik pada laptop baru maupun laptop yang sudah memasang RPM basis pada percobaan sebelumnya.
 - Memperbaiki verifikasi `rpm -V` non-root pada berkas `0600` `/usr/local/bin/desert.conf` serta menambahkan
   `--setopt=localpkg_gpgcheck=0` untuk kompatibilitas `rpm 6` Fedora 45 di seluruh laptop.
 - Mendukung semua laptop Fedora 45+ XFCE X11 (AMD / Intel / NVIDIA / VM, layar HD / FHD / QHD / 4K HiDPI,

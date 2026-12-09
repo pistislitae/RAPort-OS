@@ -1,12 +1,12 @@
 # Tutorial Lengkap Publik: Pemasangan Desktop DESERT & Aplikasi Pilihan untuk Semua Laptop Fedora XFCE (X11)
 
-Dokumen ini adalah panduan publik lengkap langkah demi langkah untuk memasang **Desktop DESERT Lengkap** beserta aplikasi opsional berbasis **DNF5 native** pada **seluruh laptop Fedora 45+ XFCE (X11, `x86_64`)** menggunakan **DESERT GUI Installer `0.4.0`**.
+Dokumen ini adalah panduan publik lengkap langkah demi langkah untuk memasang **Desktop DESERT Lengkap** beserta aplikasi opsional berbasis **DNF5 native** pada **seluruh laptop Fedora 45+ XFCE (X11, `x86_64`)** menggunakan **DESERT GUI Installer `0.5.0`**.
 
 > **Kebijakan Keamanan & Privasi:** Seluruh kode sumber pemasang dan dokumentasi tutorial ini bersifat **publik**. Kredensial pribadi (token GitHub, kunci enkripsi privat) tidak pernah disertakan di repositori maupun di paket installer.
 
 ---
 
-## 1. Mengapa Versi Sebelumnya Gagal dan Bagaimana v0.4.0 Menjamin Keberhasilan di Semua Laptop?
+## 1. Mengapa Versi Sebelumnya Gagal dan Bagaimana v0.5.0 Menjamin Keberhasilan di Semua Laptop?
 
 ### A. Penyebab Error `packages.toml` pada v0.2.0 (`dnf5#1908`)
 - `pkexec dnf5` yang mewarisi `umask 0077` menulis `/usr/lib/sysimage/libdnf5/packages.toml` dengan izin `0600` (`root:root`) sehingga `dnf5` pengguna biasa gagal membaca status paket.
@@ -20,8 +20,9 @@ Failed to access RPM ".../packages/desert-original-evaluation-5.5.10-1.fc45.x86_
 ```
 
 - **Akar Masalah Upstream DNF5:** Perintah `dnf5 install --store=<dir> <file-lokal.rpm> ...` mengunduh seluruh paket repositori jarak jauh ke `<dir>/packages/` dan menulis entri `"repo_id": "@stored_transaction(@commandline)"` serta `"package_path": "./packages/desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm"` di `transaction.json`, **tetapi tidak menyalin berkas `.rpm` lokal `@commandline` ke folder `<dir>/packages/`**.
-- **Solusi Permanen & Universal di v0.4.0 (Untuk Semua Laptop):**
+- **Solusi Permanen & Universal di v0.5.0 (Untuk Semua Laptop):**
   1. **Staging Otomatis `@commandline` & Audit Penuh `package_path`:** Segera setelah `dnf5 install --store` selesai, engine menyalin setiap `.rpm` lokal yang direferensikan `transaction.json` ke `<stored>/packages/`, menormalkan izin baca (`0755`/`0644`), dan memverifikasi keberadaan fisik serta ukuran seluruh berkas `.rpm` sebelum mengizinkan tombol Langkah 2 aktif.
+  2. **Penyelarasan Presisi Hash Tema (`desert-theme-required-hashes.json`) Pasca-Replay:** Pada v0.4.0, transaksi DNF5 (`11 paket`, `274.5 MiB`) telah berhasil terpasang penuh (`Complete!`), namun verifikasi pasca-replay membandingkan `gtk.css` dengan hash pra-paket lama. Di v0.5.0, keenam berkas jangkar tema & ikon diselaraskan 100% dengan payload RPM `desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm`, sehingga baik laptop baru maupun laptop yang sudah memasang RPM pada percobaan sebelumnya langsung lulus verifikasi dan menerapkan penuh Desktop DESERT.
   2. **Staging di `/var/tmp` yang Bebas Kendala Partisi `/home`:** Direktori transaksi sementara dibuat di `/var/tmp/desert-gui-installer-<UID>/` milik pengguna sehingga `pkexec dnf5 replay` selalu dapat membacanya meskipun `/home` berada di partisi terenkripsi FUSE, `systemd-homed`, atau NFS, lalu dibersihkan otomatis setelah selesai agar tidak menghabiskan ruang SSD.
   3. **Kompatibilitas `rpm 6` Fedora 45 & Verifikasi Non-Root `desert.conf`:** Menambahkan `--setopt=localpkg_gpgcheck=0` untuk RPM kandidat yang telah diverifikasi SHA-256 penuh serta menangani verifikasi `rpm -V` pengguna biasa pada berkas `0600` `/usr/local/bin/desert.conf`.
   4. **Dukungan Semua Perangkat Keras & Konfigurasi Laptop Fedora 45+ XFCE X11:**
@@ -43,26 +44,26 @@ Pastikan laptop memenuhi kondisi berikut (diperiksa otomatis oleh installer):
 
 ---
 
-## 3. Cara Mengunduh, Memverifikasi, dan Menjalankan GUI Installer `0.4.0`
+## 3. Cara Mengunduh, Memverifikasi, dan Menjalankan GUI Installer `0.5.0`
 
 ### Langkah 1 — Siapkan Paket Lengkap
-Simpan berkas **`desert-gui-installer-0.4.0-fedora-xfce-lengkap.zip`** ke folder `~/Downloads` pada laptop Anda.
+Simpan berkas **`desert-gui-installer-0.5.0-fedora-xfce-lengkap.zip`** ke folder `~/Downloads` pada laptop Anda.
 
 ### Langkah 2 — Ekstrak & Verifikasi Keutuhan SHA-256
 Buka **Terminal XFCE** sebagai user biasa (tanpa `sudo`), lalu jalankan:
 
 ```bash
 cd ~/Downloads
-rm -rf desert-gui-installer-0.4.0
-unzip -q desert-gui-installer-0.4.0-fedora-xfce-lengkap.zip
-cd desert-gui-installer-0.4.0
+rm -rf desert-gui-installer-0.5.0
+unzip -q desert-gui-installer-0.5.0-fedora-xfce-lengkap.zip
+cd desert-gui-installer-0.5.0
 sha256sum -c SHA256SUMS
 ```
 
 Pastikan seluruh baris menampilkan status **`OK`** (termasuk `base/desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm: OK`).
 
 ### Langkah 3 — Buka Jendela Pemasang GUI
-Masih di folder `~/Downloads/desert-gui-installer-0.4.0`, jalankan sebagai user biasa:
+Masih di folder `~/Downloads/desert-gui-installer-0.5.0`, jalankan sebagai user biasa:
 
 ```bash
 bash scripts/jalankan-installer-gui.sh
