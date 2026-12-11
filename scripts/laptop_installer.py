@@ -45,8 +45,8 @@ DEFAULTS = ['browsers', 'archive', 'notes', 'downloader']
 NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9+_.-]{0,180}\Z')
 TRUSTED_FLATHUB = {'https://dl.flathub.org/repo/', 'https://flathub.org/repo/'}
 ORIGINAL_PACKAGE = 'raport-os-desktop'
-ORIGINAL_SHA256 = '1fc09517c6f0a8242540a1ff01b1c6ea400172ffe32eb981dffd5f9a3c921416'
-ORIGINAL_NEVRA = 'raport-os-desktop|1.0.0|1.fc45|x86_64'
+ORIGINAL_SHA256 = 'c4466a462ea8c09f18ef5940d79d9ab21278cc7bbec1d6940ac2bf297affb3bd'
+ORIGINAL_NEVRA = 'raport-os-desktop|1.0.1|1.fc45|x86_64'
 
 
 def now():
@@ -507,7 +507,7 @@ def install_providers(journal, report, home, allow_flatpak):
 def validate_original(journal, path):
     path = Path(path).resolve()
     if not path.is_file() or sha(path.read_bytes()) != ORIGINAL_SHA256:
-        raise ValueError('RAPort OS desktop RPM absent or SHA256 does not match authenticated 1.0.0 release')
+        raise ValueError('RAPort OS desktop RPM absent or SHA256 does not match authenticated 1.0.1 release')
     metadata = journal.command(['rpm', '-qp', '--qf', '%{NAME}|%{VERSION}|%{RELEASE}|%{ARCH}', str(path)])
     if metadata['returncode'] != 0 or metadata['stdout'].strip() != ORIGINAL_NEVRA:
         raise ValueError('Unexpected RAPort OS desktop RPM identity')

@@ -1,15 +1,20 @@
-# Tutorial Lengkap Publik: Pemasangan & Upgrade Desktop RAPort OS 1.0.0 untuk Semua Laptop Fedora XFCE (X11)
+# Tutorial Lengkap Publik: Pemasangan & Upgrade Desktop RAPort OS 1.0.1 untuk Semua Laptop Fedora XFCE (X11)
 
-Dokumen ini adalah panduan publik lengkap langkah demi langkah untuk memasang maupun meng-upgrade **Desktop RAPort OS 1.0.0 Lengkap** beserta aplikasi opsional berbasis **DNF5 native** pada **seluruh laptop Fedora 45+ XFCE (X11, `x86_64`)** menggunakan **RAPort OS GUI Installer `1.0.0`**.
+Dokumen ini adalah panduan publik lengkap langkah demi langkah untuk memasang maupun meng-upgrade **Desktop RAPort OS 1.0.1 Lengkap** beserta aplikasi opsional berbasis **DNF5 native** pada **seluruh laptop Fedora 45+ XFCE (X11, `x86_64`)** menggunakan **RAPort OS GUI Installer `1.0.1`**.
 
 > **Kebijakan Keamanan & Privasi:** Seluruh kode sumber pemasang dan dokumentasi tutorial ini bersifat **publik**. Kredensial pribadi (token GitHub, kunci enkripsi privat) tidak pernah disertakan di repositori maupun di paket installer.
 
 ---
 
-## 1. Apa yang Baru dan Diperbaiki Tuntas pada RAPort OS `1.0.0`?
+## 1. Apa yang Baru dan Diperbaiki Tuntas pada RAPort OS `1.0.1`?
+
+### Perbaikan 1.0.1: Upgrade dari v0.5.0 Tidak Lagi Gagal di `Running transaction`
+- **Akar masalah 1.0.0:** paket `desert-original-evaluation` (v0.5.0) memasang `/usr/share/icons/DESERT-Dark/apps/scalable` sebagai **symlink** ke `../../DESERT/apps/scalable`, sedangkan RPM 1.0.0 mengirim jalur yang sama sebagai **direktori**. RPM tidak pernah mengizinkan perubahan tipe direktori <-> symlink saat upgrade, sehingga `dnf5 replay` berhenti dengan `file /usr/share/icons/DESERT-Dark/apps/scalable from install of raport-os-desktop-1.0.0-1.fc45.x86_64 conflicts with file from package desert-original-evaluation-5.5.10-1.fc45.x86_64`.
+- **Perbaikan:** RPM `raport-os-desktop-1.0.1-1.fc45.x86_64.rpm` mempertahankan symlink asli (ikon tambahan ditempatkan di direktori target `DESERT/apps/scalable`), builder kini menolak setiap perubahan tipe direktori <-> non-direktori, CI Fedora 45 menguji jalur `dnf5 install --store` + `dnf5 replay` yang sama persis dengan installer GUI terhadap paket lama bersymlink, dan installer memeriksa konflik tipe ini **sebelum** meminta sandi PolicyKit.
+- Transaksi 1.0.0 yang gagal tidak mengubah sistem (RPM membatalkan sebelum menyalin berkas), jadi cukup jalankan installer 1.0.1.
 
 ### A. Rebranding Penuh & Identitas Visual RAPort OS
-- Nama paket basis diperbarui menjadi **`raport-os-desktop-1.0.0-1.fc45.x86_64.rpm`** dengan deklarasi `Obsoletes: desert-original-evaluation < 5.5.11`, sehingga laptop yang sebelumnya sudah memasang v0.5.0 akan **di-upgrade otomatis secara bersih dalam 1 klik** tanpa konflik paket.
+- Nama paket basis diperbarui menjadi **`raport-os-desktop-1.0.1-1.fc45.x86_64.rpm`** dengan deklarasi `Obsoletes: desert-original-evaluation < 5.5.11`, sehingga laptop yang sebelumnya sudah memasang v0.5.0 akan **di-upgrade otomatis secara bersih dalam 1 klik** tanpa konflik paket.
 - Logo menu kiri-atas kini menggunakan vektor tajam huruf **R** (`raport-logo`), ditemani tema GTK3 & XFWM4 **`RAPort-Dark`**, tema ikon **`RAPort-Dark`**, tema kursor **`RAPort-White`**, wallpaper **`RAPort-v1.jpg`**, dan katalog terjemahan Inggris + Bahasa Indonesia untuk seluruh aplikasi bawaan (**RAPort Settings**, **RAPort Software**, **RAPort Calculator**, **RAPort Calendar**).
 
 ### B. Perbaikan Total Seluruh Ikon (App Grid, Control Center, Top Bar & Dock)
@@ -37,26 +42,26 @@ Dokumen ini adalah panduan publik lengkap langkah demi langkah untuk memasang ma
 
 ---
 
-## 3. Cara Mengekstrak, Memverifikasi, dan Menjalankan RAPort OS GUI Installer `1.0.0`
+## 3. Cara Mengekstrak, Memverifikasi, dan Menjalankan RAPort OS GUI Installer `1.0.1`
 
 ### Langkah 1 — Siapkan Paket Lengkap
-Simpan berkas **`raport-os-gui-installer-1.0.0-fedora-xfce-lengkap.zip`** ke folder `~/Downloads` pada laptop Anda.
+Simpan berkas **`raport-os-gui-installer-1.0.1-fedora-xfce-lengkap.zip`** ke folder `~/Downloads` pada laptop Anda.
 
 ### Langkah 2 — Ekstrak & Verifikasi Keutuhan SHA-256
 Buka **Terminal XFCE** sebagai user biasa (tanpa `sudo`), lalu jalankan:
 
 ```bash
 cd ~/Downloads
-rm -rf raport-os-gui-installer-1.0.0
-unzip -q raport-os-gui-installer-1.0.0-fedora-xfce-lengkap.zip
-cd raport-os-gui-installer-1.0.0
+rm -rf raport-os-gui-installer-1.0.1
+unzip -q raport-os-gui-installer-1.0.1-fedora-xfce-lengkap.zip
+cd raport-os-gui-installer-1.0.1
 sha256sum -c SHA256SUMS
 ```
 
-Pastikan seluruh baris menampilkan status **`OK`** (termasuk `base/raport-os-desktop-1.0.0-1.fc45.x86_64.rpm: OK`).
+Pastikan seluruh baris menampilkan status **`OK`** (termasuk `base/raport-os-desktop-1.0.1-1.fc45.x86_64.rpm: OK`).
 
 ### Langkah 3 — Buka Jendela Pemasang GUI
-Masih di folder `~/Downloads/raport-os-gui-installer-1.0.0`, jalankan sebagai user biasa:
+Masih di folder `~/Downloads/raport-os-gui-installer-1.0.1`, jalankan sebagai user biasa:
 
 ```bash
 bash scripts/jalankan-installer-gui.sh
@@ -67,8 +72,8 @@ bash scripts/jalankan-installer-gui.sh
 ## 4. Langkah Pemasangan / Upgrade di Dalam Jendela GUI
 
 1. **Periksa Basis Wajib RAPort OS:**
-   - Kotak centang **WAJIB — Desktop RAPort OS 1.0.0 Lengkap** aktif otomatis.
-   - Kolom **Paket RPM Basis RAPort OS** otomatis terisi `base/raport-os-desktop-1.0.0-1.fc45.x86_64.rpm` (serta menampilkan `[Siap upgrade otomatis dari 0.5.0]` bila laptop sebelumnya memakai v0.5.0).
+   - Kotak centang **WAJIB — Desktop RAPort OS 1.0.1 Lengkap** aktif otomatis.
+   - Kolom **Paket RPM Basis RAPort OS** otomatis terisi `base/raport-os-desktop-1.0.1-1.fc45.x86_64.rpm` (serta menampilkan `[Siap upgrade otomatis dari 0.5.0]` bila laptop sebelumnya memakai v0.5.0).
 2. **Pilih Aplikasi Opsional (Sesuai Keinginan):**
    - Aplikasi yang sudah ada di laptop ditandai otomatis **`[sudah terpasang]`** sehingga tidak diunduh ulang.
 3. **Klik Tombol `1. Periksa & buat rencana`:**

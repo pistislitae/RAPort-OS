@@ -62,7 +62,7 @@ class GUIEngineTests(unittest.TestCase):
         remote_rpm.write_bytes(b'REMOTE_RPM')
         os.chmod(remote_rpm, 0o600)
 
-        local_src = self.home / 'Downloads/raport-os-desktop-1.0.0-1.fc45.x86_64.rpm'
+        local_src = self.home / 'Downloads/raport-os-desktop-1.0.1-1.fc45.x86_64.rpm'
         local_src.parent.mkdir(parents=True)
         local_src.write_bytes(b'RAPORT_OS_BASE_RPM_PAYLOAD')
 
@@ -75,10 +75,10 @@ class GUIEngineTests(unittest.TestCase):
                     'package_path': './packages/mpv-0.41.0-10.fc45.x86_64.rpm',
                 },
                 {
-                    'nevra': 'raport-os-desktop-1.0.0-1.fc45.x86_64',
+                    'nevra': 'raport-os-desktop-1.0.1-1.fc45.x86_64',
                     'action': 'Install',
                     'repo_id': '@stored_transaction(@commandline)',
-                    'package_path': './packages/raport-os-desktop-1.0.0-1.fc45.x86_64.rpm',
+                    'package_path': './packages/raport-os-desktop-1.0.1-1.fc45.x86_64.rpm',
                 },
                 {
                     'nevra': 'desert-original-evaluation-5.5.10-1.fc45.x86_64',
@@ -98,8 +98,8 @@ class GUIEngineTests(unittest.TestCase):
             eng.inspect_transaction(stored, require_package_files=True)
 
         staged = eng.stage_commandline_rpms(stored, local_rpm_paths=[local_src])
-        self.assertEqual(staged, ['packages/raport-os-desktop-1.0.0-1.fc45.x86_64.rpm'])
-        staged_file = pkgs / 'raport-os-desktop-1.0.0-1.fc45.x86_64.rpm'
+        self.assertEqual(staged, ['packages/raport-os-desktop-1.0.1-1.fc45.x86_64.rpm'])
+        staged_file = pkgs / 'raport-os-desktop-1.0.1-1.fc45.x86_64.rpm'
         self.assertTrue(staged_file.is_file())
         self.assertEqual(staged_file.read_bytes(), b'RAPORT_OS_BASE_RPM_PAYLOAD')
         self.assertEqual(stat.S_IMODE(stored.stat().st_mode), 0o755)
@@ -117,16 +117,16 @@ class GUIEngineTests(unittest.TestCase):
         renamed_rpm.write_bytes(b'RENAMED_PAYLOAD')
         (stored / 'transaction.json').write_text(json.dumps({
             'rpms': [{
-                'nevra': 'raport-os-desktop-1.0.0-1.fc45.x86_64',
+                'nevra': 'raport-os-desktop-1.0.1-1.fc45.x86_64',
                 'action': 'Install',
                 'repo_id': '@stored_transaction(@commandline)',
-                'package_path': './packages/raport-os-desktop-1.0.0-1.fc45.x86_64.rpm',
+                'package_path': './packages/raport-os-desktop-1.0.1-1.fc45.x86_64.rpm',
             }]
         }))
         staged = eng.stage_commandline_rpms(stored, local_rpm_paths=[renamed_rpm])
-        self.assertEqual(staged, ['packages/raport-os-desktop-1.0.0-1.fc45.x86_64.rpm'])
+        self.assertEqual(staged, ['packages/raport-os-desktop-1.0.1-1.fc45.x86_64.rpm'])
         self.assertEqual(
-            (stored / 'packages/raport-os-desktop-1.0.0-1.fc45.x86_64.rpm').read_bytes(),
+            (stored / 'packages/raport-os-desktop-1.0.1-1.fc45.x86_64.rpm').read_bytes(),
             b'RENAMED_PAYLOAD',
         )
 
@@ -134,7 +134,7 @@ class GUIEngineTests(unittest.TestCase):
         bad.mkdir()
         (bad / 'transaction.json').write_text(json.dumps({
             'rpms': [{
-                'nevra': 'raport-os-desktop-1.0.0-1.fc45.x86_64',
+                'nevra': 'raport-os-desktop-1.0.1-1.fc45.x86_64',
                 'action': 'Install',
                 'package_path': '../escape.rpm',
             }]
@@ -255,7 +255,7 @@ class GUIEngineTests(unittest.TestCase):
         root.mkdir()
         file = root / 'transaction.json'
         file.write_text(json.dumps({'rpms': [
-            {'nevra': 'raport-os-desktop-0:1.0.0-1.fc45.x86_64', 'action': 'Install'},
+            {'nevra': 'raport-os-desktop-0:1.0.1-1.fc45.x86_64', 'action': 'Install'},
             {'nevra': 'desert-original-evaluation-0:5.5.10-1.fc45.x86_64', 'action': 'Obsoleted'},
             {'nevra': 'openh264-0:2.6.0-2.fc45.x86_64', 'action': 'Install'},
             {'nevra': 'noopenh264-0:2.6.0-5.fc45.x86_64', 'action': 'Remove'},
@@ -276,7 +276,7 @@ class GUIEngineTests(unittest.TestCase):
 
     def test_prepare_handles_already_installed_packages_without_transaction_json_crash(self):
         fake_inv = {
-            'raport-os-desktop.x86_64': ['0:1.0.0-1.fc45'],
+            'raport-os-desktop.x86_64': ['0:1.0.1-1.fc45'],
             'unity-gtk3-module.x86_64': ['0:0.0.0-1.fc45'],
             'firefox.x86_64': ['0:158.0.1-2.fc45'],
         }
@@ -467,13 +467,13 @@ class GUIEngineTests(unittest.TestCase):
             self.assertTrue(any(n.endswith('raport-super-key.c') for n in z.namelist()))
             self.assertTrue(any(n.endswith('TUTORIAL-LENGKAP-LAPTOP-FEDORA-XFCE.md') for n in z.namelist()))
             self.assertFalse(any(n.endswith(('.rpm', '.sealed', '.key')) for n in z.namelist()))
-            manifest = json.loads(z.read('raport-os-gui-installer-1.0.0/MANIFEST.json'))
+            manifest = json.loads(z.read('raport-os-gui-installer-1.0.1/MANIFEST.json'))
             self.assertTrue(manifest['mandatory_RAPort_OS'])
             self.assertTrue(manifest['universal_fedora_xfce_laptop_ready'])
             self.assertFalse(manifest['private_original_assets_included'])
             unpack = self.home / 'unpacked'
             z.extractall(unpack)
-        extracted = unpack / 'raport-os-gui-installer-1.0.0'
+        extracted = unpack / 'raport-os-gui-installer-1.0.1'
         with patch.object(bundle, 'ROOT', extracted):
             c = self.home / 'rebuilt.zip'
             bundle.build(c, commit, 48113014493)

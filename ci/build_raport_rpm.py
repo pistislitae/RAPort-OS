@@ -3,7 +3,7 @@
 """Deterministic RPM v4 / rpm-6 builder & RAPort OS asset generator.
 
 Transforms the base evaluation RPM into the complete rebranded
-`raport-os-desktop-1.0.0-1.fc45.x86_64.rpm` package:
+`raport-os-desktop-1.0.1-1.fc45.x86_64.rpm` package:
 - Fixes `usr/local/bin/desert.conf` (`0600` -> `0644`) and installs `raport.conf`
 - Generates pure-vector SVG + 4x-supersampled multi-size PNG icons (`16..256`)
   for `raport-logo`, `desert-logo`, `raport-app`, `desert-app`,
@@ -34,7 +34,7 @@ import time
 from PIL import Image, ImageDraw
 
 PACKAGE_NAME = 'raport-os-desktop'
-PACKAGE_VERSION = '1.0.0'
+PACKAGE_VERSION = '1.0.1'
 PACKAGE_RELEASE = '1.fc45'
 PACKAGE_ARCH = 'x86_64'
 BUILD_TIMESTAMP = 1796745600
@@ -1439,6 +1439,108 @@ def build_raport_icon_entries(mtime: int) -> dict[str, tuple[int, bytes]]:
     return files
 
 
+S_IFMT = 0o170000
+S_IFDIR = 0o040000
+S_IFLNK = 0o120000
+
+# Paths that the original 5.5.10 payload ships as SYMLINKS and that the faulty
+# 1.0.0 builder overwrote with real directories.  RPM can never switch a path
+# between directory and non-directory during an upgrade ("file ... conflicts
+# with file from package desert-original-evaluation"), so 1.0.1 restores them.
+KNOWN_ORIGINAL_DIRECTORY_SYMLINKS = {
+    'usr/share/icons/DESERT-Dark/apps/scalable': '../../DESERT/apps/scalable',
+}
+
+
+def _norm_join(base_dir: str, rel: str) -> str:
+    parts = [p for p in base_dir.split('/') if p] if not rel.startswith('/') else []
+    for comp in rel.split('/'):
+        if comp in ('', '.'):
+            continue
+        if comp == '..':
+            if parts:
+                parts.pop()
+        else:
+            parts.append(comp)
+    return '/'.join(parts)
+
+
+def resolve_through_symlinks(tree: dict, path: str, max_hops: int = 40) -> str:
+    """Resolve every symlinked ANCESTOR of `path` inside the payload tree (final component untouched)."""
+    hops = 0
+    parts = path.strip('/').split('/')
+    i = 1
+    while i < len(parts):
+        prefix = '/'.join(parts[:i])
+        row = tree.get(prefix)
+        if row is not None and (row['mode'] & S_IFMT) == S_IFLNK:
+            hops += 1
+            if hops > max_hops:
+                raise RuntimeError('Symlink loop while resolving ' + path)
+            target = row['data'].decode('utf-8')
+            parent = prefix.rsplit('/', 1)[0] if '/' in prefix else ''
+            resolved = _norm_join(parent, target)
+            parts = resolved.split('/') + parts[i:]
+            i = 1
+            continue
+        i += 1
+    return '/'.join(parts)
+
+
+def merge_entry(tree: dict, path: str, mode: int, data: bytes, mtime: int) -> str | None:
+    """Insert one generated payload entry WITHOUT ever changing the file type of an existing path.
+
+    - Ancestors that are symlinks in the source payload are followed (files land in the real target).
+    - A generated directory never replaces an existing symlink/directory (it is simply skipped).
+    - Directory <-> non-directory replacements raise immediately (RPM upgrade conflict class).
+    """
+    real = resolve_through_symlinks(tree, path)
+    parts = real.split('/')
+    for i in range(2, len(parts)):
+        anc = '/'.join(parts[:i])
+        row = tree.get(anc)
+        if row is None:
+            tree[anc] = {'path': anc, 'mode': 0o040755, 'mtime': mtime, 'data': b''}
+        elif (row['mode'] & S_IFMT) != S_IFDIR:
+            raise RuntimeError(f'Cannot place {path}: ancestor {anc} is not a directory in source payload')
+    existing = tree.get(real)
+    new_is_dir = (mode & S_IFMT) == S_IFDIR
+    if existing is not None:
+        old_type = existing['mode'] & S_IFMT
+        if new_is_dir:
+            if old_type in (S_IFDIR, S_IFLNK):
+                return None  # keep original directory or directory-symlink untouched
+            raise RuntimeError(f'Refusing to turn non-directory {real} into a directory')
+        if old_type == S_IFDIR:
+            raise RuntimeError(f'Refusing to turn directory {real} into a non-directory')
+    tree[real] = {'path': real, 'mode': mode, 'mtime': mtime, 'data': data}
+    return real
+
+
+def assert_no_directory_type_changes(original_types: dict, tree: dict) -> None:
+    """Fail the build if any original path switches between directory and non-directory, or sits below a symlink."""
+    changed = []
+    for path, old_type in original_types.items():
+        row = tree.get(path)
+        if row is None:
+            continue
+        new_type = row['mode'] & S_IFMT
+        if (old_type == S_IFDIR) != (new_type == S_IFDIR):
+            changed.append(f'{path}: {oct(old_type)} -> {oct(new_type)}')
+    if changed:
+        raise RuntimeError('Directory/non-directory type changes would break RPM upgrade: ' + '; '.join(changed[:10]))
+    symlinks = {p for p, r in tree.items() if (r['mode'] & S_IFMT) == S_IFLNK}
+    below = []
+    for p in tree:
+        parts = p.split('/')
+        for i in range(1, len(parts)):
+            if '/'.join(parts[:i]) in symlinks:
+                below.append(p)
+                break
+    if below:
+        raise RuntimeError('Payload entries below symlinked directories: ' + ', '.join(sorted(below)[:10]))
+
+
 def transform_source_rpm(
     source_rpm: Path,
     super_key_elf: Path,
@@ -1461,6 +1563,7 @@ def transform_source_rpm(
 
     tree: dict[str, dict] = {row['path']: dict(row) for row in src_entries}
     del src_entries
+    original_types = {p: (r['mode'] & S_IFMT) for p, r in tree.items()}
 
     # 1. Audit & repair file modes (fix 0600 usr/local/bin/desert.conf!)
     for path, row in tree.items():
@@ -1475,12 +1578,7 @@ def transform_source_rpm(
                 row['mode'] = 0o100644
 
     def put(path: str, data: bytes, mode: int = 0o100644, mtime: int = BUILD_TIMESTAMP):
-        parts = path.split('/')
-        for i in range(2, len(parts)):
-            dpath = '/'.join(parts[:i])
-            if dpath not in tree and any(p.startswith(dpath + '/') for p in ('usr/share/themes/', 'usr/share/icons/', 'usr/share/desert-locale/')):
-                tree[dpath] = {'path': dpath, 'mode': 0o040755, 'mtime': mtime, 'data': b''}
-        tree[path] = {'path': path, 'mode': mode, 'mtime': mtime, 'data': data}
+        merge_entry(tree, path, mode, data, mtime)
 
     # 2. Install world-readable picom configs + resilient launcher + session helpers + raport-super-key
     put('usr/local/bin/desert.conf', RAPORT_PICOM_CONF.encode('utf-8'), 0o100644)
@@ -1530,8 +1628,10 @@ def transform_source_rpm(
             tree[idx_key]['data'] = txt.encode('utf-8')
 
     # 6. Inject RAPort-Dark, RAPort, RAPort-White, DESERT*, and hicolor pure-vector + PNG icons
-    for path, (mode, data) in build_raport_icon_entries(BUILD_TIMESTAMP).items():
-        tree[path] = {'path': path, 'mode': mode, 'mtime': BUILD_TIMESTAMP, 'data': data}
+    icon_entries = build_raport_icon_entries(BUILD_TIMESTAMP)
+    for path in sorted(icon_entries, key=lambda p: (p.count('/'), p)):
+        mode, data = icon_entries[path]
+        merge_entry(tree, path, mode, data, BUILD_TIMESTAMP)
 
     # 7. Wallpaper RAPort-v1.jpg alongside DESERT-v1.jpg
     if 'usr/share/backgrounds/DESERT-v1.jpg' in tree:
@@ -1762,6 +1862,12 @@ def transform_source_rpm(
     if unreadable:
         raise RuntimeError(f'Unreadable RPM entries remain: {unreadable[:5]}')
 
+    assert_no_directory_type_changes(original_types, tree)
+    return finalize_raport_rpm(tree, req_flags, req_names, req_vers, output_rpm, hashes_json)
+
+
+def finalize_raport_rpm(tree, req_flags, req_names, req_vers, output_rpm: Path, hashes_json: Path | None = None) -> dict:
+    """Assemble the final raport-os-desktop RPM from a payload tree and optionally write the hash manifest."""
     rpm_bytes = assemble_rpm(
         pkg_name=PACKAGE_NAME,
         pkg_version=PACKAGE_VERSION,
@@ -1842,8 +1948,42 @@ def transform_source_rpm(
     }
 
 
+def rebuild_from_previous_release(previous_rpm: Path, output_rpm: Path, hashes_json: Path | None = None) -> dict:
+    """Re-emit an already-built raport-os-desktop payload under the current version, restoring
+    directory symlinks of the original 5.5.10 payload that the 1.0.0 builder had replaced."""
+    raw = previous_rpm.read_bytes()
+    _, _, sig_end = parse_rpm_header(raw, 96)
+    hdr_tags, hdr_store, payload_pos = parse_rpm_header(raw, (sig_end + 7) & ~7)
+    req_flags = decode_tag(hdr_tags, hdr_store, 1048)
+    req_names = decode_tag(hdr_tags, hdr_store, 1049)
+    req_vers = decode_tag(hdr_tags, hdr_store, 1050)
+    tree = {row['path']: dict(row) for row in unpack_cpio(zstd_decompress(raw[payload_pos:]))}
+    del raw
+    restored = []
+    for link_path, target in KNOWN_ORIGINAL_DIRECTORY_SYMLINKS.items():
+        row = tree.get(link_path)
+        if row is not None and (row['mode'] & S_IFMT) == S_IFDIR:
+            link_parent = link_path.rsplit('/', 1)[0]
+            real_dir = _norm_join(link_parent, target)
+            if (tree.get(real_dir, {}).get('mode', 0) & S_IFMT) != S_IFDIR:
+                raise RuntimeError(f'Symlink target {real_dir} missing for {link_path}')
+            for child in sorted(p for p in tree if p.startswith(link_path + '/')):
+                moved = real_dir + child[len(link_path):]
+                crow = tree.pop(child)
+                if moved not in tree:
+                    crow['path'] = moved
+                    tree[moved] = crow
+            tree[link_path] = {'path': link_path, 'mode': 0o120777, 'mtime': BUILD_TIMESTAMP, 'data': target.encode('utf-8')}
+            restored.append(link_path)
+    expected_types = {p: S_IFLNK for p in KNOWN_ORIGINAL_DIRECTORY_SYMLINKS}
+    assert_no_directory_type_changes(expected_types, tree)
+    result = finalize_raport_rpm(tree, req_flags, req_names, req_vers, output_rpm, hashes_json)
+    result['restored_directory_symlinks'] = restored
+    return result
+
+
 def build_synthetic_pair(out_dir: Path, super_key_elf: Path) -> dict:
-    """Build synthetic 5.5.10 + 1.0.0 RPMs in CI to test real Fedora 45 DNF5 upgrade & icons."""
+    """Build synthetic 5.5.10 + 1.0.1 RPMs in CI to test real Fedora 45 DNF5 upgrade & icons."""
     out_dir.mkdir(parents=True, exist_ok=True)
     old_rpm = out_dir / 'desert-original-evaluation-5.5.10-1.fc45.x86_64.rpm'
     new_rpm = out_dir / f'{PACKAGE_NAME}-{PACKAGE_VERSION}-{PACKAGE_RELEASE}.x86_64.rpm'
@@ -1853,6 +1993,10 @@ def build_synthetic_pair(out_dir: Path, super_key_elf: Path) -> dict:
         {'path': 'usr/share/themes/DESERT-Dark/gtk-3.0/gtk.css', 'mode': 0o100644, 'mtime': BUILD_TIMESTAMP, 'data': b'/* base */\n'},
         {'path': 'usr/share/themes/DESERT/gtk-3.0/gtk.css', 'mode': 0o100644, 'mtime': BUILD_TIMESTAMP, 'data': b'/* light */\n'},
         {'path': 'usr/share/icons/DESERT-Dark/index.theme', 'mode': 0o100644, 'mtime': BUILD_TIMESTAMP, 'data': b'[Icon Theme]\nName=DESERT-Dark\nInherits=DESERT,gnome,hicolor\nDirectories=status/24\n\n[status/24]\nContext=Status\nSize=24\nType=Fixed\n'},
+        {'path': 'usr/share/icons/DESERT/apps/scalable/desert-legacy.svg', 'mode': 0o100644, 'mtime': BUILD_TIMESTAMP, 'data': b'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"/>'},
+        # Real 5.5.10 payload ships DESERT-Dark/apps/scalable as a SYMLINK; upgrades must keep it one.
+        {'path': 'usr/share/icons/DESERT-Dark/apps', 'mode': 0o040755, 'mtime': BUILD_TIMESTAMP, 'data': b''},
+        {'path': 'usr/share/icons/DESERT-Dark/apps/scalable', 'mode': 0o120777, 'mtime': BUILD_TIMESTAMP, 'data': b'../../DESERT/apps/scalable'},
         {'path': 'usr/share/icons/DESERT/index.theme', 'mode': 0o100644, 'mtime': BUILD_TIMESTAMP, 'data': b'[Icon Theme]\nName=DESERT\nInherits=hicolor\nDirectories=apps/scalable\n\n[apps/scalable]\nContext=Applications\nSize=64\nMinSize=16\nMaxSize=512\nType=Scalable\n'},
         {'path': 'usr/share/icons/DESERT-White/cursors', 'mode': 0o040755, 'mtime': BUILD_TIMESTAMP, 'data': b''},
         {'path': 'usr/share/backgrounds/DESERT-v1.jpg', 'mode': 0o100644, 'mtime': BUILD_TIMESTAMP, 'data': b'JPEG_PLACEHOLDER'},
@@ -1874,19 +2018,50 @@ def build_synthetic_pair(out_dir: Path, super_key_elf: Path) -> dict:
         zstd_level=3,
     )
     old_rpm.write_bytes(old_bytes)
+    # Negative control reproducing the faulty 1.0.0 payload (directory replacing the original symlink).
+    faulty_rpm = out_dir / 'faulty-dir-over-symlink.rpm'
+    faulty_rpm.write_bytes(assemble_rpm(
+        pkg_name='raport-faulty-fixture',
+        pkg_version='1.0.0',
+        pkg_release='1.fc45',
+        summary='Negative control: directory replaces a symlink',
+        description='Negative control for the installer directory/symlink type preflight.',
+        license_name='GPL-3.0-or-later',
+        entries=[
+            {'path': 'usr/share/icons/DESERT-Dark/apps', 'mode': 0o040755, 'mtime': BUILD_TIMESTAMP, 'data': b''},
+            {'path': 'usr/share/icons/DESERT-Dark/apps/scalable', 'mode': 0o040755, 'mtime': BUILD_TIMESTAMP, 'data': b''},
+        ],
+        require_flags=[0],
+        require_names=['/usr/bin/sh'],
+        require_versions=[''],
+        provide_flags=[8],
+        provide_names=['raport-faulty-fixture'],
+        provide_versions=['1.0.0-1.fc45'],
+        zstd_level=3,
+    ))
     res = transform_source_rpm(old_rpm, super_key_elf, new_rpm)
-    return {'old_rpm': str(old_rpm), 'new_rpm': str(new_rpm), **res}
+    return {'old_rpm': str(old_rpm), 'new_rpm': str(new_rpm), 'faulty_rpm': str(faulty_rpm), **res}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source-rpm', type=Path)
-    parser.add_argument('--super-key-elf', type=Path, required=True)
+    parser.add_argument('--super-key-elf', type=Path)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--hashes-json', type=Path, default=None)
     parser.add_argument('--synthetic-smoke-dir', type=Path, default=None)
+    parser.add_argument('--rebuild-from', type=Path, default=None,
+                        help='Re-emit a previous raport-os-desktop RPM under the current version with type-safe payload')
     args = parser.parse_args()
 
+    if args.rebuild_from is not None:
+        if not args.output:
+            parser.error('--output is required with --rebuild-from')
+        print(json.dumps(rebuild_from_previous_release(args.rebuild_from, args.output, args.hashes_json), indent=2))
+        return
+
+    if args.super_key_elf is None:
+        parser.error('--super-key-elf is required unless --rebuild-from is set')
     if args.synthetic_smoke_dir is not None:
         print(json.dumps(build_synthetic_pair(args.synthetic_smoke_dir, args.super_key_elf), indent=2))
         return

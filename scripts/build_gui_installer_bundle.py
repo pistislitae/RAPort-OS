@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Reproducible RAPort OS GUI installer bundle builder (1.0.0).
+"""Reproducible RAPort OS GUI installer bundle builder (1.0.1).
 Default mode produces a clean public source bundle (no large binaries/secrets).
-Pass --with-base-rpm to produce the complete ready-to-run laptop ZIP including base/raport-os-desktop-1.0.0-1.fc45.x86_64.rpm.
+Pass --with-base-rpm to produce the complete ready-to-run laptop ZIP including base/raport-os-desktop-1.0.1-1.fc45.x86_64.rpm.
 """
 import argparse
 import hashlib
@@ -11,10 +11,10 @@ from pathlib import Path
 import re
 import zipfile
 
-VERSION = '1.0.0'
+VERSION = '1.0.1'
 PREFIX = f'raport-os-gui-installer-{VERSION}/'
-EXPECTED_BASE_RPM_NAME = 'raport-os-desktop-1.0.0-1.fc45.x86_64.rpm'
-EXPECTED_BASE_RPM_SHA256 = '1fc09517c6f0a8242540a1ff01b1c6ea400172ffe32eb981dffd5f9a3c921416'
+EXPECTED_BASE_RPM_NAME = 'raport-os-desktop-1.0.1-1.fc45.x86_64.rpm'
+EXPECTED_BASE_RPM_SHA256 = 'c4466a462ea8c09f18ef5940d79d9ab21278cc7bbec1d6940ac2bf297affb3bd'
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = [
@@ -75,7 +75,12 @@ Cara menjalankan setelah diekstrak (sebagai pengguna desktop biasa, TANPA sudo):
     bash scripts/jalankan-installer-gui.sh
 
 Ringkasan pembaruan besar v{VERSION} (RAPort OS Desktop Edition):
-- Rebranding menyeluruh menjadi **RAPort OS 1.0.0** (`raport-os-desktop-1.0.0-1.fc45.x86_64.rpm`,
+- **Perbaikan 1.0.1 — upgrade dari 0.5.0 kini berhasil**: RPM 1.0.0 mengubah symlink
+  `/usr/share/icons/DESERT-Dark/apps/scalable` menjadi direktori sehingga RPM menolak transaksi
+  (`file ... conflicts with file from package desert-original-evaluation`). Versi 1.0.1 mempertahankan
+  symlink asli, builder menolak setiap perubahan tipe direktori <-> symlink, dan installer memeriksa
+  konflik tipe ini SEBELUM meminta sandi PolicyKit.
+- Rebranding menyeluruh menjadi **RAPort OS 1.0.1** (`raport-os-desktop-1.0.1-1.fc45.x86_64.rpm`,
   otomatis meng-upgrade mulus paket lama `desert-original-evaluation` v0.5.0 melalui DNF5 `Obsoletes`):
   logo vektor tajam huruf **R**, tema `RAPort-Dark`/`RAPort`/`RAPort-White`, wallpaper `RAPort-v1.jpg`,
   lokalisasi penuh Inggris & Bahasa Indonesia (`en`, `en_US`, `id`), dan judul aplikasi RAPort.
@@ -157,6 +162,6 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--commit', required=True)
     parser.add_argument('--run', required=True)
-    parser.add_argument('--with-base-rpm', type=Path, default=None, help='Include verified raport-os-desktop 1.0.0 RPM under base/')
+    parser.add_argument('--with-base-rpm', type=Path, default=None, help='Include verified raport-os-desktop 1.0.1 RPM under base/')
     args = parser.parse_args()
     print(json.dumps(build(args.output, args.commit, args.run, base_rpm=args.with_base_rpm), indent=2))

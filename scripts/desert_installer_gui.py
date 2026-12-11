@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Native GTK3 GUI Installer (1.0.0) for RAPort OS on Fedora XFCE / DNF5 laptops:
+"""Native GTK3 GUI Installer (1.0.1) for RAPort OS on Fedora XFCE / DNF5 laptops:
 Mandatory full RAPort OS 3-panel desktop setup + optional user-selectable DNF5 apps.
 """
 import argparse
@@ -58,7 +58,7 @@ def main():
 
     warning = Gtk.Label(
         label=(
-            'Desktop RAPort OS 1.0.0 (Tema RAPort-Dark, Ikon Vektor Tajam, Kompositor Sudut Membulat, Tombol Super App Grid,\n'
+            'Desktop RAPort OS 1.0.1 (Tema RAPort-Dark, Ikon Vektor Tajam, Kompositor Sudut Membulat, Tombol Super App Grid,\n'
             'serta 3-Panel Harmonis: Top Bar Control Center+Tanggal/Jam & Dock Tengah Menyatu) diterapkan secara WAJIB.\n'
             'Aplikasi tambahan di bawah bersifat OPSIONAL (bebas dipilih) dalam satu transaksi DNF5 tanpa menghapus paket lama Anda.'
         ),
@@ -68,7 +68,7 @@ def main():
     root.pack_start(warning, False, False, 0)
 
     base = Gtk.CheckButton(
-        label='WAJIB — Desktop RAPort OS 1.0.0 Lengkap: Tema RAPort-Dark, Ikon Vektor, Tombol Super & Tata Letak 3-Panel Harmonis'
+        label='WAJIB — Desktop RAPort OS 1.0.1 Lengkap: Tema RAPort-Dark, Ikon Vektor, Tombol Super & Tata Letak 3-Panel Harmonis'
     )
     base.set_active(True)
     base.set_sensitive(False)
@@ -76,12 +76,12 @@ def main():
 
     file_row = Gtk.Box(spacing=10)
     file_row.pack_start(Gtk.Label(label='Paket RPM Basis RAPort OS (otomatis terisi dari folder base/):'), False, False, 0)
-    chooser = Gtk.FileChooserButton(title='Pilih raport-os-desktop-1.0.0-1.fc45.x86_64.rpm', action=Gtk.FileChooserAction.OPEN)
+    chooser = Gtk.FileChooserButton(title='Pilih raport-os-desktop-1.0.1-1.fc45.x86_64.rpm', action=Gtk.FileChooserAction.OPEN)
     filt = Gtk.FileFilter()
     filt.set_name('RPM (*.rpm)')
     filt.add_pattern('*.rpm')
     chooser.add_filter(filt)
-    bundled_base = Path(__file__).resolve().parents[1] / 'base/raport-os-desktop-1.0.0-1.fc45.x86_64.rpm'
+    bundled_base = Path(__file__).resolve().parents[1] / 'base/raport-os-desktop-1.0.1-1.fc45.x86_64.rpm'
     if bundled_base.is_file():
         chooser.set_filename(str(bundled_base))
     file_row.pack_start(chooser, True, True, 0)
@@ -264,7 +264,7 @@ def main():
         dialog = Gtk.MessageDialog(
             transient_for=window, modal=True, message_type=Gtk.MessageType.QUESTION,
             buttons=Gtk.ButtonsType.OK_CANCEL,
-            text='Pasang paket yang direncanakan dan terapkan Desktop RAPort OS 1.0.0 sekarang?',
+            text='Pasang paket yang direncanakan dan terapkan Desktop RAPort OS 1.0.1 sekarang?',
         )
         dialog.format_secondary_text(
             'Satu konfirmasi ini mengizinkan eksekusi satu transaksi DNF5 yang baru saja Anda tinjau (melalui dialog sandi PolicyKit standar) '
@@ -277,7 +277,7 @@ def main():
             work(
                 lambda: engine.install(consent=True),
                 lambda result: status.set_text(
-                    'SELESAI (' + engine.report['status'] + ') — Desktop RAPort OS 1.0.0 berhasil diterapkan! Silakan Logout & Login sekali untuk mengaktifkan Global Menu sesi penuh.'
+                    'SELESAI (' + engine.report['status'] + ') — Desktop RAPort OS 1.0.1 berhasil diterapkan! Silakan Logout & Login sekali untuk mengaktifkan Global Menu sesi penuh.'
                 ),
             )
 

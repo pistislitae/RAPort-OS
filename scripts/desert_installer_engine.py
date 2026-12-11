@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Universal XFCE/DNF5 GUI installer engine (1.0.0) for RAPort OS on Fedora XFCE X11 laptops.
+"""Universal XFCE/DNF5 GUI installer engine (1.0.1) for RAPort OS on Fedora XFCE X11 laptops.
 Applies mandatory RAPort OS desktop profile (3-panel unified Docklike + App Grid, top-right
 Control Center + DateTime, RAPort-Dark GTK/XFWM4/Icon theme, picom rounded-glass compositor,
 and XInput2 Super-key launcher) + optional native DNF5 applications in one reviewed stored
@@ -21,7 +21,7 @@ import uuid
 import xml.etree.ElementTree as ET
 import laptop_installer as core
 
-VERSION = '1.0.0'
+VERSION = '1.0.1'
 BASE_RPM_PACKAGE = 'raport-os-desktop'
 LEGACY_BASE_RPM_PACKAGE = 'desert-original-evaluation'
 
@@ -288,6 +288,40 @@ def dnf5_state_unreadable(sysimage=Path('/usr/lib/sysimage/libdnf5')):
     return False
 
 
+def rpm_directory_type_conflicts(installed_pkg, rpm_path, runner=subprocess.run):
+    """Return paths that switch between directory and non-directory between an installed
+    package and a local RPM. RPM refuses such upgrades with
+    "file ... conflicts with file from package ..." even when the old package is replaced."""
+    qf = '[%{FILEMODES:octal} %{FILENAMES}\n]'
+
+    def dir_map(args):
+        try:
+            r = runner(
+                ['/usr/bin/rpm', *args[:-1], '--qf', qf, args[-1]],
+                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, timeout=300,
+            )
+        except (OSError, subprocess.SubprocessError):
+            return None
+        if r.returncode != 0:
+            return None
+        out = {}
+        for line in r.stdout.splitlines():
+            mode, _, path = line.strip().partition(' ')
+            if not path:
+                continue
+            try:
+                out[path] = (int(mode, 8) & 0o170000) == 0o040000
+            except ValueError:
+                continue
+        return out
+
+    old = dir_map(['-q', installed_pkg])
+    new = dir_map(['-qp', str(rpm_path)])
+    if not old or not new:
+        return []
+    return sorted(path for path in old.keys() & new.keys() if old[path] != new[path])
+
+
 def verify_desert_rpm_integrity(run_fn, pkg_name=BASE_RPM_PACKAGE):
     """Verify installed RAPort OS base RPM files as an unprivileged user."""
     res = run_fn(['/usr/bin/rpm', '-V', pkg_name])
@@ -504,7 +538,7 @@ def inspect_transaction(root, require_package_files=False):
         # Allow Fedora's stub noopenh264 placeholder to be replaced by real Cisco openh264.
         if name == 'noopenh264' and action in {'remove', 'obsoleted'} and installing_openh264:
             continue
-        # Allow 0.5.0 legacy desert-original-evaluation package to be cleanly obsoleted by raport-os-desktop 1.0.0.
+        # Allow 0.5.0 legacy desert-original-evaluation package to be cleanly obsoleted by raport-os-desktop 1.0.1.
         if name == LEGACY_BASE_RPM_PACKAGE and action in {'remove', 'obsoleted', 'replaced'} and installing_raport_base:
             continue
         raise ValueError('Unapproved package action: ' + row['action'] + ' (' + name + ')')
@@ -821,7 +855,7 @@ class Engine:
                 raise RuntimeError('Basis RAPort OS belum terpasang atau tidak sesuai: ' + name)
         metadata = self.command(['/usr/bin/rpm', '-q', '--qf', '%{NAME}|%{VERSION}|%{RELEASE}|%{ARCH}', BASE_RPM_PACKAGE])
         if metadata['stdout'].strip() != core.ORIGINAL_NEVRA:
-            raise RuntimeError('Paket basis RAPort OS harus berasal dari RPM resmi raport-os-desktop 1.0.0 yang terverifikasi')
+            raise RuntimeError('Paket basis RAPort OS harus berasal dari RPM resmi raport-os-desktop 1.0.1 yang terverifikasi')
         if not verify_desert_rpm_integrity(lambda a: self.command(a, check=False, stream_output=False), BASE_RPM_PACKAGE):
             raise RuntimeError(f'Verifikasi berkas paket {BASE_RPM_PACKAGE} gagal (rpm -V)')
         return True
@@ -868,18 +902,30 @@ class Engine:
         extra_repos = []
         base_installed = BASE_RPM_PACKAGE in installed_names and self.base_already_installed()
         if base_installed:
-            self.notify('Basis RAPort OS (raport-os-desktop 1.0.0) sudah terpasang & utuh; melewati pemasangan ulang RPM basis.')
+            self.notify('Basis RAPort OS (raport-os-desktop 1.0.1) sudah terpasang & utuh; melewati pemasangan ulang RPM basis.')
             if 'unity-gtk3-module' not in installed_names:
                 dnf_targets.append('unity-gtk3-module')
         elif original_rpm:
             if LEGACY_BASE_RPM_PACKAGE in installed_names:
                 self.notify(
                     'Mendeteksi paket generasi sebelumnya (desert-original-evaluation 0.5.0); '
-                    'DNF5 akan meng-upgrade otomatis ke raport-os-desktop 1.0.0.'
+                    'DNF5 akan meng-upgrade otomatis ke raport-os-desktop 1.0.1.'
                 )
             rpm_resolved = str((verified_local_rpms[0] if verified_local_rpms else Path(original_rpm)).resolve())
             if not verified_local_rpms:
                 verified_local_rpms.append(Path(rpm_resolved))
+            for installed_pkg in (LEGACY_BASE_RPM_PACKAGE, BASE_RPM_PACKAGE):
+                if installed_pkg not in installed_names:
+                    continue
+                type_conflicts = rpm_directory_type_conflicts(installed_pkg, rpm_resolved)
+                self.report.setdefault('directory_type_conflicts', {})[installed_pkg] = type_conflicts[:50]
+                if type_conflicts:
+                    raise RuntimeError(
+                        f'RPM basis tidak dapat meng-upgrade {installed_pkg}: {len(type_conflicts)} jalur berubah '
+                        'tipe direktori <-> symlink/berkas (contoh: ' + ', '.join(type_conflicts[:3]) + '). '
+                        'Gunakan paket RAPort OS GUI Installer versi terbaru.'
+                    )
+            self.notify('Pemeriksaan pra-transaksi: tidak ada konflik tipe direktori/symlink terhadap paket terpasang.')
             dnf_targets.append(rpm_resolved)
             if 'openh264' not in installed_names:
                 dnf_targets.append('openh264')
@@ -1271,7 +1317,7 @@ class Engine:
             self._start_live_session_daemons()
             backup_doc['daemons_started'] = True
             core.write_json(self.journal.directory / 'theme-backup.json', backup_doc)
-            self.notify('Desktop RAPort OS 1.0.0 berhasil diterapkan penuh!')
+            self.notify('Desktop RAPort OS 1.0.1 berhasil diterapkan penuh!')
         except Exception:
             self.restore_theme(self.journal.directory, force=True)
             raise
